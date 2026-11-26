@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini日区720 Pro · 极简前台与后台执行引擎实况模拟</title>
+  <title>Gemini日区720 Pro · 首开与次月续费双模式全流程交互原型 (v3)</title>
   <style id="baseStyle">
 /* ===== 浅色玻璃风格（前台与后台共用） ===== */
 :root {
@@ -277,7 +277,7 @@ pre.out { background: #f6f2ec; border: 1px solid var(--line); border-radius: 12p
 }
 
 
-</style>
+  </style>
   <style id="frontStyle">
 /* ===== 前台：瓷白墨色 / 炭灰珊瑚，毛玻璃 ===== */
 :root {
@@ -741,151 +741,229 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
 .claim-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 
-</style>
-  <style id="v2DemoStyle">
+  </style>
+  <style id="v3DemoStyle">
+/* ===== v3 Demo 专属样式（严格沿用 leyra.cn 暖白磨砂玻璃与珊瑚红设计语言） ===== */
+.demo-dock {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 20px; background: rgba(251, 249, 245, 0.94);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  flex-wrap: wrap;
+}
+:root[data-theme="dark"] .demo-dock { background: rgba(32, 31, 34, 0.94); border-bottom-color: #343337; }
+.dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dock-label { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; margin-right: 2px; }
+.dock-seg {
+  display: inline-flex; padding: 3px; border-radius: 11px;
+  background: var(--glass-strong); border: 1px solid var(--line); gap: 2px; flex-wrap: wrap;
+}
+.dock-seg button {
+  border: 0; background: none; color: var(--text-2);
+  font: 500 12.5px/1.2 var(--font); padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; transition: all .14s;
+}
+.dock-seg button:hover { color: var(--primary); }
+.dock-seg button.on {
+  background: var(--primary); color: #fff; font-weight: 600;
+  box-shadow: 0 3px 10px rgba(200, 85, 61, 0.24);
+}
+.dock-seg.mode-sw button.on {
+  background: #1d1c1a; color: #fff; box-shadow: 0 3px 10px rgba(29, 28, 26, 0.2);
+}
+:root[data-theme="dark"] .dock-seg.mode-sw button.on {
+  background: var(--primary); color: #fff;
+}
 
-  .demo-dock {
-    position: sticky; top: 0; z-index: 90;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px; background: rgba(251, 249, 245, 0.94);
-    border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    flex-wrap: wrap;
-  }
-  :root[data-theme="dark"] .demo-dock { background: rgba(32, 31, 34, 0.94); border-bottom-color: #343337; }
-  .demo-dock .dk-label { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; }
-  .demo-dock button {
-    border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2);
-    font: 500 12.5px/1 var(--font); padding: 7px 13px; border-radius: 9px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px;
-  }
-  .demo-dock button:hover { border-color: var(--primary); color: var(--primary); }
-  .demo-dock button.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(200, 85, 61, 0.22); }
+/* 同屏与纯前台切换容器 */
+.split-layout { max-width: 1080px; margin: 0 auto; padding: 0 22px 64px; }
+.split-layout.on {
+  max-width: 1640px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(430px, 0.92fr);
+  gap: 28px;
+  align-items: start;
+  padding: 18px 24px 64px;
+}
+.split-layout .shell { margin: 0 !important; max-width: none !important; padding-bottom: 20px; }
+@media (max-width: 1140px) {
+  .split-layout.on { grid-template-columns: 1fr; }
+  .demo-dock { justify-content: center; }
+}
 
-  /* 左右同屏布局：左边买家看到的极简前台，右边服务器后台无头浏览器实时执行画面 */
-  .split-layout { max-width: 1120px; margin: 0 auto; padding: 0 22px 60px; }
-  .split-layout.on {
-    max-width: 1640px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
-    gap: 28px;
-    align-items: start;
-    padding: 18px 24px 60px;
-  }
-  .split-layout .shell { margin: 0 !important; max-width: none !important; padding-bottom: 20px; }
-  @media (max-width: 1120px) {
-    .split-layout.on { grid-template-columns: 1fr; }
-  }
+/* Step 1 快速填入测试兑换码条 */
+.quick-cdk-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+}
+.qcdk-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; font: 500 12.5px/1.2 var(--font);
+  border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2); cursor: pointer;
+}
+.qcdk-btn:hover { border-color: var(--primary); color: var(--primary); }
+.qcdk-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
 
-  /* 极简买家表单卡片（无教程墙、无勾选框） */
-  .preset-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 22px; }
-  .split-layout:not(.on) .preset-bar { display: none; }
-  .split-layout:not(.on) .clean-form-card { max-width: 780px; margin-top: 28px; }
-  .chip-btn { border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2); border-radius: 999px; padding: 5px 12px; font: 500 12px/1.3 var(--font); cursor: pointer; }
-  .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
-  .chip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+/* 买家表单卡片 */
+.clean-form-card { margin-top: 20px; border-radius: 20px; padding: 26px 28px; max-width: 740px; }
+.cf-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.cf-head b { font-size: 16px; font-weight: 600; }
+.mode-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); }
+.mode-seg button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; font: 500 12px var(--font); color: var(--muted); cursor: pointer; }
+.mode-seg button.on { background: var(--primary); color: #fff; }
+.cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cf-grid .full-col { grid-column: 1 / -1; }
+@media (max-width: 640px) { .cf-grid { grid-template-columns: 1fr; } }
+.cf-hint { margin-top: 7px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.cf-hint.ok { color: var(--ok); font-weight: 500; }
+.cf-hint.bad { color: var(--bad); font-weight: 600; }
 
-  .clean-form-card { margin-top: 16px; border-radius: 20px; padding: 26px 28px; max-width: 720px; }
-  .cf-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-  .cf-head b { font-size: 16px; font-weight: 600; }
-  .mode-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); }
-  .mode-seg button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; font: 500 12px var(--font); color: var(--muted); cursor: pointer; }
-  .mode-seg button.on { background: var(--primary); color: #fff; }
-  .cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .cf-grid .full-col { grid-column: 1 / -1; }
-  @media (max-width: 640px) { .cf-grid { grid-template-columns: 1fr; } }
-  .cf-hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-  .cf-hint.ok { color: var(--ok); font-weight: 500; }
-  .cf-hint.bad { color: var(--bad); font-weight: 600; }
+/* 续费自动匹配卡片提示框 */
+.match-box {
+  margin-top: 14px; padding: 15px 18px; border-radius: 14px;
+  background: var(--ok-soft); border: 1px solid rgba(23, 147, 95, 0.28);
+  display: grid; gap: 6px; font-size: 13px;
+}
+.match-box.warn {
+  background: var(--warn-soft); border-color: rgba(183, 121, 31, 0.3);
+}
+.match-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.match-top b { color: var(--text); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.match-meta { color: var(--text-2); line-height: 1.6; font-size: 12.5px; }
 
-  /* 买家手机数字确认横幅 */
-  .tap-prompt-banner {
-    margin-top: 22px; padding: 18px 22px; border-radius: 16px;
-    background: var(--primary-soft); border: 1.5px solid var(--primary);
-    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-    box-shadow: 0 12px 30px rgba(200, 85, 61, 0.12);
-  }
-  .tp-num {
-    width: 56px; height: 56px; border-radius: 16px; background: var(--primary); color: #fff;
-    font: 700 26px/1 Georgia, serif; display: grid; place-items: center; flex: none;
-  }
-  .tp-body { flex: 1; min-width: 200px; }
-  .tp-body b { display: block; font-size: 15px; color: var(--text); margin-bottom: 4px; }
-  .tp-body p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.6; }
+/* 客户上号效果模拟预览 & 下月测试衔接栏 */
+.next-lifecycle-card {
+  margin-top: 18px; padding: 18px 20px; border-radius: 16px;
+  background: var(--glass-strong); border: 1.5px dashed rgba(200, 85, 61, 0.38);
+  display: grid; gap: 12px;
+}
+.nl-title { font-size: 13.5px; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+.nl-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 
-  .fail-guide-card { margin-top: 16px; padding: 15px 18px; border-radius: 14px; background: var(--bad-soft); border: 1px solid rgba(217,60,64,0.25); }
-  .fail-guide-card b { display: flex; align-items: center; gap: 7px; color: var(--bad); font-size: 13.5px; margin-bottom: 6px; }
-  .fail-guide-card p { margin: 0; font-size: 12.5px; color: var(--text); line-height: 1.6; }
+/* 模拟客户自己上号看到的画面弹窗区 */
+.client-view-box {
+  margin-top: 16px; padding: 16px 18px; border-radius: 16px;
+  background: #fff; color: #202124; border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(20, 18, 15, 0.06);
+}
+:root[data-theme="dark"] .client-view-box { background: #232428; color: #e8eaed; border-color: #3a3b40; }
+.cv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+@media (max-width: 680px) { .cv-grid { grid-template-columns: 1fr; } }
+.cv-pane { padding: 12px 14px; border-radius: 12px; background: rgba(128,128,128,0.06); border: 1px solid rgba(128,128,128,0.16); font-size: 12.5px; }
+.cv-url { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: block; }
+.pro-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #1a73e8, #8ab4f8); color: #fff; font-weight: 700; font-size: 11px; }
 
-  /* 右侧：后台无头浏览器实时执行监控面板 */
-  .monitor-panel { position: sticky; top: 68px; padding: 20px 22px; border: 1.5px solid rgba(200, 85, 61, 0.28); }
-  .mon-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-  .mon-head h3 { margin: 4px 0 0; font-size: 18px; font-weight: 600; }
-  .mon-ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
+/* 右侧后台与卡台实时监控 */
+.monitor-panel { position: sticky; top: 66px; padding: 20px 22px; border: 1.5px solid rgba(200, 85, 61, 0.26); }
+.mon-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.mon-head h3 { margin: 3px 0 0; font-size: 17px; font-weight: 600; }
+.mon-ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
 
-  .headless-win { border-radius: 14px; overflow: hidden; border: 1px solid #d5cec2; background: #1e1f22; color: #e8eaed; box-shadow: 0 12px 28px rgba(20,18,15,0.16); }
-  .hw-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #2b2d31; border-bottom: 1px solid #383a40; }
-  .hw-url { flex: 1; min-width: 0; font-size: 11.5px; color: #cfd2d6; background: #1e1f22; padding: 4px 9px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hw-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(200, 85, 61, 0.25); color: #ffb4a1; flex: none; }
-  .hw-sub { padding: 7px 12px; font-size: 12px; font-weight: 600; color: #f3b391; background: rgba(255,255,255,0.03); border-bottom: 1px solid #2f3136; }
-  .hw-body { padding: 14px; min-height: 196px; display: flex; flex-direction: column; justify-content: center; }
+/* 虚拟卡实时状态卡 */
+.vcc-live-card {
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+  background: linear-gradient(135deg, #232220 0%, #322f2b 100%);
+  color: #f6f3ee; border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 24px rgba(20, 18, 15, 0.16);
+}
+.vcc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.vcc-no { font: 600 15px/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; }
+.vcc-badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.vcc-badge.frozen { background: rgba(96, 165, 250, 0.22); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.35); }
+.vcc-badge.active { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.35); }
+.vcc-badge.idle { background: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+.vcc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 12px; }
+.vcc-metrics span { display: block; color: #a8a29e; font-size: 11px; margin-bottom: 2px; }
+.vcc-metrics b { font-size: 13px; color: #fff; }
 
-  .hb-empty { text-align: center; color: #9aa0a6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; }
-  .hb-empty b { color: #e8eaed; font-size: 14px; }
-  .hb-empty span { font-size: 12px; line-height: 1.6; max-width: 380px; }
+/* 无头浏览器小窗 */
+.headless-win { border-radius: 14px; overflow: hidden; border: 1px solid #d5cec2; background: #1e1f22; color: #e8eaed; }
+.hw-bar { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #2b2d31; border-bottom: 1px solid #383a40; }
+.hw-url { flex: 1; min-width: 0; font-size: 11.5px; color: #cfd2d6; background: #1e1f22; padding: 4px 9px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(200, 85, 61, 0.25); color: #ffb4a1; flex: none; }
+.hw-sub { padding: 7px 12px; font-size: 12px; font-weight: 600; color: #f3b391; background: rgba(255,255,255,0.03); border-bottom: 1px solid #2f3136; }
+.hw-body { padding: 14px; min-height: 168px; display: flex; flex-direction: column; justify-content: center; }
 
-  .hb-stage { display: grid; gap: 8px; font-size: 12.5px; }
-  .hb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-weight: 600; font-size: 12px; width: fit-content; }
-  .hb-badge.ok { background: rgba(23, 147, 95, 0.22); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3); }
-  .hb-badge.bad { background: rgba(217, 60, 64, 0.22); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.3); }
-  .hb-box { background: #282a2e; border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
-  .hb-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
-  .hb-row span { color: #9aa0a6; }
+.hb-empty { text-align: center; color: #9aa0a6; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 10px; }
+.hb-empty b { color: #e8eaed; font-size: 13.5px; }
+.hb-empty span { font-size: 12px; line-height: 1.55; max-width: 380px; }
+.hb-stage { display: grid; gap: 8px; font-size: 12.5px; }
+.hb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-weight: 600; font-size: 12px; width: fit-content; }
+.hb-badge.ok { background: rgba(23, 147, 95, 0.22); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3); }
+.hb-badge.warn { background: rgba(232, 137, 43, 0.22); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.3); }
+.hb-badge.bad { background: rgba(217, 60, 64, 0.22); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.3); }
+.hb-box { background: #282a2e; border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+.hb-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.hb-row span { color: #9aa0a6; }
 
-  .google-mock { background: #fff; color: #202124; border-radius: 10px; padding: 14px 16px; }
-  .google-mock.bad-border { border: 2px solid #d93c40; }
-  .gm-logo { font-size: 11.5px; font-weight: 700; color: #1a73e8; margin-bottom: 4px; }
-  .google-mock h4 { margin: 0 0 6px; font-size: 14px; color: #202124; }
-  .google-mock p { margin: 0; font-size: 12px; color: #5f6368; line-height: 1.55; }
-  .gm-num { margin: 8px 0; width: 48px; height: 48px; border-radius: 50%; background: #e8f0fe; color: #1a73e8; font: 700 22px/48px sans-serif; text-align: center; }
-  .gm-pulse { font-size: 11.5px; color: #c8553d; font-weight: 600; }
-  .gm-input { padding: 7px 10px; border-radius: 6px; border: 1px solid #dadce0; background: #f8f9fa; font-size: 12px; color: #202124; margin-top: 6px; }
-  .gm-btn-sim { margin-top: 8px; font-size: 12px; font-weight: 600; color: #137333; }
-  .gm-list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; background: #f1f3f4; font-size: 12px; }
-  .gm-act-del { color: #c5221f; font-weight: 600; font-size: 11.5px; }
-  .gm-plans-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-  .gm-plans-mini > div { padding: 7px 8px; border-radius: 8px; border: 1px solid #dadce0; font-size: 11px; }
-  .gm-plans-mini > div small, .gm-plans-mini > div b, .gm-plans-mini > div span { display: block; }
-  .gm-plans-mini > div.hl { border: 2px solid #1a73e8; background: #e8f0fe; }
-  .gm-plans-mini > div.hl span { color: #137333; font-weight: 600; margin-top: 2px; }
+.google-mock { background: #fff; color: #202124; border-radius: 10px; padding: 13px 15px; }
+.gm-logo { font-size: 11.5px; font-weight: 700; color: #1a73e8; margin-bottom: 4px; }
+.google-mock h4 { margin: 0 0 5px; font-size: 13.5px; color: #202124; }
+.google-mock p { margin: 0; font-size: 12px; color: #5f6368; line-height: 1.5; }
+.gm-input { padding: 6px 10px; border-radius: 6px; border: 1px solid #dadce0; background: #f8f9fa; font-size: 12px; color: #202124; margin-top: 5px; }
+.gm-list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; background: #f1f3f4; font-size: 12px; }
+.gm-act-del { color: #c5221f; font-weight: 600; font-size: 11.5px; }
+.gm-plans-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 5px; }
+.gm-plans-mini > div { padding: 7px 8px; border-radius: 8px; border: 1px solid #dadce0; font-size: 11px; }
+.gm-plans-mini > div small, .gm-plans-mini > div b, .gm-plans-mini > div span { display: block; }
+.gm-plans-mini > div.hl { border: 2px solid #1a73e8; background: #e8f0fe; }
+.gm-plans-mini > div.hl span { color: #137333; font-weight: 600; margin-top: 2px; }
 
-  .mon-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .mon-kv > div { padding: 9px 11px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 12px; }
-  .mon-kv span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
-  .mon-subhead { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
-  .api-feed { display: grid; gap: 7px; max-height: 230px; overflow: auto; }
-  .af-item { padding: 8px 10px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 11.5px; }
-  .af-top { display: flex; align-items: center; gap: 6px; }
-  .af-top code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-  .af-top time { color: var(--muted); font-size: 11px; }
-  .af-badge { padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
-  .af-badge.ailink { background: var(--ok-soft); color: var(--ok); }
-  .af-badge.hajimi { background: var(--orange-soft); color: var(--orange); }
-  .af-badge.guard { background: var(--bad-soft); color: var(--bad); }
-  .af-res { margin-top: 4px; color: var(--text-2); line-height: 1.45; }
+.mon-subhead { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; display: flex; justify-content: space-between; align-items: center; }
+.api-feed { display: grid; gap: 6px; max-height: 215px; overflow: auto; }
+.af-item { padding: 8px 10px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 11.5px; }
+.af-top { display: flex; align-items: center; gap: 6px; }
+.af-top code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.af-top time { color: var(--muted); font-size: 11px; }
+.af-badge { padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+.af-badge.ailink { background: var(--ok-soft); color: var(--ok); }
+.af-badge.freeze { background: #e0f2fe; color: #0369a1; }
+.af-badge.hajimi { background: var(--orange-soft); color: var(--orange); }
+.af-badge.warn { background: var(--warn-soft); color: var(--warn); }
+.af-res { margin-top: 4px; color: var(--text-2); line-height: 1.45; }
 
-  .node-pills, .policy-list { display: grid; gap: 8px; }
-  .node-pill, .pol-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-strong); font-size: 13px; width: 100%; text-align: left; cursor: pointer; }
-  .node-pill.on { border-color: var(--primary); background: var(--primary-soft); }
-  .ms-tag { color: var(--ok); font-weight: 600; font-size: 12px; }
+/* 后台双方案对比选择大卡片 */
+.strategy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+@media (max-width: 900px) { .strategy-grid { grid-template-columns: 1fr; } }
+.strat-card {
+  padding: 18px 20px; border-radius: 16px; border: 2px solid var(--line);
+  background: var(--glass-strong); cursor: pointer; transition: all .15s; text-align: left;
+  display: grid; gap: 8px;
+}
+.strat-card:hover { border-color: rgba(200, 85, 61, 0.5); }
+.strat-card.on { border-color: var(--primary); background: rgba(246, 227, 220, 0.42); box-shadow: 0 8px 22px rgba(200, 85, 61, 0.1); }
+.strat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.strat-top b { font-size: 15.5px; color: var(--text); }
+.strat-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; flex: none; }
+.strat-card.on .strat-radio { border-color: var(--primary); }
+.strat-card.on .strat-radio::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+.strat-list { margin: 0; padding-left: 17px; font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
 
-</style>
+.node-pills, .policy-list { display: grid; gap: 8px; }
+.node-pill, .pol-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-strong); font-size: 13px; width: 100%; text-align: left; }
+.node-pill { cursor: pointer; }
+.node-pill.on { border-color: var(--primary); background: var(--primary-soft); }
+.ms-tag { color: var(--ok); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.tag.freeze { background: #e0f2fe; color: #0369a1; }
+
+  </style>
 </head>
 <body>
   <div class="demo-dock" id="demoDock">
-    <span class="dk-label"><span data-dock-ic="sparkles"></span>切换观察视角：</span>
-    <button type="button" data-vmode="split" class="on"><span data-dock-ic="layers"></span>左右同屏实况（左：买家极简界面 ｜ 右：服务器无头浏览器执行过程）</button>
-    <button type="button" data-vmode="front"><span data-dock-ic="user"></span>只看买家前台（纯净极简版）</button>
-    <button type="button" data-vmode="admin"><span data-dock-ic="settings"></span>卖家后台配置与成本</button>
+    <div class="dock-group">
+      <span class="dock-label"><span data-dock-ic="card"></span>卡片与续费模式对比：</span>
+      <div class="dock-seg mode-sw">
+        <button type="button" data-pol="keep" class="on"><span data-dock-ic="lock"></span>方案一：留卡解冻续费（不删卡·免二次上号）</button>
+        <button type="button" data-pol="remove"><span data-dock-ic="shield"></span>方案二：删卡静默重绑（0拒付·卡可做别的业务）</button>
+      </div>
+    </div>
+    <div class="dock-group">
+      <span class="dock-label"><span data-dock-ic="eye"></span>观察视角：</span>
+      <div class="dock-seg">
+        <button type="button" data-vmode="split" class="on"><span data-dock-ic="layers"></span>同屏实况（左买家流程 · 右后台卡台联动）</button>
+        <button type="button" data-vmode="front"><span data-dock-ic="user"></span>纯买家前台</button>
+        <button type="button" data-vmode="admin"><span data-dock-ic="settings"></span>卖家后台与卡池</button>
+      </div>
+    </div>
   </div>
 
   <div id="splitWrap" class="split-layout on">
@@ -896,13 +974,13 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
             <a class="wm" href="#demo"><b>自助充值站<i>.</i></b><span>账户升级</span></a>
           </div>
           <div class="head-right">
-            <span class="crumb"><span class="sys-dot"><i></i><span>全自动安全工作台</span></span></span>
+            <span class="crumb"><span class="sys-dot"><i></i><span>全自动安全交付</span></span></span>
             <button class="theme-pill" id="themeBtn" type="button"></button>
           </div>
         </header>
         <nav class="stepper" id="stepper" aria-label="升级步骤"></nav>
         <main id="view"></main>
-        <footer class="foot">© 2026 自助充值站 · 旧资料自动清理 · 开通后自动关闭续费并销毁密码</footer>
+        <footer class="foot">© 2026 自助充值站 · 中间环节全自动代办 · 办妥后直接登录即享 Google AI Pro</footer>
       </div>
     </div>
     <div id="monitorHost"></div>
@@ -911,18 +989,20 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
   <div id="adminRoot" hidden>
     <div id="app" class="admin-shell">
       <aside class="card side">
-        <div class="brand"><span class="brand-mark" data-ic="shield"></span><span>自助充值站</span></div>
+        <div class="brand"><span class="brand-mark" data-ic="shield"></span><span>运营后台</span></div>
         <nav class="nav" id="nav">
-          <button data-t="config" class="on" data-ic="zap">日区 Pro 引擎配置</button>
-          <button data-t="shop" data-ic="external">卡网成本同步</button>
+          <button data-t="engine" class="on" data-ic="zap">日区 Pro 引擎开关</button>
+          <button data-t="cards" data-ic="card">卡台 · 卡片管理</button>
+          <button data-t="jobs" data-ic="list">开通与续费记录</button>
+          <button data-t="shop" data-ic="external">卡网商品对接</button>
         </nav>
-        <div class="side-foot"><span class="row" style="gap:6px"><span data-ic="shield"></span>防拒付保护</span><b class="ok">0.0% 拒付率</b><span>订完秒关续订移卡</span></div>
+        <div class="side-foot"><span class="row" style="gap:6px"><span data-ic="shield"></span>当前运行模式</span><b class="ok" id="adminSidePol">留卡解冻续费</b><span>付完自动转空至 $0.00 冻结</span></div>
       </aside>
       <section class="main-col">
         <div class="page-head">
-          <div><h1>日区 Pro 自动上号引擎</h1><p>全权替客户清理旧资料与旧订阅 · 见 JP¥720 现场开卡 · 订完自动关续订移卡</p></div>
+          <div><h1>日区 720 Pro 自动化与卡台联动</h1><p>自动改支付资料 · 挂日本出 720 优惠 · 黑盒开卡付费 · 自动转空余额冻结</p></div>
           <div class="head-tools">
-            <a class="pill" href="#split" id="openFrontBtn"><span data-ic="layers"></span>切回「左右同屏实况」</a>
+            <a class="pill" href="#split" id="openFrontBtn"><span data-ic="layers"></span>切回「同屏实况」跑单测试</a>
           </div>
         </div>
         <div id="pane"></div>
@@ -982,339 +1062,641 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
     `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 })();
 
-</script>
+  </script>
   <script>
-// Gemini 日区 720 Pro 极简前台 + 后台真实执行引擎全流程模拟器（零修改生产代码）
+// Gemini 日区 720 Pro 全生命周期交互原型 v3（双模式实时切换：留卡解冻续费 vs 删卡静默重绑）
+// 严格隔离：纯前端独立模拟，零修改生产代码，不含任何真实密钥或订阅地址
 (() => {
   const I = window.icon;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // ---------------- 3 种真实客户账号场景预设 ----------------
-  const PRESETS = {
-    phone_prompt: {
-      key: 'phone_prompt',
-      tag: '场景 A · 客户手机常用号（未填2FA，带美区旧资料）',
-      email: 'chen.daily@gmail.com',
-      pass: 'Chen2026#pass',
-      extra: '',
-      hasOldSub: false,
-      hasOldUsProfile: true,
-      oldProfileLocked: false,
-      alreadySheerId: false,
-      loginMode: 'phone_tap', // 触发手机点数字 58 实时联动
-      tapNumber: '58',
+  const SAMPLE_CDKS = {
+    first: {
+      code: 'CDK-JP72-2026-FIRST-9081',
+      kind: 'first',
+      title: 'Gemini日区Pro直充（首月全包 · 720日元）',
+      sub: '客户提供 Google 号，后台全自动改日区资料、出 720 优惠、黑盒开卡付费并自动转空冻结',
     },
-    recovery_jio: {
-      key: 'recovery_jio',
-      tag: '场景 B · 买来的白号（填辅助邮箱，有旧JIO+旧资料）',
-      email: 'satou.jp09@gmail.com',
-      pass: 'JpStudy8899!',
-      extra: 'backup.verify@outlook.com',
-      hasOldSub: true,
-      hasOldUsProfile: true,
-      oldProfileLocked: false,
-      alreadySheerId: false,
-      loginMode: 'recovery',
-    },
-    totp_locked: {
-      key: 'totp_locked',
-      tag: '场景 C · 异常拦截演示（旧资料绑有付费YouTube关不掉 → 0损耗退码）',
-      email: 'mike.youtube@gmail.com',
-      pass: 'MikePass99!',
-      extra: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
-      hasOldSub: false,
-      hasOldUsProfile: true,
-      oldProfileLocked: true, // Google 官方硬性拦截不让关资料 → 验证“先验号不开卡0损耗退码”
-      alreadySheerId: true,
-      loginMode: 'totp',
+    renew: {
+      code: 'CDK-JPRN-2026-RENEW-6602',
+      kind: 'renew',
+      title: 'Gemini日区Pro续费码（次月 · 720日元）',
+      sub: '输入 Google 邮箱自动匹配账号与卡片，卡台自动解冻充入 720 日元完成续费后再冻结',
     },
   };
 
-  // ---------------- 全局状态 ----------------
+  // 全局状态
   const S = {
-    viewMode: 'split', // 'front' (纯买家前台) | 'split' (左前台+右后台实时引擎同屏) | 'admin' (卖家后台配置与队列)
+    cardPolicy: 'keep', // 'keep' (方案一：留卡解冻续费) | 'remove' (方案二：删卡静默重绑)
+    viewMode: 'split',  // 'split' (左买家+右后台卡台同屏) | 'front' (纯买家前台) | 'admin' (卖家运营后台)
     theme: 'light',
-    frontStep: 'token', // 'redeem' | 'token' | 'progress'
-    fillStyle: 'fields', // 'fields' | 'paste'
-    code: 'CDK-JP72-2026-PRO9-M8K2',
+    frontStep: 'redeem', // 'redeem' | 'form' | 'progress'
+    cdkKind: 'first',    // 'first' | 'renew'
+    code: SAMPLE_CDKS.first.code,
     maskedCode: false,
-    presetKey: 'phone_prompt',
-    email: PRESETS.phone_prompt.email,
-    pass: PRESETS.phone_prompt.pass,
-    extra: PRESETS.phone_prompt.extra,
-    pasteLine: 'chen.daily@gmail.com----Chen2026#pass',
-    autoPlay: true, // 自动连播 vs 单步慢放
-    adminTab: 'config', // 'config' | 'queue' | 'shop'
+    fillStyle: 'fields', // 'fields' | 'paste'
+
+    // 买家表单输入
+    email: 'customer.pro@gmail.com',
+    pass: 'ProStudy2026!',
+    twofa: '',
+    pasteLine: 'customer.pro@gmail.com----ProStudy2026!',
+    renewNewPass: '',
+    showRenewPassBox: false,
+    showClientPreview: true,
+
+    autoPlay: true,
+    adminTab: 'engine', // 'engine' | 'cards' | 'jobs' | 'shop'
     activeNode: 'jp-m1',
     nodes: [
-      { id: 'jp-m1', name: '🇯🇵 日本M1（东京）', ms: 46 },
-      { id: 'jp-m2', name: '🇯🇵 日本M2（东京）', ms: 52 },
-      { id: 'jp-m3', name: '🇯🇵 日本M3（大阪）', ms: 61 },
+      { id: 'jp-m1', name: '🇯🇵 日本M1（东京 · mieru）', ms: 46 },
+      { id: 'jp-m2', name: '🇯🇵 日本M2（东京 · mieru）', ms: 52 },
+      { id: 'jp-m3', name: '🇯🇵 日本M3（大阪 · mieru）', ms: 61 },
     ],
+
+    // 模拟数据库：客户订阅档案 & AiLink 537872 虚拟卡池（预置1条老客户记录，方便直接测续费）
+    accounts: {
+      'old.member@gmail.com': {
+        email: 'old.member@gmail.com',
+        cardId: 'VCC-8821',
+        last4: '8821',
+        monthsPaid: 1,
+        nextBillDate: '2026-12-25',
+        policyUsed: 'keep',
+        proActive: true,
+        savedCreds: true,
+      },
+    },
+    cards: [
+      {
+        id: 'VCC-6109',
+        bin: '537872',
+        last4: '6109',
+        status: 'FROZEN', // 'ACTIVE' | 'FROZEN' | 'REUSED_GPT'
+        balance: 0.00,
+        withdrawnTotal: 0.00,
+        boundEmail: '',
+        googleBound: false,
+        monthsPaid: 0,
+        declines: 0,
+        note: '新卡待命（可用）',
+      },
+      {
+        id: 'VCC-8821',
+        bin: '537872',
+        last4: '8821',
+        status: 'FROZEN',
+        balance: 0.00,
+        withdrawnTotal: 0.37,
+        boundEmail: 'old.member@gmail.com',
+        googleBound: true,
+        monthsPaid: 1,
+        declines: 0,
+        note: '首月已付 ¥720 · 余额已转出冻结等下月续费',
+      },
+    ],
+    jobs: [
+      {
+        id: 'JOB-805120',
+        time: '10:15:22',
+        type: '首月全包开通',
+        email: 'old.member@gmail.com',
+        cardLast4: '8821',
+        policy: '留卡解冻续费',
+        status: 'succeeded',
+        summary: '已改日区出 ¥720 付完 → 转出 $0.37 → 卡片已冻结',
+      },
+    ],
+
     engine: createIdleEngine(),
-    history: [],
   };
 
   function createIdleEngine() {
     return {
       running: false,
       done: false,
-      failed: false,
-      waitingPhoneTap: false,
-      tapNumber: '58',
+      nonRenewDone: false,
+      runKind: 'first', // 'first' | 'renew' | 'nonrenew'
       stepIndex: -1,
       pct: 0,
       jobId: '待提交',
-      browserUrl: 'about:blank（等待任务进入队列）',
-      browserTitle: '空闲待命 · 每次任务新建独立无痕 Chromium',
+      cardId: 'VCC-6109',
+      browserUrl: 'about:blank（等待客户提交）',
+      browserTitle: '空闲待命 · 客户提交后自动拉起隔离环境',
       browserScreen: 'idle',
-      cardOpened: false,
-      cardMask: '尚未调用开卡（先验号确认能订才开卡）',
-      credsState: '未载入',
       apiCalls: [],
       logs: [],
     };
   }
 
   let runTimer = null;
+  let currentPlan = null;
+
+  function nowTime() {
+    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
 
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toast.t);
-    toast.t = setTimeout(() => { el.hidden = true; }, 2600);
+    toast.t = setTimeout(() => { el.hidden = true; }, 2800);
   }
 
-  function nowTime() {
-    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  function activeCardObj() {
+    return S.cards.find((c) => c.id === S.engine.cardId) || S.cards[0];
   }
 
-  function detectExtraKind(val) {
+  function detectCdkKind(raw) {
+    const u = String(raw || '').trim().toUpperCase();
+    if (!u) return null;
+    if (u.includes('JPRN') || u.includes('RENEW') || u.includes('续费')) return SAMPLE_CDKS.renew;
+    return SAMPLE_CDKS.first;
+  }
+
+  function detectTwofaState(val) {
     const v = String(val || '').trim();
-    if (!v) return { kind: 'none', label: '未填（登录时若弹手机确认，页面会实时提示客户点一下手机）' };
-    if (v.includes('@')) return { kind: 'recovery', label: '已识别为「辅助邮箱」：遇到异地登录验证将自动填入该邮箱放行' };
+    if (!v) {
+      return {
+        kind: 'empty',
+        text: '未填 2FA 密钥：系统将直接登录；若绑卡时 Google 要求开启 2FA，后台会自动临时加上，全部办妥交付前再自动把 2FA 关掉恢复原状。',
+      };
+    }
     const clean = v.replace(/\s+/g, '').toUpperCase();
-    if (/^\d{6}$/.test(clean)) return { kind: 'bad6', label: '这是 6 位临时数字验证码（30 秒即失效）！请改填长密钥，或直接留空用手机点确认' };
-    if (/^[A-Z2-7]{16,64}$/.test(clean)) return { kind: 'totp', label: '已识别为「2FA 密钥」：后台将自动计算动态验证码，全程免打扰静默过审' };
-    return { kind: 'other', label: '已填写备用验证信息' };
+    if (/^\d{6}$/.test(clean)) {
+      return {
+        kind: 'bad6',
+        text: '请勿填 6 位临时数字验证码（30 秒即过期）！有 2FA 密钥请填长密钥，没有直接留空即可。',
+      };
+    }
+    return {
+      kind: 'has2fa',
+      text: '已检测到客户原有 2FA 密钥：后台将自动生成动态码登录，全程保留客户原 2FA 设置不作改动。',
+    };
   }
 
-  // ---------------- 构建完整 9 步真实后台剧本 ----------------
-  function buildExecutionPlan() {
-    const p = PRESETS[S.presetKey] || PRESETS.phone_prompt;
-    const ex = detectExtraKind(S.extra);
-    const loginMode = ex.kind === 'totp' ? 'totp' : ex.kind === 'recovery' ? 'recovery' : 'phone_tap';
+  // 获取或为邮箱分配卡片
+  function ensureCardForEmail(email, isRenew) {
+    const cleanEmail = email.trim().toLowerCase();
+    const acc = S.accounts[cleanEmail];
+    if (acc && acc.cardId) {
+      const found = S.cards.find((c) => c.id === acc.cardId);
+      if (found && found.status !== 'REUSED_GPT') return found;
+    }
+    // 找空闲冻结卡或新建一张
+    let free = S.cards.find((c) => !c.boundEmail && c.status !== 'REUSED_GPT');
+    if (!free) {
+      const rand4 = String(Math.floor(1000 + Math.random() * 8999));
+      free = {
+        id: 'VCC-' + rand4,
+        bin: '537872',
+        last4: rand4,
+        status: 'FROZEN',
+        balance: 0.00,
+        withdrawnTotal: 0.00,
+        boundEmail: isRenew ? cleanEmail : '',
+        googleBound: false,
+        monthsPaid: isRenew ? 1 : 0,
+        declines: 0,
+        note: '新开 537872 虚拟卡',
+      };
+      S.cards.unshift(free);
+    }
+    return free;
+  }
+
+  // ---------------- 构建「首月开通」完整 8 步后台自动化剧本 ----------------
+  function buildFirstMonthPlan(email, twofa) {
     const jobId = 'JOB-' + Math.floor(100000 + Math.random() * 900000);
+    const has2fa = Boolean(String(twofa || '').trim());
+    const isKeep = S.cardPolicy === 'keep';
+    const card = ensureCardForEmail(email, false);
 
     const steps = [
       {
         phase: 0,
-        pct: 10,
-        frontLabel: '分配环境',
-        frontDesc: '正在连接安全工作环境…',
-        url: 'proxy://127.0.0.1:17890 -> 日本M1 (133.18.204.xx)',
-        title: '步骤 1/8 · 启动隔离无痕 Chromium + 挂载日本节点',
-        screen: 'proxy_init',
-        credsState: '仅驻留进程内存（未落盘）',
-        api: { side: 'local', method: 'MIHOMO', path: '切换出口 -> 日本M1 (mieru · 46ms)', res: '出口 IP: 133.18.204.xx (Tokyo, JP)' },
-        log: '已拉起全新隔离 Chromium 实例（屏蔽无关图片加速），出口固定为日本东京节点',
+        pct: 12,
+        frontDesc: '正在连接安全环境…',
+        url: 'proxy://127.0.0.1:17890 -> 🇯🇵 日本M1 (mieru · 46ms)',
+        title: '步骤 1/8 · 启动独立无痕浏览器并挂载日本节点',
+        screen: 'step_proxy',
+        api: { badge: 'local', method: 'MIHOMO', path: '切换出口 -> 🇯🇵 日本M1 (Tokyo)', res: '当前出口 IP: 133.18.204.xx · 环境隔离就绪' },
       },
       {
         phase: 1,
-        pct: 22,
-        frontLabel: '登录账号',
-        frontDesc: loginMode === 'phone_tap' ? '等待您在手机上点击确认登录…' : '正在自动完成登录验证…',
-        url: 'https://accounts.google.com/v3/signin/challenge',
-        title: '步骤 2/8 · 自动输入账号密码并处理 Google 登录验证',
-        screen: loginMode === 'phone_tap' ? 'google_tap' : loginMode === 'recovery' ? 'google_recovery' : 'google_totp',
-        waitTap: loginMode === 'phone_tap',
-        api: loginMode === 'totp'
-          ? { side: 'local', method: 'TOTP', path: '本地 HMAC-SHA1 计算 6 位动态码', res: '生成验证码 492 817 -> 自动填入通过' }
-          : loginMode === 'recovery'
-          ? { side: 'browser', method: 'DOM', path: '检测到 Confirm your recovery email', res: '自动填入辅助邮箱 ' + (S.extra || 'backup@...') + ' -> 放行' }
-          : { side: 'browser', method: 'DOM', path: '抓取 Google 手机推送确认数字 [58]', res: '已实时推送到买家前台圆环页，等待买家点手机' },
-        log: loginMode === 'phone_tap'
-          ? '客户未填 2FA，Google 触发手机数字确认 [58]，已实时同步至买家前台提示点击'
-          : loginMode === 'recovery'
-          ? '无 2FA 账号触发辅助邮箱核验，已自动填入辅助邮箱秒过（不动客户 2FA 开关）'
-          : '已通过客户提供的 2FA 密钥实时算出动态码完成静默登录',
+        pct: 25,
+        frontDesc: '正在自动登录账号并校验安全设置…',
+        url: 'https://accounts.google.com/signin',
+        title: has2fa
+          ? '步骤 2/8 · 自动登录账号（检测到原号已有 2FA，保持原样不改）'
+          : '步骤 2/8 · 自动登录账号（原号无 2FA，自动临时挂载供绑卡核验）',
+        screen: has2fa ? 'step_login_has2fa' : 'step_login_temp2fa',
+        api: has2fa
+          ? { badge: 'local', method: '2FA', path: '原号已有 2FA -> 本地计算 6 位动态码', res: '验证码 518 204 校验通过（不修改客户原 2FA）' }
+          : { badge: 'local', method: '2FA', path: '原号未开 2FA -> 自动临时开启 TOTP 密钥', res: '临时 2FA 挂载完成（办妥交付前自动关回）' },
       },
       {
-        phase: 1,
-        pct: 36,
-        frontLabel: '清理旧订阅',
-        frontDesc: '正在自动检查并清理冲突的旧订阅…',
+        phase: 2,
+        pct: 38,
+        frontDesc: '正在自动清理冲突的旧订阅信息…',
         url: 'https://myaccount.google.com/deleteservices',
-        title: '步骤 3/8 · 自动检查并移除旧 Google One / JIO 冲突服务',
-        screen: p.hasOldSub ? 'delete_jio' : 'check_jio_clean',
-        api: {
-          side: 'browser',
-          method: 'DOM',
-          path: '扫描 myaccount.google.com/deleteservices',
-          res: p.hasOldSub ? '发现旧 Google One (JIO) -> 自动点垃圾桶并重输密码确认移除' : '未发现冲突 Google One 服务 -> 0.4s 跳过',
-        },
-        log: p.hasOldSub ? '检测到旧 Google One 订阅冲突，后台已自动替客户点击删除（免客户手动退订）' : '检查通过：账号无旧 Google One 冲突服务',
+        title: '步骤 3/8 · 自动检查并删除旧 Google One / JIO 冲突服务',
+        screen: 'step_clean_old',
+        api: { badge: 'local', method: 'PLAYWRIGHT', path: '扫描 myaccount.google.com/deleteservices', res: '自动移除旧冲突 Google One 服务外壳（不影响网盘与邮件）' },
       },
-      p.oldProfileLocked
-        ? {
-            phase: 2,
-            pct: 48,
-            isFail: true,
-            frontLabel: '调整付款资料',
-            frontDesc: '原付款资料存在其他付费项目无法自动关闭',
-            url: 'https://payments.google.com/gp/w/home/settings',
-            title: '步骤 4/8 · 尝试自动关闭旧美区付款资料（被 Google 官方规则拦下）',
-            screen: 'profile_locked_fail',
-            credsState: '已立即覆写清零（Wiped）',
-            api: {
-              side: 'guard',
-              method: 'ABORT',
-              path: '旧资料含生效中 YouTube Premium，Google 禁止关资料',
-              res: '此时尚未调 AiLink 开卡 ($0 损耗) -> 自动退回兑换码',
-            },
-            log: '【无损拦截】旧美区资料下仍有其他未到期付费项目无法强关；因尚未开卡，0 成本自动解锁退回兑换码并清空客户密码',
+      {
+        phase: 2,
+        pct: 52,
+        frontDesc: '正在自动配置日本区支付资料…',
+        url: 'https://payments.google.com/gp/w/home/settings',
+        title: '步骤 4/8 · 自动关闭非日区旧支付资料 + 新建日本 (JP) 资料',
+        screen: 'step_jp_profile',
+        api: { badge: 'local', method: 'PLAYWRIGHT', path: '关闭旧 US 付款资料 -> 新建日本 (JP) 资料', res: '〒100-0001 东京都千代田区 付款资料已生效' },
+      },
+      {
+        phase: 3,
+        pct: 66,
+        frontDesc: '正在挂日本环境检测学生优惠…',
+        url: 'https://one.google.com/ai-student?hl=ja',
+        title: '步骤 5/8 · 日本环境检测并联动哈基米过审，刷出 JP¥720/月 优惠',
+        screen: 'step_detect_720',
+        api: { badge: 'hajimi', method: 'HAJIMI', path: 'POST /api/v1/submissions (自动过 SheerID)', res: '认证通过 -> 页面实锤刷出「Google AI Pro JP¥720/月」优惠！' },
+      },
+      {
+        phase: 4,
+        pct: 80,
+        frontDesc: '正在完成首月订阅支付…',
+        url: 'https://one.google.com/ai-student -> Google Play 结账',
+        title: `步骤 6/8 · 卡台解冻/启用 ${card.bin}••••${card.last4} 充入 $5.15 完成扣款`,
+        screen: 'step_pay_720',
+        onStep: () => {
+          card.status = 'ACTIVE';
+          card.balance = 0.37; // $5.15 充入 - $4.78 (720日元) = 剩 $0.37
+          card.boundEmail = email.trim().toLowerCase();
+          card.googleBound = true;
+          card.monthsPaid = 1;
+          card.note = '刚完成首月 JP¥720 扣款，待转出余额';
+        },
+        api: { badge: 'ailink', method: 'AILINK', path: `UNFREEZE + RECHARGE $5.15 -> 卡尾号 ${card.last4}`, res: '黑盒绑卡实扣 JP¥720 ($4.78) 成功！客户全程看不到卡信息' },
+      },
+      {
+        phase: 5,
+        pct: 92,
+        frontDesc: '正在确认会员生效并完成安全收尾…',
+        url: isKeep ? 'https://gemini.google.com/app' : 'https://payments.google.com/gp/w/home/paymentmethods',
+        title: isKeep
+          ? `步骤 7/8 · 确认 Pro 已生效${has2fa ? '' : ' + 自动关回临时 2FA'} + 保留卡片绑定供下月续费`
+          : `步骤 7/8 · 确认 Pro 已生效 + 关自动续订并彻底移除卡片${has2fa ? '' : ' + 关回临时 2FA'}`,
+        screen: isKeep ? 'step_keep_card' : 'step_remove_card',
+        onStep: () => {
+          if (!isKeep) {
+            card.googleBound = false;
+            card.boundEmail = ''; // 删卡模式下卡不死绑单一账号，可回池
           }
-        : {
-            phase: 2,
-            pct: 50,
-            frontLabel: '配置日区资料',
-            frontDesc: '正在自动切换为日本付款资料…',
-            url: 'https://payments.google.com/gp/w/home/settings',
-            title: '步骤 4/8 · 自动关闭非日本旧付款资料 + 新建「日本 (JP)」资料',
-            screen: 'profile_switch_jp',
-            api: {
-              side: 'browser',
-              method: 'DOM',
-              path: 'Close old US profile -> Create Japan (JP) profile',
-              res: '旧资料已自动关闭；日本资料 (〒100-0001 东京都千代田区) 创建成功',
-            },
-            log: '后台已自动替客户关闭旧美区付款资料，并新建日本（JP）个人付款资料（免客户自己看教程操作）',
-          },
+        },
+        api: isKeep
+          ? { badge: 'local', method: 'KEEP', path: `不删卡：建立映射 ${email} ↔ 尾号 ${card.last4}`, res: `Pro 已到账${has2fa ? '' : '，临时 2FA 已关回'}；Google 仅显示后四位` }
+          : { badge: 'local', method: 'REMOVE', path: '关自动续订(保满30天Pro) -> 从 Google 移除卡片', res: `客户账号已 0 卡片残留${has2fa ? '' : '，临时 2FA 已关回'}；加密存档供续费静默重绑` },
+      },
+      {
+        phase: 5,
+        pct: 100,
+        isDone: true,
+        frontDesc: 'Google AI Pro 已开通完成！',
+        url: 'about:blank（隔离浏览器已销毁，客户上号直接是 Pro）',
+        title: `步骤 8/8 · 卡内剩余 $0.37 自动转回主账户 + 卡片自动冻结 (FROZEN)`,
+        screen: 'step_freeze_done',
+        onStep: () => {
+          card.withdrawnTotal = Math.round((card.withdrawnTotal + card.balance) * 100) / 100;
+          card.balance = 0.00;
+          card.status = 'FROZEN';
+          card.note = isKeep
+            ? `绑定 ${email} · 已转空冻结（等下月续费码解冻）`
+            : '已从客户号移除并转空冻结（可续费或做别的业务）';
+          const cleanEmail = email.trim().toLowerCase();
+          S.accounts[cleanEmail] = {
+            email: cleanEmail,
+            cardId: card.id,
+            last4: card.last4,
+            monthsPaid: 1,
+            nextBillDate: '2026-12-26',
+            policyUsed: S.cardPolicy,
+            proActive: true,
+            savedCreds: true,
+          };
+          S.jobs.unshift({
+            id: jobId,
+            time: nowTime(),
+            type: '首月全包开通',
+            email: cleanEmail,
+            cardLast4: card.last4,
+            policy: isKeep ? '留卡解冻续费' : '删卡静默重绑',
+            status: 'succeeded',
+            summary: isKeep
+              ? `Pro 已到账 · 卡 ${card.last4} 留号不删 · 转出 $0.37 并冻结`
+              : `Pro 已到账 · 卡 ${card.last4} 已移除 · 转出 $0.37 并冻结回池`,
+          });
+        },
+        api: { badge: 'freeze', method: 'FREEZE', path: `WITHDRAW $0.37 + FREEZE 卡尾号 ${card.last4}`, res: '卡余额已归 $0.00 并自动冻结！客户现在上号直接就是 Pro' },
+      },
     ];
 
-    if (!p.oldProfileLocked) {
-      steps.push(
+    return { jobId, cardId: card.id, steps, runKind: 'first' };
+  }
+
+  // ---------------- 构建「次月续费码」自动化剧本（对比两种模式） ----------------
+  function buildRenewPlan(email) {
+    const jobId = 'REN-' + Math.floor(100000 + Math.random() * 900000);
+    const cleanEmail = email.trim().toLowerCase();
+    const isKeep = S.cardPolicy === 'keep';
+    const card = ensureCardForEmail(cleanEmail, true);
+
+    if (isKeep) {
+      // 方案一：纯卡台匹配 -> 解冻 -> 充 720 日元 -> Google 自动扣款 -> 转空再冻结（全程免登客户 Google 号！）
+      const steps = [
         {
-          phase: 2,
-          pct: 65,
-          frontLabel: '验证学生资格',
-          frontDesc: '正在确认学生优惠资格与日区价格…',
-          url: 'https://one.google.com/ai-student?hl=ja',
-          title: '步骤 5/8 · 内部联动哈基米过认证 + 确认刷出 JP¥720/月 按钮',
-          screen: 'sheerid_and_720',
-          api: {
-            side: 'hajimi',
-            method: 'POST',
-            path: 'https://hajimi.naifu.xyz/api/v1/submissions',
-            res: 'status: success -> 刷新学生页实锤出现「JP¥720/月 Google AI Pro」',
-          },
-          log: '已在浏览器抓取 SheerID 链接调哈基米过审，刷新学生页确认出现「JP¥720/月」按钮，满足开卡条件！',
+          phase: 0,
+          pct: 22,
+          frontDesc: '正在匹配您的账号与专属续费卡…',
+          url: '内部卡台调度（无需启动浏览器登录客户 Google 号）',
+          title: `步骤 1/4 · 自动匹配账号 ${cleanEmail} ↔ 专属冻结卡 •••• ${card.last4}`,
+          screen: 'renew_keep_match',
+          api: { badge: 'local', method: 'MATCH', path: `查询绑定关系: ${cleanEmail}`, res: `命中冻结专卡 537872••••${card.last4} ($0.00 · FROZEN)` },
         },
         {
-          phase: 3,
-          pct: 82,
-          frontLabel: '安全支付开通',
-          frontDesc: '正在完成首月订阅支付…',
-          url: 'https://one.google.com/ai-student -> Google Play Buyflow',
-          title: '步骤 6/8 · 现场调 AiLink 开 537872 专卡（控额 $5.15）完成订阅',
-          screen: 'ailink_pay_720',
-          openCardNow: true,
-          api: {
-            side: 'ailink',
-            method: 'POST',
-            path: '/openapi/v1/cards/apply (BIN 537872 · $5.15)',
-            res: '解密卡号 537872••••6109 (仅内存) -> 填免税州 97201 -> Google Play 返回 Subscribed!',
+          phase: 2,
+          pct: 52,
+          frontDesc: '正在唤醒卡片并充入本期续费资金…',
+          url: 'AiLink OpenAPI -> /openapi/v1/cards/status & funds',
+          title: `步骤 2/4 · 卡台把卡片 ${card.last4} 解冻 (UNFREEZE) 并充入 720 日元 ($5.15)`,
+          screen: 'renew_keep_unfreeze',
+          onStep: () => {
+            card.status = 'ACTIVE';
+            card.balance = 5.15;
+            card.boundEmail = cleanEmail;
+            card.googleBound = true;
+            card.note = '续费已解冻并充入 $5.15，等待 Google 扣 720 日元';
           },
-          log: '确认能订后现场调 AiLink 开出 537872 专卡（$5.15），填入免税州地址点击订阅，实扣 JP¥720 成功！',
+          api: { badge: 'ailink', method: 'UNFREEZE', path: `UNFREEZE 卡 ${card.last4} + RECHARGE $5.15`, res: '卡片已解冻激活，当前卡内余额 $5.15（够付 720 日元）' },
         },
         {
           phase: 4,
-          pct: 94,
-          frontLabel: '关闭自动续费',
-          frontDesc: '正在帮您关闭下月自动续订并清理卡片…',
-          url: 'https://play.google.com/store/account/subscriptions',
-          title: '步骤 7/8 · 自动取消 Google Play 下月续订 + 从 Google 钱包移除卡片',
-          screen: 'cancel_renew_remove_card',
-          api: {
-            side: 'browser',
-            method: 'DOM',
-            path: 'Play 订阅点 Cancel subscription -> 钱包点 Remove Card',
-            res: '已改为「到期自动结束（满30天）」且钱包已无残留卡 -> 杜绝下月空扣拒付！',
+          pct: 82,
+          frontDesc: '正在完成 720 日元账单支付…',
+          url: 'AiLink Webhook <- CARD_TRANSACTION.SETTLED (Google JP¥720)',
+          title: '步骤 3/4 · Google 自动扣取 JP¥720 成功，会员顺延 1 个月！',
+          screen: 'renew_keep_paid',
+          onStep: () => {
+            card.balance = 0.37;
+            card.monthsPaid = (card.monthsPaid || 1) + 1;
+            card.note = '第 ' + card.monthsPaid + ' 期 JP¥720 扣款成功，准备转空再冻结';
           },
-          log: '已自动在 Google Play 取消下月自动续订，并从客户 Google 钱包点「移除」删掉 6109 卡（0 盗刷、0 拒付）',
+          api: { badge: 'ailink', method: 'WEBHOOK', path: '收到 Google 扣款 JP¥720 ($4.78) 成功回调', res: '全程免登号！客户 Pro 会员已无缝续期 30 天' },
         },
         {
           phase: 5,
           pct: 100,
           isDone: true,
-          frontLabel: '开通完成',
-          frontDesc: 'Google AI Pro 已生效！',
-          url: 'about:blank（无痕浏览器实例已销毁）',
-          title: '步骤 8/8 · AiLink 抽回零头销卡 + 彻底销毁客户密码与浏览器缓存',
-          screen: 'all_done_clean',
-          credsState: '已彻底销毁（内存清零 + 无痕目录已删）',
-          api: {
-            side: 'ailink',
-            method: 'POST',
-            path: '/openapi/v1/cards/funds (WITHDRAW $0.37) + CANCEL',
-            res: '零头回笼主账户，专卡注销归档，本单拒付次数 = 0',
+          frontDesc: '次月续费已完成！',
+          url: 'AiLink OpenAPI -> WITHDRAW $0.37 + FREEZE',
+          title: `步骤 4/4 · 剩余 $0.37 自动转出 + 卡片 ${card.last4} 再次自动冻结`,
+          screen: 'renew_keep_freeze',
+          onStep: () => {
+            card.withdrawnTotal = Math.round((card.withdrawnTotal + card.balance) * 100) / 100;
+            card.balance = 0.00;
+            card.status = 'FROZEN';
+            card.note = `已续费第 ${card.monthsPaid} 期 · 余额转空继续冻结`;
+            S.accounts[cleanEmail] = {
+              email: cleanEmail,
+              cardId: card.id,
+              last4: card.last4,
+              monthsPaid: card.monthsPaid,
+              nextBillDate: '2027-01-26',
+              policyUsed: 'keep',
+              proActive: true,
+              savedCreds: true,
+            };
+            S.jobs.unshift({
+              id: jobId,
+              time: nowTime(),
+              type: '次月原卡续费',
+              email: cleanEmail,
+              cardLast4: card.last4,
+              policy: '留卡解冻续费',
+              status: 'succeeded',
+              summary: `免上号解冻 ${card.last4} 充 $5.15 → 扣 ¥720 成功 → 转空继续冻结`,
+            });
           },
-          log: '【完美收官】零头已预约抽回并销卡，客户密码与浏览器会话彻底销毁，前台通知买家开通成功！',
-        }
-      );
+          api: { badge: 'freeze', method: 'FREEZE', path: `WITHDRAW $0.37 + FREEZE 卡尾号 ${card.last4}`, res: '卡内归 $0.00 并恢复冻结状态，等第 3 个月指令' },
+        },
+      ];
+      return { jobId, cardId: card.id, steps, runKind: 'renew' };
     }
 
-    return { jobId, steps, preset: p, loginMode };
+    // 方案二：从卡池取冻结卡解冻充钱 -> 后台静默登号绑卡付 720 日元 -> 再次移除卡片并转空冻结
+    const steps = [
+      {
+        phase: 0,
+        pct: 20,
+        frontDesc: '正在匹配历史记录并准备支付卡…',
+        url: 'AiLink OpenAPI -> UNFREEZE + RECHARGE $5.15',
+        title: `步骤 1/5 · 调取 ${cleanEmail} 存档并解冻卡池卡片 •••• ${card.last4} 充入 $5.15`,
+        screen: 'renew_rem_unfreeze',
+        onStep: () => {
+          card.status = 'ACTIVE';
+          card.balance = 5.15;
+          card.note = '已解冻充入 $5.15，准备静默上号重绑支付';
+        },
+        api: { badge: 'ailink', method: 'UNFREEZE', path: `卡池取卡 ${card.last4} -> UNFREEZE + RECHARGE $5.15`, res: '卡片就绪 ($5.15)，准备拉起日本节点浏览器静默重绑' },
+      },
+      {
+        phase: 1,
+        pct: 42,
+        frontDesc: '正在后台静默连接您的账号…',
+        url: 'https://one.google.com/ai-student?hl=ja (日本M1)',
+        title: '步骤 2/5 · 挂载日本节点静默登录账号（已有 1 年学生资格，免二次过哈基米！）',
+        screen: 'renew_rem_login',
+        api: { badge: 'local', method: 'SILENT', path: '调取加密存档静默登录 -> 打开学生优惠页', res: '学生资格仍在有效期内（省 ¥4 哈基米成本），直接显示 JP¥720/月' },
+      },
+      {
+        phase: 3,
+        pct: 68,
+        frontDesc: '正在静默完成 720 日元续订支付…',
+        url: 'https://one.google.com/ai-student -> 静默绑卡支付',
+        title: `步骤 3/5 · 静默绑入 ${card.last4} 卡支付 JP¥720，Pro 立即续期 30 天`,
+        screen: 'step_pay_720',
+        onStep: () => {
+          card.balance = 0.37;
+          card.googleBound = true;
+          card.monthsPaid = (card.monthsPaid || 1) + 1;
+        },
+        api: { badge: 'ailink', method: 'PAY', path: `静默绑卡 ${card.last4} 扣款 JP¥720 ($4.78)`, res: 'Google AI Pro 续期到账！客户全程无感且看不到卡号' },
+      },
+      {
+        phase: 4,
+        pct: 86,
+        frontDesc: '正在移除支付卡并清理痕迹…',
+        url: 'https://payments.google.com/gp/w/home/paymentmethods',
+        title: `步骤 4/5 · 当场关闭下月自动续订 + 从客户 Google 账号彻底移除卡片 ${card.last4}`,
+        screen: 'step_remove_card',
+        onStep: () => {
+          card.googleBound = false;
+          card.boundEmail = '';
+        },
+        api: { badge: 'local', method: 'REMOVE', path: '关自动续订 -> payments.google.com 移除卡片', res: '客户 Google 账号再次恢复 0 卡片残留' },
+      },
+      {
+        phase: 5,
+        pct: 100,
+        isDone: true,
+        frontDesc: '次月静默续费完成！',
+        url: 'about:blank（浏览器已销毁 · 卡片已冻结归池）',
+        title: `步骤 5/5 · 剩余 $0.37 转回主账户 + 卡片 ${card.last4} 冻结归池（可继续干别的）`,
+        screen: 'step_freeze_done',
+        onStep: () => {
+          card.withdrawnTotal = Math.round((card.withdrawnTotal + card.balance) * 100) / 100;
+          card.balance = 0.00;
+          card.status = 'FROZEN';
+          card.note = '续费完已再次移除并冻结回池（随时可做别的业务）';
+          const prevPaid = (S.accounts[cleanEmail] && S.accounts[cleanEmail].monthsPaid) || 1;
+          S.accounts[cleanEmail] = {
+            email: cleanEmail,
+            cardId: card.id,
+            last4: card.last4,
+            monthsPaid: prevPaid + 1,
+            nextBillDate: '2027-01-26',
+            policyUsed: 'remove',
+            proActive: true,
+            savedCreds: true,
+          };
+          S.jobs.unshift({
+            id: jobId,
+            time: nowTime(),
+            type: '次月静默重绑续费',
+            email: cleanEmail,
+            cardLast4: card.last4,
+            policy: '删卡静默重绑',
+            status: 'succeeded',
+            summary: `静默登号绑 ${card.last4} 付 ¥720 → 当场移除卡片 → 转空冻结回池`,
+          });
+        },
+        api: { badge: 'freeze', method: 'FREEZE', path: `WITHDRAW $0.37 + FREEZE 卡尾号 ${card.last4}`, res: '余额归 $0.00 并冻结！若下月客户不买了，这卡随时能做别的业务' },
+      },
+    ];
+    return { jobId, cardId: card.id, steps, runKind: 'renew' };
   }
 
-  let currentPlan = null;
-
-  function startSimulation() {
+  // ---------------- 模拟「客户下个月中途不续了」 ----------------
+  function simulateNonRenewal() {
     clearTimeout(runTimer);
-    if (S.fillStyle === 'paste') {
-      const parts = S.pasteLine.trim().split('----');
-      S.email = (parts[0] || '').trim() || 'demo@gmail.com';
-      S.pass = (parts[1] || '').trim() || 'DemoPass123';
-      S.extra = (parts[2] || '').trim();
-    }
-    const ex = detectExtraKind(S.extra);
-    if (ex.kind === 'bad6') {
-      toast('请勿填 6 位临时数字验证码！直接留空（用手机点确认）或填长密钥即可');
-      return;
-    }
-    if (!S.email.includes('@') || S.pass.length < 3) {
-      toast('请先填写 Google 邮箱和登录密码');
-      return;
+    const cleanEmail = (S.email || 'customer.pro@gmail.com').trim().toLowerCase();
+    const card = ensureCardForEmail(cleanEmail, true);
+    const isKeep = S.cardPolicy === 'keep';
+
+    card.balance = 0.00;
+    card.status = 'FROZEN';
+    if (isKeep) {
+      card.googleBound = true;
+      card.boundEmail = cleanEmail;
+      card.declines = (card.declines || 0) + 1;
+      card.note = `客户未买续费码 · 保持冻结 $0.00（注意：Google 到期重试扣冻结卡会产生拒付记录）`;
+    } else {
+      card.googleBound = false;
+      card.boundEmail = '';
+      card.note = '客户未续费 · 客户号无此卡(0拒付)，可一键解冻做 GPT 等其他业务！';
     }
 
-    currentPlan = buildExecutionPlan();
+    S.engine = {
+      running: false,
+      done: true,
+      nonRenewDone: true,
+      runKind: 'nonrenew',
+      stepIndex: 0,
+      pct: 100,
+      jobId: 'SKIP-DAY30',
+      cardId: card.id,
+      browserUrl: isKeep ? '卡台定时巡检：未查到后续 720 日元续费单' : '到期静默结束：客户号内无卡 · 0 扣款请求',
+      browserTitle: isKeep
+        ? `次月未续费（留卡模式）：不解冻、不充钱，卡 ${card.last4} 保持冻结状态`
+        : `次月未续费（删卡模式）：0 拒付，卡 ${card.last4} 干净冻结在池，可挪作其他业务！`,
+      browserScreen: isKeep ? 'nonrenew_keep' : 'nonrenew_remove',
+      apiCalls: [
+        isKeep
+          ? {
+              t: nowTime(),
+              badge: 'warn',
+              method: 'HOLD_FROZEN',
+              path: `未检测到 ${cleanEmail} 的续费码 -> 卡 ${card.last4} 维持 FROZEN`,
+              res: '我们不解冻不充钱（但需留意 Google 第30天自动扣冻结卡会记 1 次 DECLINED）',
+            }
+          : {
+              t: nowTime(),
+              badge: 'ailink',
+              method: 'RECYCLE_READY',
+              path: `客户未买续费码 -> 客户号本就无卡，Google 0 扣款请求`,
+              res: `卡 ${card.last4} 零拒付、零关联，随时可解冻给 GPT 或其他业务使用！`,
+            },
+      ],
+      logs: [],
+    };
+    S.frontStep = 'progress';
+    if (S.viewMode === 'front') S.viewMode = 'split'; // 切同屏方便直观看到卡台效果
+    render();
+    toast(isKeep ? '已模拟次月不续费：卡片保持冻结不充钱' : '已模拟次月不续费：0拒付，卡片可自由调配做别的业务');
+  }
+
+  // 启动首开或续费模拟
+  function startRun() {
+    clearTimeout(runTimer);
+    if (S.cdkKind === 'first') {
+      if (S.fillStyle === 'paste') {
+        const parts = S.pasteLine.trim().split('----');
+        S.email = (parts[0] || '').trim() || 'customer.pro@gmail.com';
+        S.pass = (parts[1] || '').trim() || 'ProStudy2026!';
+        S.twofa = (parts[2] || '').trim();
+      }
+      const tf = detectTwofaState(S.twofa);
+      if (tf.kind === 'bad6') {
+        toast('请不要填 6 位临时验证码，直接留空或填长密钥即可');
+        return;
+      }
+      if (!S.email.includes('@') || S.pass.length < 3) {
+        toast('请填写 Google 邮箱和登录密码');
+        return;
+      }
+      currentPlan = buildFirstMonthPlan(S.email, S.twofa);
+    } else {
+      if (!S.email.includes('@')) {
+        toast('请输入要续费的 Google 邮箱');
+        return;
+      }
+      currentPlan = buildRenewPlan(S.email);
+    }
+
     S.engine = {
       running: true,
       done: false,
-      failed: false,
-      waitingPhoneTap: false,
-      tapNumber: '58',
+      nonRenewDone: false,
+      runKind: currentPlan.runKind,
       stepIndex: -1,
-      pct: 4,
+      pct: 5,
       jobId: currentPlan.jobId,
-      browserUrl: '正在初始化…',
-      browserTitle: '准备启动任务 ' + currentPlan.jobId,
+      cardId: currentPlan.cardId,
+      browserUrl: '正在启动自动化任务…',
+      browserTitle: '任务已入队：' + currentPlan.jobId,
       browserScreen: 'idle',
-      cardOpened: false,
-      cardMask: '尚未调用开卡（确认见到 JP¥720 才开卡）',
-      credsState: '载入隔离内存',
       apiCalls: [],
       logs: [],
     };
     S.frontStep = 'progress';
     render();
-    scheduleNextStep(500);
+    scheduleNext(450);
   }
 
-  function scheduleNextStep(ms = 1500) {
+  function scheduleNext(ms = 1250) {
     clearTimeout(runTimer);
-    if (S.autoPlay && S.engine.running && !S.engine.waitingPhoneTap) {
+    if (S.autoPlay && S.engine.running) {
       runTimer = setTimeout(stepForward, ms);
     }
   }
@@ -1326,286 +1708,407 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
     if (nextIdx >= currentPlan.steps.length) return;
 
     const st = currentPlan.steps[nextIdx];
+    if (typeof st.onStep === 'function') st.onStep();
+
     S.engine.stepIndex = nextIdx;
     S.engine.pct = st.pct;
     S.engine.browserUrl = st.url;
     S.engine.browserTitle = st.title;
     S.engine.browserScreen = st.screen;
-    if (st.credsState) S.engine.credsState = st.credsState;
-    if (st.openCardNow) {
-      S.engine.cardOpened = true;
-      S.engine.cardMask = '537872 •••• 6109（控额 $5.15）';
-    }
     if (st.api) S.engine.apiCalls.unshift({ t: nowTime(), ...st.api });
-    if (st.log) S.engine.logs.push({ t: nowTime(), s: st.frontLabel, m: st.log, bad: !!st.isFail, ok: !!st.isDone });
-
-    if (st.waitTap) {
-      S.engine.waitingPhoneTap = true;
-      render();
-      return;
-    }
-
-    if (st.isFail) {
-      S.engine.running = false;
-      S.engine.failed = true;
-      S.history.unshift({ id: S.engine.jobId, email: S.email, status: 'failed', card: '未开卡 ($0损耗)', note: '旧资料含其他订阅未关，已自动退码' });
-      render();
-      return;
-    }
 
     if (st.isDone) {
       S.engine.running = false;
       S.engine.done = true;
-      S.engine.cardMask = '尾号 6109（已从Google移除 + AiLink已销卡）';
-      S.history.unshift({ id: S.engine.jobId, email: S.email, status: 'succeeded', card: '6109 (已移卡销卡)', note: '已开通 JP¥720 · 已关续订 · 密码已焚' });
       render();
       return;
     }
-
     render();
-    scheduleNextStep(1600);
+    scheduleNext(1350);
   }
 
-  function confirmPhoneTap() {
-    if (!S.engine.waitingPhoneTap) return;
-    S.engine.waitingPhoneTap = false;
-    S.engine.logs.push({ t: nowTime(), s: '手机已确认', m: '客户已在手机上点击数字 [58]，Google 登录立即放行！（全程未改动客户 2FA 设置）', ok: true });
-    S.engine.apiCalls.unshift({ t: nowTime(), side: 'browser', method: 'AUTH', path: '收到手机点击 [58] 放行信号', res: 'Session 已建立 -> 继续自动清理资料' });
-    render();
-    scheduleNextStep(900);
-  }
-
-  // ---------------- 渲染右侧：服务器后台无头浏览器实时画面 ----------------
-  function renderHeadlessScreen(scr) {
+  // ---------------- 右侧无头浏览器 / 卡台画面渲染 ----------------
+  function renderScreenHtml(scr, card) {
+    const email = esc(S.email || 'customer.pro@gmail.com');
     if (scr === 'idle') {
-      return `<div class="hb-empty">${I('zap', 28)}<b>等待买家提交账号</b><span>左侧点击「开始自动开通」后，这里会实时展示服务器内部 Chromium 浏览器每一步打开的 Google 页面、点击动作与 AiLink 接口调用。</span></div>`;
+      return `<div class="hb-empty">${I('zap', 26)}<b>等待提交订单</b><span>左侧提交后，这里实时透视服务器如何替客户改日区资料、挂日本出 720 优惠、黑盒开卡扣款，以及卡台如何自动转空余额并冻结卡片。</span></div>`;
     }
-    if (scr === 'proxy_init') {
+    if (scr === 'step_proxy') {
       return `<div class="hb-stage">
-        <div class="hb-badge ok">✓ Mihomo 本地隧道已连通</div>
+        <div class="hb-badge ok">✓ 日本出口隧道已建立（客户全程无感）</div>
         <div class="hb-box">
-          <div class="hb-row"><span>代理节点</span><b>🇯🇵 日本M1 (mieru · 46ms)</b></div>
-          <div class="hb-row"><span>当前出口 IP</span><b class="mono">133.18.204.xx (Tokyo, Japan)</b></div>
-          <div class="hb-row"><span>浏览器隔离目录</span><b class="mono">/tmp/chr-${esc(S.engine.jobId)} (用完即删)</b></div>
+          <div class="hb-row"><span>代理节点</span><b>🇯🇵 日本M1（东京 · mieru 46ms）</b></div>
+          <div class="hb-row"><span>出口 IP 归属</span><b class="mono">133.18.204.xx (Japan)</b></div>
         </div>
       </div>`;
     }
-    if (scr === 'google_tap') {
+    if (scr === 'step_login_has2fa' || scr === 'step_login_temp2fa') {
+      const has = scr === 'step_login_has2fa';
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google · 两步确认</div>
-        <h4>验证是您本人</h4>
-        <p>Google 已向您的手机发送通知。请在手机弹窗点「是」，然后轻触下方数字：</p>
-        <div class="gm-num">58</div>
-        <div class="gm-pulse">服务器已自动识别屏幕数字 <b>58</b> 并实时同步给左边的买家页面 →</div>
-        <button type="button" class="btn sm" id="hbSimTapBtn" style="margin-top:10px">${I('check', 14)} 模拟客户在手机上点了「58」</button>
+        <div class="gm-logo">Google · 后台静默上号与 2FA 智能处理</div>
+        <h4>登录账号：${email}</h4>
+        <div class="gm-input">${has ? '✓ 客户原本已开 2FA：本地算出动态码直接过审（原 2FA 保持不动）' : '✓ 客户原本未开 2FA：后台自动临时挂上 2FA 供绑卡，最后交付前自动关掉'}</div>
       </div>`;
     }
-    if (scr === 'google_recovery') {
+    if (scr === 'step_clean_old') {
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google · 登录核验</div>
-        <h4>确认您的辅助邮箱</h4>
-        <div class="gm-input">✓ 自动键入：${esc(S.extra || 'backup.verify@outlook.com')}</div>
-        <div class="gm-btn-sim">自动点击「下一步」 → 验证通过（无需改动客户 2FA）</div>
+        <div class="gm-logo">Google 账号中心 · 自动清理冲突信息</div>
+        <div class="gm-list-row"><span>旧冲突订阅（Google One / JIO）</span><span class="gm-act-del">✓ 后台已自动移除</span></div>
+        <p style="margin-top:6px">无需客户自己看教程找入口，程序自动清理干净。</p>
       </div>`;
     }
-    if (scr === 'google_totp') {
+    if (scr === 'step_jp_profile') {
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google · Authenticator</div>
-        <h4>输入 Google 身份验证器生成的 6 位验证码</h4>
-        <div class="gm-input mono">✓ 本地实时算出：492 817（自动填入）</div>
-        <div class="gm-btn-sim">自动点击「下一步」 → 静默登录成功</div>
+        <div class="gm-logo">payments.google.com · 自动切换日本支付资料</div>
+        <div class="gm-list-row"><span>旧非日区付款资料 (US)</span><span class="gm-act-del">✓ 已自动关闭</span></div>
+        <div class="gm-list-row" style="margin-top:6px"><span>新日本付款资料 (JP · 东京都)</span><span class="ms-tag">✓ 已自动创建生效</span></div>
       </div>`;
     }
-    if (scr === 'delete_jio' || scr === 'check_jio_clean') {
-      const has = scr === 'delete_jio';
+    if (scr === 'step_detect_720') {
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google 账号 · 删除某项服务</div>
-        ${has ? `
-          <div class="gm-list-row"><span><b>Google One</b>（旧 JIO / 试用会员）</span><span class="gm-act-del">🗑 程序自动点击删除 ✓</span></div>
-          <p style="margin-top:8px">→ 自动勾选确认框（仅移除旧 Google One 外壳，不影响 Gmail 与网盘）→ 已清理干净！</p>
-        ` : `
-          <div class="gm-list-row"><span>Gmail / YouTube / Drive</span><span class="muted">无旧 Google One 冲突 ✓</span></div>
-          <p style="margin-top:8px">→ 扫描完毕，无需删除，直接跳往付款中心！</p>
-        `}
-      </div>`;
-    }
-    if (scr === 'profile_locked_fail') {
-      return `<div class="hb-stage google-mock bad-border">
-        <div class="gm-logo" style="color:var(--bad)">Google 付款中心 · 关闭旧资料受阻</div>
-        <h4>无法关闭此美国 (US) 付款资料</h4>
-        <p>Google 提示：此付款资料下仍有生效中的 <b>YouTube Premium</b> 订阅，必须先取消该服务才能关闭资料。</p>
-        <div class="hb-badge bad" style="margin-top:8px">⚡ 零损耗熔断：尚未调用 AiLink 开卡 ($0) · 已自动解锁退回买家兑换码</div>
-      </div>`;
-    }
-    if (scr === 'profile_switch_jp') {
-      return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google 付款中心 · 自动切换日区</div>
-        <div class="gm-list-row"><span>旧资料：United States (US)</span><span class="gm-act-del">已自动滑到底部点击「关闭支付资料」✓</span></div>
-        <div class="gm-list-row" style="margin-top:6px"><span>新资料：<b>日本 (JP) · 〒100-0001 东京都</b></span><span class="ms-tag">已自动创建并设为唯一资料 ✓</span></div>
-      </div>`;
-    }
-    if (scr === 'sheerid_and_720') {
-      return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google One 学生优惠页 (日本区)</div>
+        <div class="gm-logo">one.google.com/ai-student（日本节点下打开）</div>
         <div class="gm-plans-mini">
-          <div><small>AI Plus</small><b>JP¥0/月</b></div>
-          <div class="hl"><small>Google AI Pro · 学割75%OFF</small><b>JP¥720/月</b><span>✓ 已锁定目标按钮</span></div>
-          <div><small>Pro + YT</small><b>JP¥1,280/月</b></div>
+          <div><small>AI Plus</small><b>JP¥550/月</b></div>
+          <div class="hl"><small>Google AI Pro · 学生优惠</small><b>JP¥720/月</b><span>✓ 已检出目标优惠</span></div>
+          <div><small>AI Ultra</small><b>JP¥36,400</b></div>
         </div>
-        <p style="margin-top:8px">✓ 哈基米 SheerID 已验证通过 · 页面实锤出现 <b>JP¥720/月</b>，现在放行开卡！</p>
+        <p style="margin-top:6px">✓ 自动调哈基米过 SheerID 后，成功检测出 <b>JP¥720/月</b> 按钮，继续执行开卡付费！</p>
       </div>`;
     }
-    if (scr === 'ailink_pay_720') {
+    if (scr === 'step_pay_720') {
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">Google Play 结账弹窗（客户不可见黑盒）</div>
-        <div class="gm-input mono">卡号：5378 72•• •••• 6109（AiLink 刚开 · 限额 $5.15）</div>
-        <div class="gm-input">账单地址：美国免税州 Oregon 97201</div>
-        <div class="hb-badge ok" style="margin-top:8px">✓ 点击「订阅 JP¥720/月」 -> 返回 Subscribed（已扣款成功）！</div>
+        <div class="gm-logo">Google Play 黑盒绑卡支付（客户全程不可见卡信息）</div>
+        <div class="gm-input mono">填入 AiLink 虚拟卡：5378 72•• •••• ${esc(card.last4)}（已充入 $5.15）</div>
+        <div class="hb-badge ok" style="margin-top:7px">✓ 实扣 JP¥720 ($4.78) 成功！Google AI Pro 会员已即时到账</div>
       </div>`;
     }
-    if (scr === 'cancel_renew_remove_card') {
+    if (scr === 'step_keep_card') {
       return `<div class="hb-stage google-mock">
-        <div class="gm-logo">零拒付三连清理（无需客户动手）</div>
-        <div class="gm-list-row"><span>1. Google Play 订阅管理</span><span class="ms-tag">已自动点「取消下月自动续订」（仍享满30天）✓</span></div>
-        <div class="gm-list-row" style="margin-top:6px"><span>2. Google 钱包支付方式</span><span class="ms-tag">已自动点「移除」彻底删掉 6109 卡 ✓</span></div>
+        <div class="gm-logo">方案一收尾：保留卡片映射（不删卡）</div>
+        <div class="gm-list-row"><span>Gemini 会员状态</span><span class="ms-tag">✓ 已是 Google AI Pro (2TB)</span></div>
+        <div class="gm-list-row" style="margin-top:6px"><span>卡片绑定映射</span><span class="ms-tag">${email} ↔ 尾号 ${esc(card.last4)}</span></div>
+        <p style="margin-top:6px">客户账单页仅显示后四位 •••• ${esc(card.last4)}，看不到卡号、有效期与 CVV。</p>
       </div>`;
     }
-    return `<div class="hb-stage">
-      <div class="hb-badge ok">✓ 全流程执行完毕 · 无痕浏览器已销毁</div>
-      <div class="hb-box">
-        <div class="hb-row"><span>Google AI Pro 状态</span><b style="color:var(--ok)">已生效（满 30 天到期自停）</b></div>
-        <div class="hb-row"><span>客户钱包卡片残留</span><b>0 张（已彻底移除 + AiLink 销卡）</b></div>
-        <div class="hb-row"><span>客户密码与 2FA</span><b>已从内存清零销毁</b></div>
-      </div>
-    </div>`;
+    if (scr === 'step_remove_card') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">方案二收尾：关自动续订并彻底移除卡片</div>
+        <div class="gm-list-row"><span>1. 关闭下月自动续订</span><span class="ms-tag">✓ 满30天Pro权益与1年学生资格完整保留</span></div>
+        <div class="gm-list-row" style="margin-top:6px"><span>2. Google 付款方式移除卡片</span><span class="ms-tag">✓ 已移除 ${esc(card.last4)}（客户号 0 卡残留）</span></div>
+      </div>`;
+    }
+    if (scr === 'step_freeze_done' || scr === 'renew_keep_freeze') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ 余额已自动转出 ($0.00) · 卡片已自动冻结 (FROZEN)</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>AiLink 卡片状态</span><b style="color:#93c5fd">FROZEN（已冻结 · 卡内 $0.00）</b></div>
+          <div class="hb-row"><span>客户上号状态</span><b style="color:#6ee7b7">打开就是 Google AI Pro 会员</b></div>
+          <div class="hb-row"><span>当前采用策略</span><b>${S.cardPolicy === 'keep' ? '留卡不删（下月免登号解冻续费）' : '已删卡冻结（0拒付，可回收做别的业务）'}</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'renew_keep_match') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ 免登录客户 Google 账号 · 纯卡台精准匹配</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>续费客户邮箱</span><b class="mono">${email}</b></div>
+          <div class="hb-row"><span>命中绑定专卡</span><b class="mono">537872 •••• ${esc(card.last4)} (当前 FROZEN)</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'renew_keep_unfreeze' || scr === 'renew_rem_unfreeze') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ 卡台已解冻卡片并充入 720 日元 ($5.15)</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>动作 1</span><b>POST /cards/status/operate -> UNFREEZE</b></div>
+          <div class="hb-row"><span>动作 2</span><b>POST /cards/funds/operate -> RECHARGE $5.15</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'renew_keep_paid') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ Google 自动扣款 JP¥720 成功！准备再次冻结</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>扣款金额</span><b>JP¥720（折合 $4.78，卡内余 $0.37）</b></div>
+          <div class="hb-row"><span>下一步</span><b>自动转出剩余 $0.37 并重新 FREEZE 冻结卡片</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'renew_rem_login') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">方案二静默续费：后台自动重登（免二次过哈基米）</div>
+        <div class="gm-list-row"><span>账号：${email}</span><span class="ms-tag">✓ 已有学生资格，直出 JP¥720/月</span></div>
+        <p style="margin-top:6px">准备绑入刚解冻充好钱的 ${esc(card.last4)} 卡完成支付，付完立即再次移除并冻结。</p>
+      </div>`;
+    }
+    if (scr === 'nonrenew_keep') {
+      return `<div class="hb-stage">
+        <div class="hb-badge warn">客户未买续费码 · 卡台不解冻、不充钱（保持冻结）</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>卡片 ${esc(card.last4)} 状态</span><b style="color:#93c5fd">维持 FROZEN（卡内 $0.00）</b></div>
+          <div class="hb-row"><span>真实风控提示</span><b style="color:#fcd34d">Google 到期扣冻结卡会被拒，记入 AiLink 拒付率</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'nonrenew_remove') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ 客户未买续费码 · 0 扣款请求 · 卡片随时可做别的业务！</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>客户 Google 账号</span><b>首月付完即已移除卡片，到期自然结束（0% 拒付）</b></div>
+          <div class="hb-row"><span>卡片 ${esc(card.last4)} 去向</span><b style="color:#6ee7b7">干净冻结在池，可一键解冻给 GPT / 新客户复用</b></div>
+        </div>
+      </div>`;
+    }
+    return '';
   }
 
-  function renderBackendMonitorHtml() {
+  function renderRightMonitor() {
     const E = S.engine;
+    const card = activeCardObj();
+    const stClass = card.status === 'ACTIVE' ? 'active' : card.status === 'FROZEN' ? 'frozen' : 'idle';
+    const stLabel = card.status === 'ACTIVE' ? 'ACTIVE · 已解冻待扣/刚扣' : card.status === 'FROZEN' ? 'FROZEN · 已自动冻结' : '已调配至 GPT 业务';
+
     return `
       <aside class="monitor-panel card">
         <div class="mon-head">
           <div>
-            <span class="eyebrow">后台服务器内部视角（买家不可见）</span>
-            <h3>无头浏览器 & 接口执行实况</h3>
+            <span class="eyebrow">服务器后台 & AiLink 卡台实况（客户不可见）</span>
+            <h3>${S.cardPolicy === 'keep' ? '当前模式：留卡解冻续费（不删卡）' : '当前模式：删卡静默重绑（付完移除卡）'}</h3>
           </div>
           <div class="mon-ctrl">
             <label class="small" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer">
               <input type="checkbox" id="autoPlayChk" ${S.autoPlay ? 'checked' : ''} style="accent-color:var(--primary)"> 自动连播
             </label>
-            <button type="button" class="btn sec sm" id="nextStepBtn" ${E.running && !E.waitingPhoneTap && !S.autoPlay ? '' : 'disabled'}>下一步 →</button>
+            <button type="button" class="btn sec sm" id="nextStepBtn" ${E.running && !S.autoPlay ? '' : 'disabled'}>单步推进 →</button>
           </div>
         </div>
 
-        <!-- 模拟服务器里的无头 Chromium 窗口 -->
+        <!-- AiLink 虚拟卡实时状态机 -->
+        <div class="vcc-live-card">
+          <div class="vcc-top">
+            <div>
+              <div style="font-size:11px;color:#a8a29e">AiLink 虚拟卡状态机（客户全程看不到卡信息）</div>
+              <div class="vcc-no">${esc(card.bin)} •••• •••• ${esc(card.last4)}</div>
+            </div>
+            <span class="vcc-badge ${stClass}">${esc(stLabel)}</span>
+          </div>
+          <div class="vcc-metrics">
+            <div><span>卡内当前余额</span><b class="mono">$${card.balance.toFixed(2)}</b></div>
+            <div><span>已自动转回主账户</span><b class="mono">$${card.withdrawnTotal.toFixed(2)}</b></div>
+            <div><span>Google 账单留存</span><b>${card.googleBound ? '留存 ••••' + esc(card.last4) : '无卡残留 (已移除)'}</b></div>
+          </div>
+        </div>
+
+        <!-- 无头浏览器 / 卡台执行窗口 -->
         <div class="headless-win">
           <div class="hw-bar">
             <span class="sh-dots"><i></i><i></i><i></i></span>
             <span class="hw-url mono">${I('lock', 11)} ${esc(E.browserUrl)}</span>
-            <span class="hw-tag">${E.running ? '运行中' : E.done ? '已销毁' : E.failed ? '已中止' : '待命'}</span>
+            <span class="hw-tag">${E.running ? '执行中' : E.done ? '已完成' : '待命'}</span>
           </div>
           <div class="hw-sub">${esc(E.browserTitle)}</div>
-          <div class="hw-body">${renderHeadlessScreen(E.browserScreen)}</div>
+          <div class="hw-body">${renderScreenHtml(E.browserScreen, card)}</div>
         </div>
 
-        <!-- 3 项安全状态实时仪表 -->
-        <div class="mon-kv">
-          <div><span>AiLink 专卡状态</span><b class="mono">${esc(E.cardMask)}</b></div>
-          <div><span>客户密码状态</span><b>${esc(E.credsState)}</b></div>
+        <!-- 实时 API 动作流 -->
+        <div class="mon-subhead">
+          <span>后台与卡台 API 执行流水</span>
+          <a href="#admin-cards" id="jumpCardsLink" style="color:var(--primary);font-weight:600">去卡台管理全部卡片 →</a>
         </div>
-
-        <!-- 实时 API / DOM 动作流 -->
-        <div class="mon-subhead">实时接口与浏览器指令流</div>
         <div class="api-feed">
           ${E.apiCalls.length ? E.apiCalls.map((a) => `
             <div class="af-item">
-              <div class="af-top"><span class="af-badge ${a.side}">${esc(a.method)}</span><code class="mono">${esc(a.path)}</code><time>${esc(a.t)}</time></div>
+              <div class="af-top"><span class="af-badge ${a.badge}">${esc(a.method)}</span><code class="mono">${esc(a.path)}</code><time>${esc(a.t)}</time></div>
               <div class="af-res">→ ${esc(a.res)}</div>
             </div>
-          `).join('') : '<div class="small muted" style="padding:10px 0">提交任务后，这里实时打印 Mihomo、Playwright DOM、哈基米与 AiLink 的每一步调用…</div>'}
+          `).join('') : '<div class="small muted" style="padding:8px 0">在左侧按正常买家流程走一遍（先测首月开通，再点模拟下月续费或不续费），这里会实时展示每一步动作。</div>'}
         </div>
       </aside>`;
   }
 
-  // ---------------- 渲染买家前台（极简清爽版：零教程墙、零必勾框！） ----------------
+  // ---------------- 渲染买家前台（从 Step 1 自然开始，极简清爽） ----------------
   function renderBuyerFront() {
-    const stepIdx = { redeem: 1, token: 2, progress: 3 }[S.frontStep] || 2;
-    const stepLabels = ['验证兑换码', '填写 Google 账号', '全自动开通', '查询兑换码'];
-    document.getElementById('stepper').innerHTML = stepLabels.map((t, i) => {
+    const stepIdx = { redeem: 1, form: 2, progress: 3 }[S.frontStep] || 1;
+    const stepLabels = ['验证兑换码', S.cdkKind === 'renew' ? '输入续费邮箱' : '提交 Google 账号', '自动开通交付'];
+    const stepperEl = document.getElementById('stepper');
+    stepperEl.innerHTML = stepLabels.map((t, i) => {
       const n = i + 1;
-      return `<button type="button" data-step="${n}" class="${n === stepIdx ? 'on' : n < stepIdx ? 'done' : ''} ${n <= 3 && n !== stepIdx ? 'go' : ''}"><span class="sn">${n}</span><span class="st">${t}</span></button>`;
+      return `<button type="button" data-step="${n}" class="${n === stepIdx ? 'on' : n < stepIdx ? 'done' : ''} ${n !== stepIdx ? 'go' : ''}"><span class="sn">${n}</span><span class="st">${t}</span></button>`;
     }).join('');
-    document.getElementById('stepper').querySelectorAll('button[data-step]').forEach((b) => {
+    stepperEl.querySelectorAll('button[data-step]').forEach((b) => {
       b.onclick = () => {
         const n = +b.dataset.step;
-        S.frontStep = n === 1 ? 'redeem' : n === 2 ? 'token' : 'progress';
+        S.frontStep = n === 1 ? 'redeem' : n === 2 ? 'form' : 'progress';
         render();
       };
     });
 
     const view = document.getElementById('view');
+    const cdkInfo = detectCdkKind(S.code) || SAMPLE_CDKS.first;
+    S.cdkKind = cdkInfo.kind;
 
+    // ======== Step 1: 输入兑换码（支持首开码 & 次月续费码） ========
     if (S.frontStep === 'redeem') {
-      view.innerHTML = `<section class="page" style="padding-top:38px">
-        <div class="hero" style="padding-top:20px">
+      view.innerHTML = `<section class="page" style="padding-top:34px">
+        <div class="hero" style="padding-top:16px">
           <div>
-            <h1>先确认套餐，<br>再连接你的账号。</h1>
-            <p>输入兑换码后仅需填写账号，旧付款资料清理、学生验证、日区绑卡订阅与关闭自动续费全部由系统在后台自动完成。</p>
+            <h1>输入兑换码，<br>全程自动升 Pro。</h1>
+            <p>您只需提供账号，改日区支付资料、学生优惠核验与绑卡付费全部由系统自动完成，办妥后直接登录即享 Google AI Pro。</p>
           </div>
           <div class="card-stage">
             <div class="pay-card pop">
               <div class="shine"></div><div class="chip"></div>
               <div class="brand-r"><span class="nfc">${I('nfc', 18)}</span>GEMINI PRO</div>
-              <div class="no"><span>••••</span><span>••••</span><span>••••</span><span>M8K2</span></div>
-              <div class="holder"><small>AUTO UPGRADE</small><b>JP PRO PLAN</b></div>
-              <div class="exp"><small>AUTO CANCEL</small><b>SAFE</b></div>
+              <div class="no"><span>••••</span><span>••••</span><span>••••</span><span>${S.cdkKind === 'renew' ? '6602' : '9081'}</span></div>
+              <div class="holder"><small>PLAN TYPE</small><b>${S.cdkKind === 'renew' ? 'JP RENEW 720' : 'JP FIRST PRO'}</b></div>
+              <div class="exp"><small>DELIVERY</small><b>AUTO</b></div>
             </div>
           </div>
         </div>
-        <div class="hr" style="margin:34px 0 22px"></div>
-        <div style="max-width:640px">
-          <label class="flabel">兑换码</label>
-          <div class="uline" style="padding-top:20px">
-            <input id="cInput" type="${S.maskedCode ? 'password' : 'text'}" value="${esc(S.code)}" spellcheck="false">
+        <div class="hr" style="margin:30px 0 20px"></div>
+        <div style="max-width:660px">
+          <label class="flabel">兑换码（卡网购买后自动发货的卡密）</label>
+          <div class="uline" style="padding-top:18px">
+            <input id="cInput" type="${S.maskedCode ? 'password' : 'text'}" value="${esc(S.code)}" spellcheck="false" placeholder="粘贴首月开通码或次月续费码">
             <button class="eye" id="cEye" type="button">${I(S.maskedCode ? 'eyeOff' : 'eye', 17)}</button>
           </div>
-          <div class="plan-row">
+
+          <div class="quick-cdk-row">
+            <span class="small muted">点此一键填入测试卡密：</span>
+            <button type="button" class="qcdk-btn ${S.cdkKind === 'first' ? 'on' : ''}" data-pick-cdk="first">${I('sparkles', 13)} 填入「首月开通码」</button>
+            <button type="button" class="qcdk-btn ${S.cdkKind === 'renew' ? 'on' : ''}" data-pick-cdk="renew">${I('refresh', 13)} 填入「次月续费码」</button>
+          </div>
+
+          <div class="plan-row" style="margin-top:22px">
             <div class="plan-reveal ready">
-              <span>已识别方案</span>
-              <strong style="font-size:22px">Gemini日区Pro全包（含首月720日元）</strong>
-              <small class="ok-tip">✓ 兑换码有效 · 未开通成功不扣码</small>
+              <span>已识别商品</span>
+              <strong style="font-size:21px">${esc(cdkInfo.title)}</strong>
+              <small class="ok-tip">✓ 卡密有效 · ${esc(cdkInfo.sub)}</small>
             </div>
-            <button class="primary" id="toStep2Btn" type="button">继续，填写账号 ${I('arrow', 17)}</button>
+            <button class="primary" id="toStep2Btn" type="button">下一步 ${I('arrow', 17)}</button>
           </div>
         </div>
       </section>`;
-      view.querySelector('#cInput').oninput = (e) => { S.code = e.target.value; };
+
+      view.querySelector('#cInput').oninput = (e) => {
+        S.code = e.target.value;
+        renderBuyerFront();
+      };
       view.querySelector('#cEye').onclick = () => { S.maskedCode = !S.maskedCode; renderBuyerFront(); };
-      view.querySelector('#toStep2Btn').onclick = () => { S.frontStep = 'token'; render(); };
+      view.querySelectorAll('[data-pick-cdk]').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.pickCdk;
+          S.cdkKind = k;
+          S.code = SAMPLE_CDKS[k].code;
+          if (k === 'renew' && !S.accounts[S.email.trim().toLowerCase()]) {
+            // 如果当前填的邮箱还没跑过首月，默认保留或让用户看到匹配提示
+          }
+          renderBuyerFront();
+        };
+      });
+      view.querySelector('#toStep2Btn').onclick = () => { S.frontStep = 'form'; render(); };
       return;
     }
 
-    if (S.frontStep === 'token') {
-      const ex = detectExtraKind(S.extra);
-      view.innerHTML = `<section class="page" style="padding-top:36px">
+    // ======== Step 2: 填写账号（首月填账号密码+选填2FA；续费只填邮箱自动匹配！） ========
+    if (S.frontStep === 'form') {
+      if (S.cdkKind === 'renew') {
+        const cleanEmail = S.email.trim().toLowerCase();
+        const matched = S.accounts[cleanEmail];
+        const isKeep = S.cardPolicy === 'keep';
+
+        view.innerHTML = `<section class="page" style="padding-top:34px">
+          <div class="ph">
+            <div>
+              <div class="eyebrow">Step 2 / 3 · 次月续费</div>
+              <h1 style="font-size:clamp(26px,3.4vw,42px)">输入要续费的 Google 邮箱</h1>
+              <p>${isKeep ? '系统将自动匹配您绑定的专属卡并解冻充入 720 日元，无需再次输入密码登录。' : '系统将自动匹配您的开通记录，后台静默解冻卡片完成续订支付后再移除卡片并冻结。'}</p>
+            </div>
+            <div class="big-no">02</div>
+          </div>
+
+          <div class="clean-form-card glass">
+            <div class="cf-head">
+              <b>续费账号匹配</b>
+              <button type="button" class="qcdk-btn sm" id="fillOldMemberBtn">填入预置老客户邮箱测试</button>
+            </div>
+
+            <div>
+              <label for="rEmail">您在首月开通时使用的 Google 邮箱</label>
+              <input id="rEmail" type="text" value="${esc(S.email)}" placeholder="请输入您的 Gmail 邮箱" autocomplete="off">
+            </div>
+
+            ${matched ? `
+              <div class="match-box">
+                <div class="match-top">
+                  <b>${I('check', 16)} 已自动匹配到您的历史开通记录（第 ${matched.monthsPaid + 1} 期续费）</b>
+                  <span class="tag ok">对应卡片 •••• ${esc(matched.last4)}（当前已冻结）</span>
+                </div>
+                <div class="match-meta">
+                  ${isKeep
+                    ? `• <b>留卡解冻续费模式</b>：无需密码、无需上号！点击下方按钮后，卡台会自动把尾号 <code>${esc(matched.last4)}</code> 的卡解冻并充入 720 日元（$5.15），等扣款成功后再自动转空冻结。`
+                    : `• <b>删卡静默重绑模式</b>：无需重填密码（默认使用首单加密存档静默上号），卡台解冻卡片充入 720 日元完成绑卡续订后，会再次移除卡片并冻结。`}
+                </div>
+              </div>
+            ` : `
+              <div class="match-box warn">
+                <div class="match-top">
+                  <b>${I('info', 16)} 暂未在历史库查到该邮箱（演示模式仍可直接点续费模拟）</b>
+                </div>
+                <div class="match-meta">提示：你可以先用「首月开通码」跑一遍 <code>${esc(S.email)}</code>，或者点右上角「填入预置老客户邮箱 <code>old.member@gmail.com</code>」看精准匹配效果。</div>
+              </div>
+            `}
+
+            ${!isKeep ? `
+              <div style="margin-top:12px">
+                <button type="button" class="btn link sm" id="toggleNewPassBtn" style="padding:4px 0">
+                  ${S.showRenewPassBox ? '收起密码更新框' : '期间改过 Google 密码？点此补充新密码（未改过不用填）'}
+                </button>
+                ${S.showRenewPassBox ? `<input id="rNewPass" type="text" style="margin-top:6px" value="${esc(S.renewNewPass)}" placeholder="若改过密码请在此输入新密码">` : ''}
+              </div>
+            ` : ''}
+
+            <div class="act-row" style="margin-top:22px">
+              <button class="ghost-btn" type="button" id="backStep1Btn">${I('back', 16)} 换个兑换码</button>
+              <button class="primary sm" type="button" id="startRenewBtn" style="height:44px;padding:0 24px">${I('refresh', 15)} 确认匹配并自动续费</button>
+            </div>
+          </div>
+        </section>`;
+
+        view.querySelector('#rEmail').oninput = (e) => {
+          S.email = e.target.value;
+          renderBuyerFront();
+          const inp = view.querySelector('#rEmail');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        };
+        view.querySelector('#fillOldMemberBtn').onclick = () => {
+          S.email = 'old.member@gmail.com';
+          renderBuyerFront();
+        };
+        const tp = view.querySelector('#toggleNewPassBtn');
+        if (tp) tp.onclick = () => { S.showRenewPassBox = !S.showRenewPassBox; renderBuyerFront(); };
+        const np = view.querySelector('#rNewPass');
+        if (np) np.oninput = (e) => { S.renewNewPass = e.target.value; };
+        view.querySelector('#backStep1Btn').onclick = () => { S.frontStep = 'redeem'; render(); };
+        view.querySelector('#startRenewBtn').onclick = startRun;
+        return;
+      }
+
+      // 首月开通表单（零杂乱教程墙！）
+      const tf = detectTwofaState(S.twofa);
+      view.innerHTML = `<section class="page" style="padding-top:34px">
         <div class="ph">
           <div>
-            <div class="eyebrow">Step 2 / 4</div>
-            <h1 style="font-size:clamp(28px,3.6vw,44px)">输入要开通的 Google 账号</h1>
-            <p>旧付款资料与旧订阅将由系统自动帮您清理，无需手动设置。</p>
+            <div class="eyebrow">Step 2 / 3 · 首月全自动开通</div>
+            <h1 style="font-size:clamp(26px,3.4vw,42px)">提供您的 Google 账号</h1>
+            <p>改日本支付资料、清理旧订阅、检测 720 日元学生优惠与开卡付费均由系统在后台自动完成，您无需任何前置操作。</p>
           </div>
           <div class="big-no">02</div>
         </div>
 
-        <!-- 顶部仅用于你测试切换 3 种不同客户账号，真实上线不显示这一排 -->
-        <div class="preset-bar">
-          <span class="small muted">点选切换模拟不同客户号：</span>
-          ${Object.values(PRESETS).map((p) => `<button type="button" class="chip-btn sm ${S.presetKey === p.key ? 'on' : ''}" data-preset="${p.key}">${esc(p.tag)}</button>`).join('')}
-        </div>
-
         <div class="clean-form-card glass">
           <div class="cf-head">
-            <b>Google 账号信息</b>
+            <b>Google 登录信息</b>
             <div class="mode-seg">
               <button type="button" class="${S.fillStyle === 'fields' ? 'on' : ''}" data-fstyle="fields">分项填写</button>
               <button type="button" class="${S.fillStyle === 'paste' ? 'on' : ''}" data-fstyle="paste">一行粘贴</button>
@@ -1620,97 +2123,99 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
               </div>
               <div>
                 <label for="fPass">登录密码</label>
-                <input id="fPass" type="text" value="${esc(S.pass)}" placeholder="请输入当前登录密码" autocomplete="off">
+                <input id="fPass" type="text" value="${esc(S.pass)}" placeholder="请输入 Google 密码" autocomplete="off">
               </div>
               <div class="full-col">
-                <label for="fExtra">2FA 密钥 或 辅助邮箱 <span class="muted" style="font-weight:400">（选填 · 自己手机已登录的号可直接留空）</span></label>
-                <input id="fExtra" type="text" value="${esc(S.extra)}" placeholder="留空则在手机弹窗点一下确认；买来的号填辅助邮箱或 2FA 密钥" autocomplete="off">
-                <div class="cf-hint ${ex.kind === 'bad6' ? 'bad' : ex.kind !== 'none' ? 'ok' : ''}" id="extraHint">${esc(ex.label)}</div>
+                <label for="fTwofa">两步验证 (2FA) 密钥 <span class="muted" style="font-weight:400">（选填 · 原本有就填，没有直接留空）</span></label>
+                <input id="fTwofa" type="text" value="${esc(S.twofa)}" placeholder="没开过两步验证请直接留空；已开过请填 32 位密钥" autocomplete="off">
+                <div class="cf-hint ${tf.kind === 'bad6' ? 'bad' : tf.kind === 'has2fa' ? 'ok' : ''}" id="tfHint">${esc(tf.text)}</div>
               </div>
             </div>
           ` : `
-            <textarea id="fPaste" class="paste" style="min-height:110px" spellcheck="false" placeholder="邮箱----密码   或   邮箱----密码----辅助邮箱/2FA密钥">${esc(S.pasteLine)}</textarea>
-            <div class="cf-hint">支持 <code>邮箱----密码</code>（手机点确认）或 <code>邮箱----密码----辅助邮箱/2FA密钥</code>。</div>
+            <textarea id="fPaste" class="paste" style="min-height:108px" spellcheck="false" placeholder="邮箱----密码   或   邮箱----密码----2FA密钥">${esc(S.pasteLine)}</textarea>
+            <div class="cf-hint">支持 <code>邮箱----密码</code>（原号无 2FA 自动临时加完再关）或 <code>邮箱----密码----2FA密钥</code>（原 2FA 保持不动）。</div>
           `}
 
           <div class="act-row" style="margin-top:22px">
-            <button class="ghost-btn" type="button" id="backRedeemBtn">${I('back', 16)} 返回</button>
-            <button class="primary sm" type="button" id="submitRunBtn" style="height:44px;padding:0 22px">${I('sparkles', 15)} 开始自动开通</button>
+            <button class="ghost-btn" type="button" id="backStep1Btn">${I('back', 16)} 返回</button>
+            <button class="primary sm" type="button" id="startFirstBtn" style="height:44px;padding:0 24px">${I('sparkles', 15)} 提交并全自动开通 Pro</button>
           </div>
-          <div class="foot-tip" style="margin-top:16px">${I('shield', 15)}密码仅在本次自动开通时使用，完成后立即销毁；开通后自动关闭下月续费，绝不乱扣款。</div>
+          <div class="foot-tip" style="margin-top:14px">${I('shield', 15)}全程黑盒安全支付，办妥后您直接登录 Google 账号即享 Pro 会员。</div>
         </div>
       </section>`;
 
-      view.querySelectorAll('[data-preset]').forEach((b) => {
-        b.onclick = () => {
-          const p = PRESETS[b.dataset.preset];
-          S.presetKey = p.key;
-          S.email = p.email;
-          S.pass = p.pass;
-          S.extra = p.extra;
-          S.pasteLine = p.extra ? `${p.email}----${p.pass}----${p.extra}` : `${p.email}----${p.pass}`;
-          renderBuyerFront();
-        };
-      });
       view.querySelectorAll('[data-fstyle]').forEach((b) => {
         b.onclick = () => { S.fillStyle = b.dataset.fstyle; renderBuyerFront(); };
       });
-      const fEmail = view.querySelector('#fEmail');
-      if (fEmail) {
-        fEmail.oninput = (e) => { S.email = e.target.value; };
+      const fe = view.querySelector('#fEmail');
+      if (fe) {
+        fe.oninput = (e) => { S.email = e.target.value; };
         view.querySelector('#fPass').oninput = (e) => { S.pass = e.target.value; };
-        view.querySelector('#fExtra').oninput = (e) => {
-          S.extra = e.target.value;
-          const k = detectExtraKind(S.extra);
-          const h = view.querySelector('#extraHint');
-          h.className = 'cf-hint ' + (k.kind === 'bad6' ? 'bad' : k.kind !== 'none' ? 'ok' : '');
-          h.textContent = k.label;
+        view.querySelector('#fTwofa').oninput = (e) => {
+          S.twofa = e.target.value;
+          const res = detectTwofaState(S.twofa);
+          const h = view.querySelector('#tfHint');
+          h.className = 'cf-hint ' + (res.kind === 'bad6' ? 'bad' : res.kind === 'has2fa' ? 'ok' : '');
+          h.textContent = res.text;
         };
       }
-      const fPaste = view.querySelector('#fPaste');
-      if (fPaste) fPaste.oninput = (e) => { S.pasteLine = e.target.value; };
-
-      view.querySelector('#backRedeemBtn').onclick = () => { S.frontStep = 'redeem'; render(); };
-      view.querySelector('#submitRunBtn').onclick = startSimulation;
+      const fp = view.querySelector('#fPaste');
+      if (fp) fp.oninput = (e) => { S.pasteLine = e.target.value; };
+      view.querySelector('#backStep1Btn').onclick = () => { S.frontStep = 'redeem'; render(); };
+      view.querySelector('#startFirstBtn').onclick = startRun;
       return;
     }
 
-    // Step 3: 买家看到的圆环进度页（含手机点数字 [58] 实时弹窗联动！）
+    // ======== Step 3: 进度与交付结果（含「模拟客户上号看效果」+「一键测下月续费/不续费」） ========
     const E = S.engine;
-    const FRONT_NODES = [
-      ['send', '连接环境'],
-      ['user', '登录账号'],
-      ['sparkles', '配置日区资料与认证'],
-      ['card', '完成订阅支付'],
-      ['shield', '关闭续订并清理'],
-      ['check', '开通完成'],
-    ];
-    const curPhase = currentPlan && E.stepIndex >= 0 ? currentPlan.steps[E.stepIndex].phase : 0;
+    const card = activeCardObj();
+    const isKeep = S.cardPolicy === 'keep';
+    const NODES = E.runKind === 'renew'
+      ? [
+          ['search', '匹配账号与卡片'],
+          ['user', isKeep ? '免登号卡台联动' : '静默连接账号'],
+          ['card', '解冻充入720日元'],
+          ['sparkles', '完成续订扣款'],
+          ['check', isKeep ? '余额转出再冻结' : '移除卡片并冻结'],
+          ['shield', '续费完成'],
+        ]
+      : [
+          ['send', '连接日本环境'],
+          ['user', '登录与安全核验'],
+          ['settings', '清理旧信息改日区'],
+          ['sparkles', '检出720日元优惠'],
+          ['card', '开卡付费点亮Pro'],
+          ['check', isKeep ? '转空余额并冻结卡' : '移除卡片并冻结卡'],
+        ];
+    const curPhase = currentPlan && E.stepIndex >= 0 && currentPlan.steps[E.stepIndex] ? currentPlan.steps[E.stepIndex].phase : (E.done ? 5 : 0);
     const curStepObj = currentPlan && E.stepIndex >= 0 ? currentPlan.steps[E.stepIndex] : null;
 
-    view.innerHTML = `<section class="page" style="padding-top:36px">
+    const headTitle = E.nonRenewDone
+      ? '已模拟：次月到期未买续费码'
+      : E.done
+      ? (E.runKind === 'renew' ? 'Google AI Pro 续费成功' : 'Google AI Pro 已开通，上号即用！')
+      : '正在为您全自动处理…';
+
+    const headSub = E.nonRenewDone
+      ? (isKeep
+          ? `未检测到 ${S.email} 的后续 720 日元续费记录，系统不解冻、不充钱，卡片 ••••${card.last4} 保持冻结状态。`
+          : `未检测到后续续费记录；因首月付完即已移除卡片，客户号内无卡（0拒付），卡片 ••••${card.last4} 可随时拿去做别的业务！`)
+      : E.done
+      ? '所有中间环节已全部办妥，现在您直接登录自己的 Google 账号就已经是 Pro 会员了。'
+      : '后台正在自动完成改区、核验优惠与安全支付，请稍候…';
+
+    view.innerHTML = `<section class="page" style="padding-top:34px">
       <div class="ph">
         <div>
-          <div class="eyebrow">Step 3 / 4</div>
-          <h1 style="font-size:clamp(26px,3.4vw,42px)">${E.done ? 'Google AI Pro 开通成功' : E.failed ? '本次未能自动完成（兑换码已退回）' : E.waitingPhoneTap ? '请在手机上点击确认登录' : '正在全自动为你开通'}</h1>
-          <p>${E.done ? '已开通 JP¥720/月 Pro 会员，并已自动关闭下月续订、移除支付卡、销毁登录密码。' : E.failed ? '未产生任何扣款，兑换码已恢复可用。' : '全程自动处理旧资料、认证与支付，请稍候…'}</p>
+          <div class="eyebrow">Step 3 / 3 · 自动交付</div>
+          <h1 style="font-size:clamp(25px,3.2vw,40px)">${esc(headTitle)}</h1>
+          <p>${esc(headSub)}</p>
         </div>
-        <div class="big-no"><span class="status-mark ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">${E.done ? I('check', 22) : E.failed ? I('x', 22) : ''}</span></div>
+        <div class="big-no"><span class="status-mark ${E.done ? 'ok' : 'run'}">${E.done ? I('check', 22) : ''}</span></div>
       </div>
 
-      ${E.waitingPhoneTap ? `
-        <div class="tap-prompt-banner">
-          <div class="tp-num">${esc(E.tapNumber)}</div>
-          <div class="tp-body">
-            <b>Google 正在向您的手机发送本人确认提示</b>
-            <p>请解锁手机，在弹出的 Google 提示中点击 <strong>「是」</strong>，并选择数字 <strong>${esc(E.tapNumber)}</strong>（无需开启 2FA 密钥）。</p>
-          </div>
-          <button type="button" class="primary sm" id="buyerTapBtn">${I('check', 15)} 我已在手机点「${esc(E.tapNumber)}」</button>
-        </div>
-      ` : ''}
-
-      <div class="two-col" style="margin-top:34px">
-        <div class="flow ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">
+      <div class="two-col" style="margin-top:30px">
+        <div class="flow ${E.done ? 'ok' : 'run'}">
           <div class="orb" aria-hidden="true">
             <svg viewBox="0 0 120 120">
               <circle class="orb-track" cx="60" cy="60" r="52"/>
@@ -1718,142 +2223,334 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
               <circle class="orb-spin" cx="60" cy="60" r="52" pathLength="100"/>
             </svg>
             <div class="orb-in">
-              <span class="orb-ic">${I(E.done ? 'check' : E.failed ? 'x' : FRONT_NODES[Math.min(5, curPhase)][0], 26)}</span>
+              <span class="orb-ic">${I(E.done ? 'check' : NODES[Math.min(5, curPhase)][0], 26)}</span>
               <b>${E.pct}%</b>
             </div>
           </div>
-          <p class="flow-now">${esc(curStepObj ? curStepObj.frontDesc : '准备启动…')}</p>
+          <p class="flow-now">${esc(E.nonRenewDone ? '次月未续费模拟完毕' : curStepObj ? curStepObj.frontDesc : '正在初始化…')}</p>
           <ol class="flow-steps">
-            ${FRONT_NODES.map(([ic, name], idx) => {
-              const st = E.done || idx < curPhase ? 'done' : idx === curPhase ? (E.failed ? 'fail' : 'cur') : 'todo';
-              const mark = st === 'done' ? I('check', 14) : st === 'fail' ? I('x', 14) : I(ic, 14);
-              return `<li class="${st}" style="--i:${idx}"><span class="fs-dot">${mark}</span><div><b>${esc(name)}</b><small>${st === 'done' ? '已完成' : st === 'fail' ? '在此步中断，兑换码已退回' : st === 'cur' ? '正在处理' : '等待中'}</small></div></li>`;
+            ${NODES.map(([ic, name], idx) => {
+              const st = E.done || idx < curPhase ? 'done' : idx === curPhase ? 'cur' : 'todo';
+              return `<li class="${st}" style="--i:${idx}"><span class="fs-dot">${st === 'done' ? I('check', 14) : I(ic, 14)}</span><div><b>${esc(name)}</b><small>${st === 'done' ? '已完成' : st === 'cur' ? '正在执行' : '等待中'}</small></div></li>`;
             }).join('')}
           </ol>
         </div>
 
         <div>
           <div class="detail-card glass">
-            <h3>订单详情</h3>
+            <h3>交付详情</h3>
             <dl class="kvl">
-              <div><dt>当前状态</dt><dd><span class="tagx ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">${E.done ? '已开通' : E.failed ? '已退回兑换码' : E.waitingPhoneTap ? '等待手机点确认' : '自动处理中'}</span></dd></div>
-              <div><dt>开通账号</dt><dd>${esc(S.email)}</dd></div>
-              <div><dt>订单号</dt><dd class="mono">${esc(E.jobId)}</dd></div>
-              <div><dt>安全承诺</dt><dd>${E.done || E.failed ? '密码已销毁 · 无残留卡片' : '隔离运行中'}</dd></div>
+              <div><dt>当前状态</dt><dd><span class="tagx ${E.done ? 'ok' : 'run'}">${E.nonRenewDone ? '未续费已冻结停供' : E.done ? 'Pro 已生效' : '自动处理中'}</span></dd></div>
+              <div><dt>Google 账号</dt><dd>${esc(S.email)}</dd></div>
+              <div><dt>业务类型</dt><dd>${E.runKind === 'renew' ? '次月 720 日元续费' : E.runKind === 'nonrenew' ? '次月到期不续费模拟' : '首月全包开通 Pro'}</dd></div>
+              <div><dt>订单编号</dt><dd class="mono">${esc(E.jobId)}</dd></div>
             </dl>
 
-            ${E.done ? `
-              <div class="claim-card">
-                <div class="claim-head">
-                  <span class="claim-ic">${I('check', 18)}</span>
-                  <div>
-                    <b>Google AI Pro 已生效，直接登录即可使用！</b>
-                    <p>已自动帮您关闭下月自动续费（满 30 天自动结束，不会扣款）。首次打开 Gemini 若提示满 18 岁验证，用手机扫脸 5 秒即可。</p>
+            ${E.done && !E.nonRenewDone ? `
+              <!-- 直观展示：客户此时自己登号看到什么 -->
+              <div class="client-view-box">
+                <div class="row between">
+                  <b style="font-size:13.5px;display:inline-flex;align-items:center;gap:6px">${I('eye', 15)} 模拟客户现在自己上号看到的真实画面：</b>
+                  <span class="tag ok">全程未见任何卡信息</span>
+                </div>
+                <div class="cv-grid">
+                  <div class="cv-pane">
+                    <span class="cv-url mono">gemini.google.com</span>
+                    <div class="row between"><b>Gemini</b><span class="pro-pill">PRO</span></div>
+                    <p style="margin:6px 0 0;font-size:12px;opacity:.85">客户一上号就已经是 <b>Google AI Pro (2TB)</b> 会员，直接可用！</p>
+                  </div>
+                  <div class="cv-pane">
+                    <span class="cv-url mono">payments.google.com（客户账单页）</span>
+                    ${isKeep
+                      ? `<b>Mastercard •••• ${esc(card.last4)}</b><p style="margin:6px 0 0;font-size:12px;opacity:.85">仅显示后四位（看不到卡号/有效期/CVV）；卡台侧已抽空至 <b>$0.00 并冻结</b>。</p>`
+                      : `<b style="color:var(--ok)">暂无任何付款方式（0 张卡）</b><p style="margin:6px 0 0;font-size:12px;opacity:.85">卡片已被后台移除并抽空冻结，客户账号里连后四位都没有！</p>`}
                   </div>
                 </div>
               </div>
             ` : ''}
 
-            ${E.failed ? `
-              <div class="fail-guide-card">
-                <b>${I('alert', 16)} 未扣款原因：您原美区付款资料下仍有未到期的 YouTube 会员</b>
-                <p>Google 官方不允许关闭绑有活跃订阅的付款资料。您的兑换码已自动恢复可用，请先取消原有的 YouTube 订阅后再重新提交。</p>
+            ${E.done ? `
+              <!-- 一键衔接测试下个月续费 vs 不续费 -->
+              <div class="next-lifecycle-card">
+                <div class="nl-title">${I('calendar', 16)} 接着往后测：假如到了下个月（第 30 天）…</div>
+                <div class="nl-btns">
+                  <button type="button" class="btn sm" id="simNextRenewBtn">${I('refresh', 14)} 1. 模拟客户买「续费码」来续费</button>
+                  <button type="button" class="btn sec sm" id="simNonRenewBtn">${I('ban', 14)} 2. 模拟客户中途「不续了」</button>
+                  <button type="button" class="btn sec sm" id="simResetFirstBtn">${I('back', 14)} 回第 1 步重测首开</button>
+                </div>
               </div>
             ` : ''}
-
-            <div class="act-row" style="justify-content:flex-start;gap:12px;margin-top:16px">
-              <button class="ghost-btn" type="button" id="tryAnotherBtn">${I('back', 15)} 返回换个场景再试一次</button>
-            </div>
           </div>
         </div>
       </div>
     </section>`;
 
-    const tapBtn = view.querySelector('#buyerTapBtn');
-    if (tapBtn) tapBtn.onclick = confirmPhoneTap;
-    view.querySelector('#tryAnotherBtn').onclick = () => { S.frontStep = 'token'; render(); };
+    const rBtn = view.querySelector('#simNextRenewBtn');
+    if (rBtn) {
+      rBtn.onclick = () => {
+        S.cdkKind = 'renew';
+        S.code = SAMPLE_CDKS.renew.code;
+        S.frontStep = 'form'; // 直接带入续费码跳到填邮箱匹配页，丝滑衔接！
+        render();
+        toast('已自动填入次月续费码，请看邮箱自动匹配卡片效果');
+      };
+    }
+    const nrBtn = view.querySelector('#simNonRenewBtn');
+    if (nrBtn) nrBtn.onclick = simulateNonRenewal;
+    const rstBtn = view.querySelector('#simResetFirstBtn');
+    if (rstBtn) {
+      rstBtn.onclick = () => {
+        S.cdkKind = 'first';
+        S.code = SAMPLE_CDKS.first.code;
+        S.frontStep = 'redeem';
+        render();
+      };
+    }
   }
 
-  // ---------------- 渲染卖家后台配置页 ----------------
+  // ---------------- 渲染卖家运营后台（含双模式对比切换开关 & 卡台卡片表） ----------------
   function renderSellerAdmin() {
     const pane = document.getElementById('pane');
     document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === S.adminTab));
+    const isKeep = S.cardPolicy === 'keep';
+    const frozenCount = S.cards.filter((c) => c.status === 'FROZEN').length;
 
-    if (S.adminTab === 'config') {
+    if (S.adminTab === 'engine') {
       pane.innerHTML = `
-        <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-          <div class="card kpi"><span class="tile ok">${I('zap', 22)}</span><div><div class="label">日本代理出口</div><div class="value" style="font-size:20px">🇯🇵 日本M1</div><div class="delta"><b class="up">46ms 在线</b> · 3 节点互备</div></div></div>
-          <div class="card kpi"><span class="tile violet">${I('card', 22)}</span><div><div class="label">AiLink 卡池 (537872)</div><div class="value">$245.80</div><div class="delta">仅见 JP¥720 才开卡</div></div></div>
-          <div class="card kpi"><span class="tile orange">${I('sparkles', 22)}</span><div><div class="label">哈基米认证余量</div><div class="value">142<small>次</small></div><div class="delta">未过认证号自动内部调用</div></div></div>
-          <div class="card kpi"><span class="tile ok">${I('shield', 22)}</span><div><div class="label">卡片残留 / 拒付率</div><div class="value">0.0<small>%</small></div><div class="delta"><b class="up">订完秒关续订并删卡</b></div></div></div>
-        </div>
-
-        <div class="grid2">
-          <div class="card">
-            <h2>日本订阅链接（整条粘贴，自动筛日本节点）</h2>
-            <div class="row mt" style="gap:8px">
-              <input type="text" class="mono" style="flex:1" value="https://sub.example.com/s/1190••••••••••••4613">
-              <button class="btn" type="button" onclick="alert('已解析出 3 个日本 mieru 节点并完成测速')">解析测速</button>
-            </div>
-            <div class="node-pills mt">
-              ${S.nodes.map((n) => `<button type="button" class="node-pill ${S.activeNode === n.id ? 'on' : ''}" data-pick-node="${n.id}"><b>${esc(n.name)}</b><span class="ms-tag">${n.ms} ms ${S.activeNode === n.id ? '· 当前主用' : '· 自动备用'}</span></button>`).join('')}
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>后台自动化执行规则（全权替客户处理，免教程）</h2>
-            <div class="policy-list mt">
-              <div class="pol-item"><span><b>1. 登录策略</b>：优先用辅助邮箱/2FA；若无则抓屏幕数字推送前台让客户点手机（不动客户 2FA 开关）</span><span class="tag ok">免教程</span></div>
-              <div class="pol-item"><span><b>2. 资料清理</b>：后台自动删旧 Google One、自动关非日本旧资料、新建日本资料</span><span class="tag ok">全自动</span></div>
-              <div class="pol-item"><span><b>3. 开卡铁律</b>：确认页面刷出 <code>JP¥720/月</code> 才调 AiLink 开 537872 卡（$5.15）</span><span class="tag ok">0 废卡</span></div>
-              <div class="pol-item"><span><b>4. 零拒付收尾</b>：订完立刻关 Google Play 自动续订 + 从钱包删卡 + AiLink 抽空销卡</span><span class="tag ok">0% 拒付</span></div>
-            </div>
-          </div>
+        <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(205px,1fr))">
+          <div class="card kpi"><span class="tile ok">${I('zap', 22)}</span><div><div class="label">日本代理出口</div><div class="value" style="font-size:20px">🇯🇵 日本M1</div><div class="delta"><b class="up">46ms 在线</b> · 自动出 720 优惠</div></div></div>
+          <div class="card kpi"><span class="tile violet">${I('card', 22)}</span><div><div class="label">卡池冻结待命卡</div><div class="value">${frozenCount}<small>张</small></div><div class="delta">付完自动转空至 $0.00 冻结</div></div></div>
+          <div class="card kpi"><span class="tile orange">${I('sparkles', 22)}</span><div><div class="label">当前运行策略</div><div class="value" style="font-size:18px">${isKeep ? '留卡解冻续费' : '删卡静默重绑'}</div><div class="delta">可随时在下方一键切换对比</div></div></div>
+          <div class="card kpi"><span class="tile ok">${I('shield', 22)}</span><div><div class="label">AiLink 预估拒付风险</div><div class="value" style="font-size:20px;color:${isKeep ? 'var(--warn)' : 'var(--ok)'}">${isKeep ? '弃续客有重试' : '0.0% 零拒付'}</div><div class="delta">${isKeep ? '不续费时 Google 会扣冻结卡' : '首月已移除卡片，到期0扣款'}</div></div></div>
         </div>
 
         <div class="card">
-          <div class="row between"><h2 style="margin:0">刚才模拟执行过的订单记录</h2><button class="btn sm" type="button" id="goSplitFromAdmin">切回「左右同屏实况」跑一单看看 →</button></div>
+          <div class="row between">
+            <div>
+              <h2 style="margin:0">核心开关：付款成功后卡片处理与次月续费模式</h2>
+              <p class="small muted" style="margin:4px 0 0">点选下方任意一种模式后，切回「同屏实况」跑一遍首开 → 续费 → 不续费，即可直观对比整套差异。</p>
+            </div>
+            <button class="btn sm" type="button" id="adminBackSplitBtn">${I('layers', 14)} 切回「同屏实况」测试当前模式 →</button>
+          </div>
+
+          <div class="strategy-grid">
+            <div class="strat-card ${isKeep ? 'on' : ''}" data-pick-pol="keep">
+              <div class="strat-top">
+                <b>方案一：留卡不删 · 解冻充钱续费（免二次登号）</b>
+                <span class="strat-radio"></span>
+              </div>
+              <ul class="strat-list">
+                <li><b>首月付完</b>：不删卡（客户只看得到后四位，看不到卡号/CVV），卡余额自动转出归 <code>$0.00</code> 并自动 <code>FREEZE</code> 冻结。</li>
+                <li><b>次月买续费码</b>：客户<b>只填邮箱免密码</b> → 自动匹配卡号 → 卡台解冻充入 720 日元 → Google 扣款成功后再转空冻结。</li>
+                <li><b>中途不续了</b>：不解冻、不充钱保持冻结（注：Google 到期重试扣冻结卡会计入 AiLink 拒付次数，且卡不便挪作他用）。</li>
+              </ul>
+            </div>
+
+            <div class="strat-card ${!isKeep ? 'on' : ''}" data-pick-pol="remove">
+              <div class="strat-top">
+                <b>方案二：付完移除卡片并冻结 · 续费静默重绑（0拒付 + 卡可复用）</b>
+                <span class="strat-radio"></span>
+              </div>
+              <ul class="strat-list">
+                <li><b>首月付完</b>：Pro 到账当场关自动续订（满30天权益与1年学生资格不变）并<b>从 Google 移除卡片</b>，卡转空归 <code>$0.00</code> 冻结。</li>
+                <li><b>次月买续费码</b>：客户填邮箱 → 后台静默登号（免二次过哈基米）+ 解冻卡充 720 日元绑卡支付 → 付完再次移除卡片并冻结。</li>
+                <li><b>中途不买了</b>：客户号里无卡（<b>0 扣款请求、0% 拒付率</b>），这张卡随时解冻拿去做 GPT 或其他业务！</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2 mt">
+          <div class="card">
+            <h2>日本节点订阅配置（挂日本检测 720 日元优惠）</h2>
+            <div class="row mt" style="gap:8px">
+              <input type="text" class="mono" style="flex:1" value="https://sub.example.com/s/••••••••••••">
+              <button class="btn sec" type="button" id="pingNodesBtn">测速刷新</button>
+            </div>
+            <div class="node-pills mt">
+              ${S.nodes.map((n) => `<button type="button" class="node-pill ${S.activeNode === n.id ? 'on' : ''}" data-pick-node="${n.id}"><b>${esc(n.name)}</b><span class="ms-tag">${n.ms} ms ${S.activeNode === n.id ? '· 主用' : '· 备用'}</span></button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>全自动中间环节清单（全部后台静默完成）</h2>
+            <div class="policy-list mt">
+              <div class="pol-item"><span><b>2FA 智能兼容</b>：原号有 2FA 则不改；无 2FA 则后台临时加上过绑卡，办妥交付前自动关掉</span><span class="tag ok">已启用</span></div>
+              <div class="pol-item"><span><b>旧信息清理</b>：自动删冲突 Google One / JIO + 自动关非日本旧支付资料 + 建日本资料</span><span class="tag ok">已启用</span></div>
+              <div class="pol-item"><span><b>哈基米内部联动</b>：日本节点下未认证号自动过 SheerID，检出 <code>JP¥720/月</code> 立即开卡付费</span><span class="tag ok">已启用</span></div>
+              <div class="pol-item"><span><b>资金零滞留</b>：每笔 720 日元结算后自动 <code>WITHDRAW</code> 转回零头并 <code>FREEZE</code> 冻结卡片</span><span class="tag freeze">自动冻结</span></div>
+            </div>
+          </div>
+        </div>`;
+
+      pane.querySelectorAll('[data-pick-pol]').forEach((el) => {
+        el.onclick = () => {
+          S.cardPolicy = el.dataset.pickPol;
+          render();
+          toast('已切换为：' + (S.cardPolicy === 'keep' ? '方案一（留卡解冻续费）' : '方案二（删卡静默重绑）'));
+        };
+      });
+      pane.querySelectorAll('[data-pick-node]').forEach((b) => {
+        b.onclick = () => { S.activeNode = b.dataset.pickNode; renderSellerAdmin(); };
+      });
+      pane.querySelector('#pingNodesBtn').onclick = () => toast('3 个日本 mieru 节点全部在线（46ms ~ 61ms）');
+      pane.querySelector('#adminBackSplitBtn').onclick = () => { S.viewMode = 'split'; render(); };
+      return;
+    }
+
+    if (S.adminTab === 'cards') {
+      pane.innerHTML = `
+        <div class="card">
+          <div class="row between">
+            <div>
+              <h2 style="margin:0">AiLink 虚拟卡池管理（537872 卡段 · 自动转空与冻结联动）</h2>
+              <p class="small muted" style="margin:4px 0 0">直观查看每张卡付完后的 <code>$0.00</code> 冻结状态、关联客户邮箱，以及客户不买后一键调配给其他业务。</p>
+            </div>
+          </div>
           <div class="tablewrap mt">
             <table>
-              <thead><tr><th>单号</th><th>客户邮箱</th><th>专卡状态</th><th>结果</th><th>收尾详情</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>卡片 ID / 尾号</th>
+                  <th>AiLink 状态</th>
+                  <th>卡内余额</th>
+                  <th>累计转回主账户</th>
+                  <th>Google 侧状态 / 绑定邮箱</th>
+                  <th>已付期数</th>
+                  <th>备注说明</th>
+                  <th>手动/模拟操作</th>
+                </tr>
+              </thead>
               <tbody>
-                ${S.history.length ? S.history.map((h) => `<tr><td class="mono">${esc(h.id)}</td><td class="mono">${esc(h.email)}</td><td class="mono">${esc(h.card)}</td><td>${h.status === 'succeeded' ? '<span class="tag ok">成功</span>' : '<span class="tag warn">无损退码</span>'}</td><td>${esc(h.note)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">去「左右同屏实况」点一次开始自动开通，这里就会记录结果</td></tr>'}
+                ${S.cards.map((c) => `
+                  <tr>
+                    <td class="mono"><b>${esc(c.bin)}••••${esc(c.last4)}</b></td>
+                    <td>${c.status === 'FROZEN' ? '<span class="tag freeze">FROZEN 已冻结</span>' : c.status === 'ACTIVE' ? '<span class="tag ok">ACTIVE 已解冻</span>' : '<span class="tag blue">已调配做GPT业务</span>'}</td>
+                    <td class="mono"><b>$${c.balance.toFixed(2)}</b></td>
+                    <td class="mono">$${c.withdrawnTotal.toFixed(2)}</td>
+                    <td class="mono">${c.googleBound ? `留存账单 (${esc(c.boundEmail)})` : '<span class="muted">客户号内无此卡 (已移除)</span>'}</td>
+                    <td>${c.monthsPaid} 期</td>
+                    <td class="small">${esc(c.note)}</td>
+                    <td>
+                      ${!c.googleBound && c.status === 'FROZEN'
+                        ? `<button type="button" class="btn sm sec" data-reuse-card="${esc(c.id)}">解冻做别的业务用</button>`
+                        : c.status === 'ACTIVE'
+                        ? `<button type="button" class="btn sm sec" data-freeze-card="${esc(c.id)}">转空并冻结</button>`
+                        : `<span class="small muted">等待该客户续费码</span>`}
+                    </td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </div>
         </div>`;
-      pane.querySelectorAll('[data-pick-node]').forEach((b) => {
-        b.onclick = () => { S.activeNode = b.dataset.pickNode; renderSellerAdmin(); };
+
+      pane.querySelectorAll('[data-reuse-card]').forEach((b) => {
+        b.onclick = () => {
+          const c = S.cards.find((x) => x.id === b.dataset.reuseCard);
+          if (c) {
+            c.status = 'REUSED_GPT';
+            c.note = '客户不续费且号内无卡，已安全回收调配至 ChatGPT Plus 业务复用！';
+            renderSellerAdmin();
+            toast(`卡尾号 ${c.last4} 已回收调配给其他业务使用！`);
+          }
+        };
       });
-      pane.querySelector('#goSplitFromAdmin').onclick = () => { S.viewMode = 'split'; S.frontStep = 'token'; render(); };
+      pane.querySelectorAll('[data-freeze-card]').forEach((b) => {
+        b.onclick = () => {
+          const c = S.cards.find((x) => x.id === b.dataset.freezeCard);
+          if (c) {
+            c.withdrawnTotal = Math.round((c.withdrawnTotal + c.balance) * 100) / 100;
+            c.balance = 0;
+            c.status = 'FROZEN';
+            c.note = '已手动转空余额并冻结';
+            renderSellerAdmin();
+            toast(`卡尾号 ${c.last4} 已转空并冻结`);
+          }
+        };
+      });
       return;
     }
 
-    // 卡网成本同步页
+    if (S.adminTab === 'jobs') {
+      pane.innerHTML = `
+        <div class="card">
+          <h2>开通与续费订单流水</h2>
+          <div class="tablewrap mt">
+            <table>
+              <thead><tr><th>时间</th><th>订单号</th><th>类型</th><th>客户邮箱</th><th>使用卡片</th><th>执行模式</th><th>状态</th><th>执行摘要</th></tr></thead>
+              <tbody>
+                ${S.jobs.map((j) => `
+                  <tr>
+                    <td class="mono">${esc(j.time)}</td>
+                    <td class="mono">${esc(j.id)}</td>
+                    <td><b>${esc(j.type)}</b></td>
+                    <td class="mono">${esc(j.email)}</td>
+                    <td class="mono">•••• ${esc(j.cardLast4)}</td>
+                    <td><span class="tag blue">${esc(j.policy)}</span></td>
+                    <td><span class="tag ok">已完成</span></td>
+                    <td class="small">${esc(j.summary)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // shop 卡网对接页
     pane.innerHTML = `
       <div class="card">
-        <h2>卡网（shop.leyra.cn）自动成本与库存同步</h2>
+        <h2>卡网（shop.leyra.cn）商品规格与自动成本核算</h2>
+        <p class="small muted">首月码走全套改日区+过学生认证+720日元开卡；续费码已有学生资格免二次扣哈基米费用，毛利更高。</p>
         <div class="tablewrap mt">
           <table>
-            <thead><tr><th>上架</th><th>商品名称</th><th>自动核算成本</th><th>成本明细</th><th>建议零售价</th><th>单笔净利</th><th>可开库存</th></tr></thead>
+            <thead><tr><th>同步上架</th><th>卡网商品名称</th><th>包含内容</th><th>自动核算成本</th><th>建议售价</th><th>单笔净利</th></tr></thead>
             <tbody>
-              <tr><td><input type="checkbox" checked></td><td><b>Gemini日区Pro全包（含首月720日元）</b></td><td><b>¥41.10</b></td><td class="small muted">哈基米 ¥4 + 开卡 $0.3 + 720日元($4.8)</td><td>¥59.90</td><td><b style="color:var(--ok)">+¥18.80</b></td><td><span class="tag ok">47 单</span></td></tr>
-              <tr><td><input type="checkbox" checked></td><td><b>Gemini学生认证（纯链接自助）</b></td><td><b>¥4.00</b></td><td class="small muted">哈基米单次成本</td><td>¥15.00</td><td><b style="color:var(--ok)">+¥11.00</b></td><td><span class="tag ok">142 单</span></td></tr>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><b>Gemini日区Pro直充（首月全包）</b></td>
+                <td class="small muted">含改日区资料 + 哈基米认证(¥4) + 537872卡($0.3) + 首月720日元($4.78)</td>
+                <td><b>¥40.80</b></td>
+                <td>¥59.90</td>
+                <td><b style="color:var(--ok)">+¥19.10</b></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><b>Gemini日区Pro续费码（次月720日元）</b></td>
+                <td class="small muted">自动匹配原卡/卡池解冻充入720日元($4.78)，免开卡费、免哈基米费</td>
+                <td><b>¥34.60</b></td>
+                <td>¥49.90</td>
+                <td><b style="color:var(--ok)">+¥15.30</b></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><b>Gemini学生认证（纯链接自助）</b></td>
+                <td class="small muted">仅过 SheerID 学生资格（适合自备外币卡的老手买家，已上线）</td>
+                <td><b>¥4.00</b></td>
+                <td>¥15.00</td>
+                <td><b style="color:var(--ok)">+¥11.00</b></td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>`;
   }
 
-  // ---------------- 主渲染调度 ----------------
+  // ---------------- 主渲染入口 ----------------
   function render() {
-    const frontRoot = document.getElementById('frontRoot');
     const adminRoot = document.getElementById('adminRoot');
     const splitWrap = document.getElementById('splitWrap');
     const monitorHost = document.getElementById('monitorHost');
     const frontStyle = document.getElementById('frontStyle');
 
-    document.querySelectorAll('#demoDock button[data-vmode]').forEach((b) => b.classList.toggle('on', b.dataset.vmode === S.viewMode));
+    document.querySelectorAll('[data-vmode]').forEach((b) => b.classList.toggle('on', b.dataset.vmode === S.viewMode));
+    document.querySelectorAll('[data-pol]').forEach((b) => b.classList.toggle('on', b.dataset.pol === S.cardPolicy));
+
+    // 更新后台侧栏副标题
+    const sidePol = document.getElementById('adminSidePol');
+    if (sidePol) sidePol.textContent = S.cardPolicy === 'keep' ? '留卡解冻续费' : '删卡静默重绑';
 
     if (S.viewMode === 'admin') {
       document.documentElement.dataset.theme = 'light';
@@ -1876,30 +2573,41 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
 
     renderBuyerFront();
     if (S.viewMode === 'split') {
-      monitorHost.innerHTML = renderBackendMonitorHtml();
+      monitorHost.innerHTML = renderRightMonitor();
       const ap = monitorHost.querySelector('#autoPlayChk');
       if (ap) {
         ap.onchange = () => {
           S.autoPlay = ap.checked;
           render();
-          if (S.autoPlay) scheduleNextStep(400);
+          if (S.autoPlay) scheduleNext(350);
         };
       }
       const nb = monitorHost.querySelector('#nextStepBtn');
       if (nb) nb.onclick = stepForward;
-      const hbTap = monitorHost.querySelector('#hbSimTapBtn');
-      if (hbTap) hbTap.onclick = confirmPhoneTap;
+      const jc = monitorHost.querySelector('#jumpCardsLink');
+      if (jc) {
+        jc.onclick = (e) => {
+          e.preventDefault();
+          S.viewMode = 'admin';
+          S.adminTab = 'cards';
+          render();
+        };
+      }
     }
   }
 
-  // 初始化固定图标与顶栏事件
+  // 初始化图标与顶栏控制事件
   document.querySelectorAll('[data-ic]').forEach((el) => {
     el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, el.classList.contains('brand-mark') ? 20 : 16));
   });
   document.querySelectorAll('[data-dock-ic]').forEach((el) => {
     el.innerHTML = I(el.dataset.dockIc, 14);
   });
-  document.getElementById('themeBtn').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; render(); };
+
+  document.getElementById('themeBtn').onclick = () => {
+    S.theme = S.theme === 'dark' ? 'light' : 'dark';
+    render();
+  };
   document.getElementById('nav').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (b) { S.adminTab = b.dataset.t; renderSellerAdmin(); }
@@ -1910,17 +2618,27 @@ input[type=text] { background: var(--glass-strong); color: var(--text); border-c
     render();
   };
   document.getElementById('demoDock').onclick = (e) => {
-    const b = e.target.closest('button[data-vmode]');
-    if (!b) return;
-    S.viewMode = b.dataset.vmode;
-    render();
+    const vm = e.target.closest('button[data-vmode]');
+    if (vm) {
+      S.viewMode = vm.dataset.vmode;
+      render();
+      return;
+    }
+    const pol = e.target.closest('button[data-pol]');
+    if (pol) {
+      S.cardPolicy = pol.dataset.pol;
+      render();
+      toast('已切换卡片模式：' + (S.cardPolicy === 'keep' ? '方案一（留卡解冻续费）' : '方案二（删卡静默重绑）'));
+    }
   };
 
-  const qMode = new URLSearchParams(location.search).get('mode');
-  if (qMode && ['split', 'front', 'admin'].includes(qMode)) S.viewMode = qMode;
+  const params = new URLSearchParams(location.search);
+  if (['split', 'front', 'admin'].includes(params.get('mode'))) S.viewMode = params.get('mode');
+  if (['keep', 'remove'].includes(params.get('policy'))) S.cardPolicy = params.get('policy');
+
   render();
 })();
 
-</script>
+  </script>
 </body>
 </html>
