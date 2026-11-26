@@ -1,0 +1,1922 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini日区720 Pro全自动代订 · 完整流程交互Demo</title>
+  <style id="baseStyle">
+/* ===== 浅色玻璃风格（前台与后台共用） ===== */
+:root {
+  --bg: #f3f0ea;
+  --glass: rgba(252, 250, 246, 0.62);
+  --glass-strong: rgba(253, 252, 249, 0.86);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --line: #e4ded4;
+  --text: #1d1c1a;
+  --text-2: #55514a;
+  --muted: #8c867c;
+  --primary: #c8553d;
+  --primary-2: #c8553d;
+  --primary-soft: #f6e3dc;
+  --ok: #17935f;     --ok-soft: #e4f6ee;
+  --warn: #b7791f;   --warn-soft: #fdf3e1;
+  --bad: #d93c40;    --bad-soft: #fde9ea;
+  --violet: #8a6d3b; --violet-soft: #f1eadc;
+  --orange: #e8892b; --orange-soft: #fff0e2;
+  --shadow: 0 12px 32px rgba(60, 45, 30, 0.07), 0 1px 2px rgba(60, 45, 30, 0.05);
+  --radius: 20px;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh; color: var(--text); font: 15px/1.65 var(--font);
+  background:
+    radial-gradient(900px 560px at 6% -10%, rgba(232, 174, 140, 0.30) 0%, transparent 62%),
+    radial-gradient(760px 520px at 100% 4%, rgba(224, 205, 170, 0.35) 0%, transparent 60%),
+    radial-gradient(820px 620px at 96% 100%, rgba(214, 140, 112, 0.18) 0%, transparent 58%),
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+.ic { flex: none; vertical-align: middle; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.mt { margin-top: 16px; } .mt2 { margin-top: 26px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+
+/* 玻璃卡片 */
+.card {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 24px;
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+.card + .card { margin-top: 18px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+.card-title small { font-weight: 400; color: var(--muted); font-size: 13px; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+
+/* 图标底座 */
+.tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--primary-soft); color: var(--primary); }
+.tile.ok { background: var(--ok-soft); color: var(--ok); }
+.tile.warn { background: var(--warn-soft); color: var(--warn); }
+.tile.bad { background: var(--bad-soft); color: var(--bad); }
+.tile.violet { background: var(--violet-soft); color: var(--violet); }
+.tile.orange { background: var(--orange-soft); color: var(--orange); }
+.tile.sm { width: 34px; height: 34px; border-radius: 11px; }
+
+/* 表单 */
+label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+input[type=text], input[type=password], input[type=number], input:not([type]), textarea, select {
+  width: 100%; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+td input[type=text], td input[type=number], td input:not([type]) { padding: 8px 10px; border-radius: 10px; }
+input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(200, 85, 61, 0.12); }
+textarea { min-height: 150px; resize: vertical; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.input-icon { position: relative; }
+.input-icon .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.input-icon input { padding-left: 42px; }
+.big-input { font: 600 17px/1.4 ui-monospace, Menlo, Consolas, monospace !important; letter-spacing: .04em; height: 52px; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; color: var(--text); font-size: 14px; cursor: pointer; font-weight: 400; }
+.check input { margin-top: 5px; accent-color: var(--primary); }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
+  padding: 12px 20px; font: 600 15px/1.2 var(--font); cursor: pointer; color: #fff; white-space: nowrap;
+  background: var(--primary); box-shadow: 0 6px 16px rgba(200, 85, 61, 0.22);
+  transition: transform .12s, box-shadow .12s, opacity .12s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(200, 85, 61, 0.28); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.btn.sec { background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+.btn.sec:hover:not(:disabled) { border-color: #c9d5f2; box-shadow: 0 4px 12px rgba(52, 82, 160, 0.08); }
+.btn.danger { background: #d93c40; box-shadow: 0 6px 16px rgba(217, 60, 64, 0.22); }
+.btn.link { background: none; color: var(--text-2); padding: 10px 6px; font-weight: 500; box-shadow: none; }
+.btn.link:hover { color: var(--primary); transform: none; box-shadow: none; }
+.btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; gap: 5px; }
+.btn.lg { height: 52px; padding: 0 24px; }
+
+/* 提示 */
+.msg { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 11px 14px; margin-top: 14px; font-size: 14px; background: #efeae2; color: var(--text-2); }
+.msg .ic { margin-top: 2px; }
+.msg.err { background: var(--bad-soft); color: #b42f33; }
+.msg.ok { background: var(--ok-soft); color: #127a4f; }
+.msg.warn { background: var(--warn-soft); color: #94600f; }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #ece6dc; color: var(--text-2); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.blue { background: var(--primary-soft); color: var(--primary); }
+
+/* 表格 */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; background: rgba(240, 235, 226, 0.6); }
+th:first-child { border-top-left-radius: 10px; } th:last-child { border-top-right-radius: 10px; }
+tbody tr:hover td { background: rgba(240, 232, 222, 0.45); }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 10px 12px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; word-break: break-all; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.stats > div { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; color: var(--muted); }
+
+/* 日志时间线 */
+.logs { list-style: none; margin: 0; padding: 0; max-height: 400px; overflow: auto; }
+.logs li { position: relative; display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 8px 0 8px 22px; font-size: 13px; }
+.logs li::before { content: ""; position: absolute; left: 5px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.logs li::after { content: ""; position: absolute; left: 8.5px; top: 27px; bottom: -8px; width: 1px; background: var(--line); }
+.logs li:last-child::after { display: none; }
+.logs time { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; padding-top: 1px; }
+.logs em { font-style: normal; color: var(--muted); font-size: 12px; margin-right: 6px; }
+.logs .lv-error::before { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); } .logs .lv-error span { color: var(--bad); }
+.logs .lv-warn::before { background: #e0a21b; box-shadow: 0 0 0 4px var(--warn-soft); } .logs .lv-warn span { color: var(--warn); }
+.logs .lv-success::before { background: #1fa971; box-shadow: 0 0 0 4px var(--ok-soft); } .logs .lv-success span { color: var(--ok); }
+
+details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+details summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "+"; color: var(--primary); font-size: 18px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--text-2); margin: 8px 0 0; font-size: 14px; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1d1c1a; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 14px; z-index: 50; max-width: 90vw; box-shadow: 0 10px 30px rgba(27, 41, 80, .25); }
+.spinner { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); animation: spin 1s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .btn { transition: none; } }
+
+/* ===================== 通用小组件 ===================== */
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: #1d1c1a; box-shadow: 0 6px 14px rgba(29, 28, 26, .2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.sub { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.linkbox { display: flex; align-items: center; gap: 8px; background: #f6f2ec; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 13px; overflow: auto; }
+.dot { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+.dot.ok { background: #1fa971; } .dot.bad { background: #e5484d; } .dot.warn { background: #e0a21b; }
+
+/* ===================== 后台 ===================== */
+.admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 100vh; max-width: 1560px; margin: 0 auto; }
+.side { position: sticky; top: 22px; height: calc(100vh - 44px); display: flex; flex-direction: column; padding: 20px 14px; }
+.side .brand { padding: 4px 8px 22px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 0; background: none; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; text-align: left; }
+.nav button:hover { background: rgba(240, 232, 222, .7); color: var(--text); }
+.nav button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+.side-foot { margin-top: auto; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12px; color: var(--muted); }
+.side-foot b { display: block; font-size: 15px; margin: 2px 0 4px; }
+.side-foot b.ok { color: var(--ok); } .side-foot b.warn { color: var(--warn); }
+.main-col { min-width: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+.page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.head-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
+.pill.mode-live { color: var(--ok); } .pill.mode-mock { color: var(--warn); }
+
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 18px; }
+.kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
+.kpi .label { font-size: 13px; color: var(--muted); }
+.kpi .value { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--text); }
+.kpi .value small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.kpi .delta { font-size: 12px; color: var(--muted); }
+.kpi .delta b { font-weight: 600; } .kpi .delta .up { color: var(--ok); } .kpi .delta .down { color: var(--bad); }
+.dash { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.dash2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; margin-bottom: 18px; }
+.dash .card + .card, .dash2 .card + .card, .kpis .card + .card { margin-top: 0; }
+.dash > *, .dash2 > *, .kpis > *, .grid2 > * { min-width: 0; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid line { stroke: #e7e1d7; }
+.chart .axis text { fill: var(--muted); font-size: 15px; }
+.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; box-shadow: 0 8px 22px rgba(27, 41, 80, .12); white-space: nowrap; transform: translate(-50%, -110%); }
+.tip b { display: block; margin-bottom: 2px; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.donut-legend { flex: 1; min-width: 140px; display: grid; gap: 10px; font-size: 13px; }
+.donut-legend div { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; color: var(--text-2); }
+.donut-legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+.donut-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bars { display: grid; gap: 12px; }
+.bars .bl { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 5px; }
+.bars .bl b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bars .track { height: 8px; background: #ece6dc; border-radius: 4px; overflow: hidden; }
+.bars .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+.alerts { display: grid; gap: 10px; }
+.alert-item { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); }
+.alert-item .t { flex: 1; min-width: 0; }
+.alert-item .t b { display: block; font-size: 14px; }
+.alert-item .t span { font-size: 12px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-item time { font-size: 12px; color: var(--muted); }
+.flow { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; overflow-x: auto; }
+.flow .stepc { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 84px; font-size: 13px; color: var(--text-2); text-align: center; }
+.flow .stepc .tile { width: 52px; height: 52px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 14px rgba(52, 82, 160, .08); }
+.flow .stepc b { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+.flow .stepc.hl { color: var(--primary); font-weight: 600; }
+.flow .stepc.hl .tile { background: var(--primary-soft); border-color: #eccabe; }
+.flow .arr { color: #c9c1b4; flex: none; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+.form label { margin-bottom: 4px; }
+pre.out { background: #f6f2ec; border: 1px solid var(--line); border-radius: 12px; padding: 12px; max-height: 300px; overflow: auto; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: 100%; max-width: 400px; padding: 32px; }
+.mobile-top { display: none; }
+
+@media (max-width: 1280px) { .kpis { grid-template-columns: repeat(3, 1fr); } .dash { grid-template-columns: 1fr 1fr; } .dash > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
+  .side { min-width: 0; position: static; height: auto; padding: 10px 12px; }
+  .side .brand, .side-foot { display: none; }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .nav button { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
+  .nav button.on { box-shadow: none; }
+  .kpis { grid-template-columns: repeat(2, 1fr); } .dash, .dash2 { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi { padding: 14px; gap: 10px; } .kpi .tile { display: none; } .kpi .value { font-size: 22px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .page-head h1 { font-size: 24px; }
+  .logs li { grid-template-columns: 54px 1fr; }
+  .card { padding: 18px; }
+}
+
+/* ===================== 哈基米次卡管理专属精致排版 ===================== */
+.hkm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hkm-step { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
+.hkm-no { width: 32px; height: 32px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); font: 700 14px/1 Georgia, serif; display: grid; place-items: center; flex: none; margin-top: 1px; }
+.hkm-step b { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.hkm-step span { display: block; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+.hkm-form { display: grid; grid-template-columns: 1.1fr 2fr 0.9fr auto; gap: 12px; align-items: end; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 40px; }
+.pw-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.pw-eye:hover { color: var(--primary); background: var(--primary-soft); }
+.qcell { display: flex; align-items: center; gap: 10px; }
+.qbar { width: 64px; height: 6px; border-radius: 999px; background: #ece6dc; overflow: hidden; flex: none; }
+.qbar > i { display: block; height: 100%; border-radius: 999px; background: var(--ok); transition: width .25s; }
+.qbar.warn > i { background: var(--orange); }
+.qbar.empty > i { background: var(--bad); width: 0 !important; }
+.drawer-row td { background: rgba(253, 252, 249, 0.92) !important; padding: 18px 20px !important; white-space: normal; }
+@media (max-width: 960px) {
+  .hkm-steps { grid-template-columns: 1fr; }
+  .hkm-form { grid-template-columns: 1fr 1fr; }
+  .hkm-form > .span2 { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .hkm-form { grid-template-columns: 1fr; }
+}
+
+
+  </style>
+  <style id="frontStyle">
+/* ===== 前台：瓷白墨色 / 炭灰珊瑚，毛玻璃 ===== */
+:root {
+  --bg: #f3f0ea;
+  --glass: rgba(251, 249, 245, 0.58);
+  --glass-strong: rgba(252, 251, 248, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.7);
+  --line: #ddd6cb;
+  --line-soft: #e8e2d8;
+  --text: #1d1c1a;
+  --text-2: #57534c;
+  --muted: #8f897f;
+  --primary: #c8553d;
+  --primary-2: #c8553d;
+  --primary-soft: rgba(200, 85, 61, 0.1);
+  --btn-off: #e9e5de;
+  --btn-off-text: #a19b91;
+  --field: rgba(255, 255, 255, 0.55);
+  --glow-1: rgba(226, 168, 132, 0.34);
+  --glow-2: rgba(221, 201, 165, 0.38);
+  --glow-3: rgba(200, 120, 96, 0.16);
+  --shadow: 0 18px 40px rgba(60, 45, 30, 0.08), 0 1px 2px rgba(60, 45, 30, 0.05);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1d1f;
+  --glass: rgba(42, 41, 44, 0.55);
+  --glass-strong: rgba(46, 45, 48, 0.8);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --line: #343337;
+  --line-soft: #2c2b2f;
+  --text: #ecebe8;
+  --text-2: #b6b2ab;
+  --muted: #86827b;
+  --primary: #e07a5f;
+  --primary-2: #e07a5f;
+  --primary-soft: rgba(224, 122, 95, 0.13);
+  --btn-off: #2e2d31;
+  --btn-off-text: #6f6c67;
+  --field: rgba(255, 255, 255, 0.03);
+  --glow-1: rgba(224, 122, 95, 0.13);
+  --glow-2: rgba(160, 130, 90, 0.10);
+  --glow-3: rgba(224, 122, 95, 0.07);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ok: #4cc38a; --ok-soft: rgba(76, 195, 138, 0.13);
+  --warn: #e3b04f; --warn-soft: rgba(227, 176, 79, 0.13);
+  --bad: #ef6b6b; --bad-soft: rgba(239, 107, 107, 0.13);
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(820px 520px at 12% -6%, var(--glow-1) 0%, transparent 62%),
+    radial-gradient(760px 520px at 100% 12%, var(--glow-2) 0%, transparent 60%),
+    radial-gradient(900px 640px at 70% 110%, var(--glow-3) 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color .25s, color .25s;
+}
+.glass {
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+}
+
+/* ---------- 左侧菜单 ---------- */
+.rail { position: fixed; z-index: 30; left: 18px; top: 22px; width: 76px; border-radius: 22px; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: width .22s ease; overflow: hidden; }
+.rail .rbtn { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2); cursor: pointer; flex: none; }
+.rail .group-label, .rail .ri-text, .rail .collapse-text { display: none; }
+.rail .ri { display: flex; align-items: center; gap: 12px; width: 52px; padding: 7px; border-radius: 14px; border: 1px solid transparent; color: var(--text-2); cursor: pointer; background: none; font: inherit; text-align: left; }
+.rail .ri .rico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); flex: none; }
+.rail .ri.on { background: var(--primary-soft); border-color: rgba(200, 85, 61, 0.22); color: var(--primary); }
+.rail .ri.on .rico { border-color: var(--primary); color: var(--primary); }
+.rail .ri:hover:not(.on) .rico { color: var(--text); border-color: var(--muted); }
+.rail .sep { width: 38px; height: 1px; background: var(--line); margin: 4px 0; }
+.rail.open { width: 248px; align-items: stretch; padding: 18px 14px; }
+.rail.open .rail-head { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 6px; }
+.rail.open .group-label { display: block; font-size: 12px; color: var(--muted); padding: 6px 8px 0; }
+.rail.open .ri { width: 100%; padding: 10px; }
+.rail.open .ri-text { display: block; line-height: 1.35; }
+.rail.open .ri-text b { display: block; font-size: 14px; font-weight: 500; color: var(--text); }
+.rail.open .ri.on .ri-text b { color: var(--text); }
+.rail.open .ri-text small { font-size: 11.5px; color: var(--muted); }
+.rail.open .sep { width: auto; margin: 6px 8px; }
+.rail.open .rbtn { width: auto; height: 32px; padding: 0 10px; display: flex; gap: 6px; font-size: 12px; }
+.rail.open .collapse-text { display: inline; }
+.rail .rail-head { display: contents; }
+.rail.open .rail-head .group-label { padding: 0; }
+
+/* ---------- 顶部 ---------- */
+.shell { margin-left: 294px; margin-right: 18px; max-width: 1128px; padding-bottom: 60px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 78px; border-bottom: 1px solid var(--line); }
+.wm { display: flex; align-items: baseline; gap: 10px; }
+.wm b { font: 700 25px/1 Georgia, "Songti SC", "STSong", "Noto Serif SC", serif; letter-spacing: -0.02em; color: var(--text); }
+.wm b i { color: var(--primary); font-style: normal; }
+.wm span { font-size: 13px; color: var(--text-2); }
+.head-right { display: flex; align-items: center; gap: 22px; font-size: 13px; }
+.crumb { color: var(--text-2); display: flex; align-items: center; gap: 12px; }
+.crumb i { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); }
+.theme-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.head-link { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-size: 13.5px; }
+.head-link:hover { color: var(--primary); }
+.head-link.on { color: var(--primary); }
+.menu-btn { display: none; }
+.banner { margin-top: 14px; border-radius: 14px; padding: 10px 16px; font-size: 14px; background: var(--warn-soft); color: var(--warn); }
+.sys-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.sys-dot i { width: 6px; height: 6px; border-radius: 50%; background: #1fa971; }
+.sys-dot.off i { background: #e0a21b; }
+
+/* ---------- 步骤条 ---------- */
+.stepper { display: flex; margin-top: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stepper button { flex: 1; position: relative; display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; padding: 0 18px; height: 54px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: default; text-align: left; transition: flex .25s; }
+.stepper button:first-child { border-left: 0; }
+.stepper button.go { cursor: pointer; }
+.stepper button.go:hover { color: var(--text); }
+.stepper button.on { flex: 1.5; color: var(--text); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.stepper button.on::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); order: 2; margin-left: 10px; }
+.stepper button.on::after { content: ""; position: absolute; left: 17px; right: 17px; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px; }
+.stepper button.done { color: var(--text-2); }
+.stepper .sn { display: none; }
+
+/* ---------- 页面通用 ---------- */
+.page { padding-top: 70px; animation: enter .35s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } .pay-card { transition: none !important; } }
+.eyebrow { font-size: 11.5px; letter-spacing: .14em; color: var(--primary); text-transform: uppercase; font-weight: 500; }
+.ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.ph h1 { margin: 10px 0 14px; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.12; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
+.ph p { margin: 0; color: var(--text-2); font-size: 14px; }
+.ph .big-no { font: 600 22px/1 Georgia, serif; color: var(--primary); padding-bottom: 46px; }
+.ph .big-ic { color: var(--muted); padding-bottom: 30px; }
+.hr { height: 1px; background: var(--line); margin: 50px 0 28px; }
+
+/* ---------- 第 1 步：兑换码 ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: center; padding-top: 58px; }
+.hero h1 { margin: 0 0 22px; font-size: clamp(36px, 5vw, 62px); line-height: 1.12; font-weight: 500; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--text-2); font-size: 15px; max-width: 590px; line-height: 1.8; }
+.card-stage { perspective: 1200px; display: flex; justify-content: flex-end; }
+.pay-card {
+  position: relative; width: 430px; aspect-ratio: 1.6; border-radius: 22px; padding: 26px 30px; color: #f2eee6; overflow: hidden;
+  background: radial-gradient(120% 140% at 85% 0%, #4a4033 0%, transparent 55%), linear-gradient(140deg, #2b2925 0%, #171614 55%, #0f0e0d 100%);
+  border: 1px solid rgba(214, 186, 130, 0.45); box-shadow: 0 30px 60px rgba(30, 22, 12, 0.35), 0 4px 10px rgba(30, 22, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: rotateX(8deg) rotateY(-14deg) rotateZ(-4deg); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.pay-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px); }
+.pay-card .shine { position: absolute; inset: -40%; background: radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), rgba(255, 240, 210, 0.16), transparent 40%); pointer-events: none; }
+.pay-card .chip { position: absolute; left: 30px; top: 50px; width: 46px; height: 34px; border-radius: 7px; background: linear-gradient(135deg, #e9d398, #c9a95c); box-shadow: inset 0 0 0 1px rgba(120, 90, 30, 0.35); }
+.pay-card .chip::after { content: ""; position: absolute; inset: 9px 13px; border: 1px solid rgba(120, 90, 30, 0.45); border-radius: 4px; }
+.pay-card .brand-r { position: absolute; right: 30px; top: 30px; display: flex; align-items: center; gap: 8px; font: 600 12px/1 -apple-system, sans-serif; letter-spacing: .08em; color: #e9dcc3; }
+.pay-card .nfc { opacity: .75; }
+.pay-card .no { position: absolute; left: 30px; right: 30px; top: 46%; display: flex; gap: 26px; font: 500 17px/1 ui-monospace, Menlo, monospace; letter-spacing: .18em; }
+.pay-card .no span:last-child { letter-spacing: .12em; }
+.pay-card .holder { position: absolute; left: 30px; bottom: 26px; }
+.pay-card .exp { position: absolute; right: 30px; bottom: 26px; text-align: right; }
+.pay-card small { display: block; font-size: 8px; letter-spacing: .14em; color: #b9ad96; margin-bottom: 4px; }
+.pay-card b { font: 600 13px/1 -apple-system, sans-serif; letter-spacing: .08em; }
+.pay-card.pop { animation: pop .7s ease; }
+@keyframes pop { 40% { transform: rotateX(4deg) rotateY(-4deg) rotateZ(-2deg) scale(1.03); } }
+
+.redeem-grid { display: grid; grid-template-columns: minmax(0, 630px) 1fr; gap: 48px; }
+.flabel { font-size: 13px; color: var(--text); font-weight: 500; }
+.uline { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--muted); padding: 34px 0 14px; transition: border-color .2s; }
+.uline:focus-within { border-color: var(--primary); }
+.uline input { flex: 1; min-width: 0; border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; font: 400 24px/1.3 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--text); letter-spacing: .02em; }
+.uline input::placeholder { color: var(--muted); }
+.eye { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--primary); cursor: pointer; flex: none; }
+.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; margin-top: 22px; }
+.plan-reveal { border-top: 1px solid var(--line); padding-top: 18px; }
+.plan-reveal span { font-size: 12px; color: var(--text-2); }
+.plan-reveal strong { display: block; font-size: 26px; font-weight: 500; line-height: 1.5; margin: 6px 0 2px; color: var(--text); }
+.plan-reveal.ready strong { color: var(--text); }
+.plan-reveal.bad strong { color: var(--bad); font-size: 22px; }
+.plan-reveal .ok-tip { font-size: 12px; color: var(--ok); }
+.primary { height: 56px; border-radius: 6px; border: 0; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 500 15px var(--font); cursor: pointer; background: var(--primary); color: #fff; transition: opacity .15s, transform .15s; white-space: nowrap; }
+.primary:hover:not(:disabled) { transform: translateY(-1px); }
+.primary:disabled { background: var(--btn-off); color: var(--btn-off-text); cursor: not-allowed; transform: none; }
+.primary.sm { height: 40px; padding: 0 16px; font-size: 13px; border-radius: 8px; }
+.plan-row .primary { margin-top: 32px; width: 100%; }
+.under-note { color: var(--text-2); font-size: 13px; margin: 18px 0 0; }
+.safe { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); margin-top: 18px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.safe .ic { color: var(--primary); }
+.side-note { border-left: 1px solid var(--line); padding: 14px 0 14px 28px; align-self: start; }
+.side-note ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 330px; }
+.side-note li { position: relative; padding-left: 22px; font-size: 13px; color: var(--text-2); line-height: 1.75; }
+.side-note li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+.faq { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 50px; border-top: 1px solid var(--line); margin-top: 46px; padding-top: 28px; }
+.faq h2 { font-size: 22px; font-weight: 500; margin: 10px 0 10px; }
+.faq p.small { line-height: 1.75; max-width: 250px; margin: 0; }
+.faq details { border-bottom: 1px solid var(--line); padding: 19px 0; }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.faq summary::after { color: var(--primary); font-weight: 300; font-size: 20px; }
+.faq details p { color: var(--text-2); font-size: 13.5px; line-height: 1.8; }
+
+/* ---------- 第 2 步：Token ---------- */
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 64px; }
+.two-col > :first-child { padding: 0 24px 0 22px; border-right: 1px solid var(--line); }
+.two-col > :last-child { padding-left: 48px; }
+.steps-list { list-style: none; margin: 0; padding: 0; }
+.steps-list li { display: grid; grid-template-columns: 54px 1fr; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.steps-list li > span { font: 600 12px/1.9 Georgia, serif; color: var(--primary); }
+.steps-list strong { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.steps-list p { margin: 6px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.75; }
+.code-link { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 13px 12px; border-left: 2px solid var(--primary); background: var(--glass-strong); font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--text); overflow: hidden; }
+.code-link code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn { border: 0; background: none; color: var(--primary); cursor: pointer; padding: 2px; display: grid; place-items: center; }
+.foot-tip { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot-tip .ic { color: var(--primary); }
+.paste-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.paste-head b { font-size: 13px; font-weight: 500; color: var(--text); }
+.paste-head p { margin: 8px 0 0; font-size: 12.5px; color: var(--text-2); }
+.paste { width: 100%; min-height: 176px; margin-top: 14px; border-radius: 10px; border: 1px solid var(--line-soft) !important; background: var(--glass-strong) !important; padding: 14px 16px !important; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace !important; color: var(--text); resize: vertical; backdrop-filter: blur(10px); }
+.paste:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 4px var(--primary-soft) !important; }
+.paste-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
+.act-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.ghost-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; padding: 8px 4px; }
+.ghost-btn:hover { color: var(--primary); }
+.detect { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 22px; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); }
+.detect b { font-size: 12.5px; font-weight: 500; color: var(--text); display: block; }
+.detect span { font-size: 12.5px; color: var(--text-2); }
+.detect.ok { border-color: var(--ok); } .detect.bad { border-color: var(--bad); } .detect.warn { border-color: #e0a21b; }
+.detect.ok b { color: var(--ok); } .detect.bad b { color: var(--bad); } .detect.warn b { color: var(--warn); }
+.link-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.force { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
+.force input { margin-top: 4px; accent-color: var(--primary); }
+
+/* ---------- 第 3 步：进度 ---------- */
+.status-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.status-mark.run { border: 2px solid var(--line); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+.status-mark.ok { background: var(--ok); } .status-mark.bad { background: var(--bad); } .status-mark.warn { background: #e0a21b; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.timeline li i { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; background: var(--muted); }
+.timeline li.lv-success i { background: var(--ok); } .timeline li.lv-error i { background: var(--bad); } .timeline li.lv-warn i { background: #e0a21b; }
+.timeline li:last-child i { box-shadow: 0 0 0 4px var(--primary-soft); background: var(--primary); }
+.timeline li.lv-success:last-child i { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.timeline li.lv-error:last-child i { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+.timeline b { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.timeline span { font-size: 13px; color: var(--text-2); }
+.timeline time { font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.detail-card { border-radius: 18px; padding: 24px; }
+.detail-card h3 { margin: 0 0 16px; font-size: 15px; font-weight: 500; }
+.kvl { display: grid; gap: 0; margin: 0; }
+.kvl > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.kvl dt { color: var(--text-2); } .kvl dd { margin: 0; color: var(--text); text-align: right; word-break: break-all; }
+.tagx { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.tagx::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tagx.ok { color: var(--ok); } .tagx.bad { color: var(--bad); } .tagx.warn { color: var(--warn); } .tagx.run { color: var(--primary); }
+.note { font-size: 12.5px; color: var(--text-2); line-height: 1.75; margin: 16px 0 0; }
+
+/* ---------- 查询页 ---------- */
+.lookup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 64px; }
+.lookup-grid > :first-child { padding-right: 48px; border-right: 1px solid var(--line); }
+.lookup-grid > :last-child { padding-left: 48px; }
+.res-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.res-head small { font-size: 11.5px; color: var(--text-2); }
+.res-head b { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); margin-top: 4px; }
+.res-head .ic { color: var(--primary); }
+.empty { text-align: center; color: var(--text-2); font-size: 14px; padding: 96px 0; }
+.empty .ic { color: var(--primary); margin-bottom: 12px; }
+.res-list { display: grid; gap: 0; }
+.res-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.res-item code { font: 13px ui-monospace, Menlo, monospace; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.res-item span { color: var(--text-2); font-size: 12px; }
+.res-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
+.res-sum div { border-radius: 12px; padding: 12px; background: var(--glass-strong); border: 1px solid var(--line-soft); }
+.res-sum b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res-sum span { font-size: 12px; color: var(--text-2); }
+.bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+.single { display: flex; align-items: center; gap: 16px; }
+.single input { width: 250px; height: 42px; border-radius: 10px; }
+.count-row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 12.5px; color: var(--text-2); }
+.btn-soft { height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--glass-strong); color: var(--text); font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.btn-soft:hover { border-color: var(--primary); color: var(--primary); }
+.arrow-link { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-size: 15px; border: 0; background: none; cursor: pointer; font-family: inherit; }
+
+/* ---------- 订阅查询 / 半价 ---------- */
+.center-card { max-width: 680px; margin: 70px auto 0; border-radius: 18px; padding: 24px; }
+.center-card label { color: var(--text); font-size: 13px; }
+.center-card .paste { margin-top: 4px; }
+.result-card { max-width: 680px; margin: 18px auto 0; border-radius: 18px; padding: 22px 24px; }
+.verdict { display: flex; align-items: center; gap: 14px; }
+.verdict b { display: block; font-size: 18px; font-weight: 500; }
+.verdict span { font-size: 13px; color: var(--text-2); }
+.price { font-size: 30px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 18px; }
+.price s { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 10px; }
+.msg { background: var(--glass-strong); color: var(--text-2); border: 1px solid var(--line-soft); }
+.msg.err { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.msg.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.msg.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+input[type=text] { background: var(--glass-strong); color: var(--text); border-color: var(--line-soft); }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 40px 0 0; }
+.toast { background: var(--text); color: var(--bg); }
+.scrim { position: fixed; inset: 0; z-index: 25; background: rgba(20, 18, 15, 0.25); display: none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .shell { margin-left: 112px; }
+  .hero { grid-template-columns: minmax(0, 1fr) 380px; } .pay-card { width: 370px; }
+}
+@media (max-width: 900px) {
+  .rail { left: -300px; top: 12px; transition: left .25s ease, width .22s ease; }
+  .rail.open { left: 12px; }
+  .rail.open + .scrim { display: block; }
+  .shell { margin: 0 16px; }
+  .menu-btn { display: grid; width: 38px; height: 38px; border-radius: 11px; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); }
+  .head { height: auto; padding: 14px 0; flex-wrap: wrap; }
+  .head-left { display: flex; align-items: center; gap: 12px; }
+  .crumb, .head-link .lbl { display: none; }
+  .head-right { gap: 12px; }
+  .stepper button { padding: 0 10px; font-size: 12px; }
+  .stepper button .st { display: none; } .stepper .sn { display: inline; }
+  .stepper button.on .st { display: inline; }
+  .hero { grid-template-columns: 1fr; padding-top: 34px; gap: 30px; }
+  .card-stage { justify-content: center; }
+  .pay-card { width: min(100%, 360px); padding: 20px 22px; }
+  .pay-card .chip { left: 22px; top: 40px; } .pay-card .no { left: 22px; gap: 14px; font-size: 14px; }
+  .pay-card .holder { left: 22px; bottom: 20px; } .pay-card .exp { right: 22px; bottom: 20px; } .pay-card .brand-r { right: 22px; top: 22px; }
+  .redeem-grid, .faq, .two-col, .lookup-grid { grid-template-columns: 1fr; gap: 26px; }
+  .side-note { border-left: 0; padding: 0; }
+  .two-col > :first-child, .lookup-grid > :first-child { padding: 0 0 26px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .two-col > :last-child, .lookup-grid > :last-child { padding-left: 0; }
+  .page { padding-top: 40px; }
+  .ph .big-no, .ph .big-ic { display: none; }
+  .plan-row { grid-template-columns: 1fr; }
+  .plan-row .primary { margin-top: 0; }
+  .single { flex-wrap: wrap; } .single input { width: 100%; }
+  .res-sum { grid-template-columns: repeat(2, 1fr); }
+  .uline input { font-size: 20px; }
+}
+
+/* ---------- Claude 充值须知 ---------- */
+.rules { border: 1.5px solid rgba(200, 85, 61, 0.45); background: var(--primary-soft); border-radius: 16px; padding: 18px 20px; }
+.rules-head { display: flex; align-items: center; gap: 10px; color: var(--primary); margin-bottom: 6px; }
+.rules-head b { font-size: 16px; font-weight: 600; }
+.rules-head span { font-size: 12px; color: var(--text-2); margin-left: auto; }
+.rule { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed rgba(200, 85, 61, 0.25); }
+.rule:first-of-type { border-top: 0; }
+.rule-no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; margin-top: 1px; }
+.rule b { display: block; font-size: 15px; color: var(--text); }
+.rule p { margin: 3px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.7; }
+.rule-ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; }
+.rule-ack input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex: none; }
+.rule-ack.solo { margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(200, 85, 61, 0.45); background: var(--primary-soft); }
+
+/* ---------- Claude / Grok 新手教程 ---------- */
+.guide-hero { margin-top: 30px; border-radius: 20px; padding: 26px 26px 20px; border: 2px solid var(--primary); background: var(--glass-strong); box-shadow: 0 18px 46px rgba(200, 85, 61, 0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); scroll-margin-top: 20px; }
+.guide-top { text-align: center; margin-bottom: 22px; }
+.badge-new { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.guide-top h2 { margin: 12px 0 6px; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; color: var(--text); }
+.guide-top p { margin: 0; font-size: 14px; color: var(--text-2); }
+.gsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.gstep { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px 16px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+.gnum { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font: 700 17px/1 Georgia, serif; box-shadow: 0 6px 14px rgba(200, 85, 61, 0.3); }
+.gstep h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--text); }
+.gstep > p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.gstep b { color: var(--text); }
+.gstep .primary.sm { margin-top: auto; align-self: flex-start; }
+.gtip { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.6; padding: 8px 10px; border-radius: 10px; background: var(--warn-soft); }
+.guide-done { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; font-size: 14px; font-weight: 500; color: var(--ok); }
+
+/* 模拟画面（固定为浏览器 / 开发者工具的深色样式，不随主题变化） */
+.ill { border-radius: 10px; overflow: hidden; font: 11px/1.4 -apple-system, "Segoe UI", sans-serif; min-height: 118px; }
+.ill-browser { background: #fff; border: 1px solid #d9d4cb; color: #333; }
+.ib-bar { display: flex; align-items: center; gap: 5px; padding: 7px 8px; background: #ece9e3; }
+.ib-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d1ccc3; }
+.ib-bar span { flex: 1; margin-left: 6px; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: #fff; color: #333; font-weight: 600; box-shadow: 0 0 0 2px #c8553d; }
+.ib-body { position: relative; padding: 12px; display: grid; gap: 6px; }
+.ib-avatar { width: 22px; height: 22px; border-radius: 50%; background: #d9cfc0; }
+.ib-line { height: 7px; border-radius: 4px; background: #eee9e1; width: 80%; } .ib-line.s { width: 55%; }
+.ib-body em { position: absolute; right: 10px; top: 12px; font-style: normal; font-weight: 600; color: #1f8f5f; }
+.ill-keys { background: #f6f3ee; border: 1px solid #ddd6cb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; color: #6b665e; text-align: center; }
+.ill-keys div, .ill-keys small { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.key { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #fff; border: 1px solid #cfc8bc; border-bottom-width: 3px; color: #2a2825; font: 600 11px/1.2 -apple-system, sans-serif; }
+.key.big { font-size: 22px; padding: 8px 18px; border-color: #c8553d; color: #c8553d; box-shadow: 0 0 0 3px rgba(200, 85, 61, 0.15); }
+.ill-dt { background: #202124; color: #bdc1c6; border: 1px solid #3c4043; }
+.dt-tabs { display: flex; gap: 2px; padding: 0 4px; background: #292a2d; border-bottom: 1px solid #3c4043; overflow: hidden; }
+.dt-tabs span { padding: 6px 6px; white-space: nowrap; }
+.dt-tabs span.hl { color: #fff; background: rgba(200, 85, 61, 0.35); box-shadow: inset 0 -2px 0 #e07a5f; font-weight: 600; }
+.dt-side { display: grid; gap: 3px; padding: 8px 10px; }
+.dt-side .in { padding-left: 8px; } .dt-side .in2 { padding-left: 22px; }
+.dt-side .hl { color: #fff; background: rgba(200, 85, 61, 0.35); border-radius: 4px; outline: 1.5px solid #e07a5f; padding-top: 2px; padding-bottom: 2px; }
+.ill-table { background: #202124; color: #bdc1c6; border: 1px solid #3c4043; }
+.tb-filter { display: flex; align-items: center; gap: 5px; margin: 6px; padding: 3px 6px; border-radius: 4px; background: #303134; color: #e8eaed; }
+.tb-row { display: grid; grid-template-columns: 44% 56%; border-top: 1px solid #3c4043; }
+.tb-row span { padding: 4px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-row span + span { border-left: 1px solid #3c4043; font-family: ui-monospace, Menlo, monospace; }
+.tb-row.th { color: #9aa0a6; background: #292a2d; }
+.tb-row.hl { background: rgba(200, 85, 61, 0.35); color: #fff; font-weight: 600; outline: 1.5px solid #e07a5f; outline-offset: -1.5px; }
+.paste-wrap { max-width: 760px; margin: 26px auto 0; }
+
+@media (max-width: 1180px) { .gsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .gsteps { grid-template-columns: 1fr; }
+  .guide-hero { padding: 20px 14px 16px; }
+  .rules-head span { display: none; }
+}
+
+/* ---------- 升级进度动画 ---------- */
+.flow { --c: var(--primary); --c-soft: var(--primary-soft); display: flex; flex-direction: column; align-items: center; text-align: center; overflow: visible; }
+.flow.ok { --c: var(--ok); --c-soft: var(--ok-soft); } .flow.bad { --c: var(--bad); --c-soft: var(--bad-soft); } .flow.hold { --c: var(--warn); --c-soft: var(--warn-soft); }
+.orb { position: relative; width: 188px; height: 188px; margin: 6px 0 4px; }
+.orb::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: var(--c-soft); filter: blur(14px); animation: orbGlow 2.4s ease-in-out infinite; }
+.orb > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.orb > svg circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.orb-track { stroke: var(--line); }
+.orb-bar { stroke: var(--c); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke .4s; }
+.orb-spin { stroke: var(--c); stroke-width: 3; stroke-dasharray: 9 91; opacity: .55; transform-origin: 60px 60px; animation: orbSpin 1.6s linear infinite; }
+.flow:not(.run) .orb-spin { display: none; }
+.orb-in { position: absolute; inset: 26px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.orb-ic { color: var(--c); display: inline-flex; animation: orbBob 2s ease-in-out infinite; }
+.flow:not(.run) .orb-ic { animation: orbPop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.orb-in b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.flow-now { margin: 14px 0 22px; min-height: 22px; font-size: 15px; color: var(--text-2); }
+.flow.ok .flow-now, .flow.bad .flow-now, .flow.hold .flow-now { color: var(--c); font-weight: 600; }
+.flow-steps { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; text-align: left; }
+.flow-steps li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 0 0 20px; animation: fsIn .45s ease both; animation-delay: calc(var(--i) * 60ms); }
+.flow-steps li:last-child { padding-bottom: 0; }
+.flow-steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line); }
+.flow-steps li.done:not(:last-child)::after { background: var(--c); }
+.flow-steps li.cur:not(:last-child)::after { background: linear-gradient(var(--c), var(--line)); background-size: 100% 200%; animation: fsLine 1.4s ease-in-out infinite; }
+.fs-dot { position: relative; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: var(--glass-strong); border: 1.5px solid var(--line); }
+.flow-steps li.done .fs-dot { color: #fff; background: var(--c); border-color: var(--c); }
+.flow.bad .flow-steps li.done .fs-dot, .flow.hold .flow-steps li.done .fs-dot { background: var(--ok); border-color: var(--ok); }
+.flow.bad .flow-steps li.done:not(:last-child)::after, .flow.hold .flow-steps li.done:not(:last-child)::after { background: var(--ok); }
+.flow-steps li.cur .fs-dot, .flow-steps li.fail .fs-dot, .flow-steps li.wait .fs-dot { color: var(--c); border-color: var(--c); background: var(--c-soft); }
+.flow-steps li.cur .fs-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: fsPing 1.6s ease-out infinite; }
+.flow-steps li div { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+.flow-steps b { font-size: 15px; } .flow-steps small { font-size: 13px; color: var(--muted); }
+.flow-steps li.todo b { color: var(--muted); font-weight: 500; }
+.flow-steps li.cur small, .flow-steps li.fail small, .flow-steps li.wait small { color: var(--c); }
+@keyframes orbSpin { to { transform: rotate(360deg); } }
+@keyframes orbGlow { 50% { transform: scale(1.08); opacity: .7; } }
+@keyframes orbBob { 50% { transform: translateY(-3px); } }
+@keyframes orbPop { from { transform: scale(.4); opacity: 0; } }
+@keyframes fsPing { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes fsLine { 0% { background-position: 0 100%; } 100% { background-position: 0 0; } }
+@keyframes fsIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .orb::before, .orb-spin, .orb-ic, .flow-steps li, .flow-steps li.cur .fs-dot::after, .flow-steps li.cur::after { animation: none !important; } }
+
+/* ---------- Gemini SheerID 地址栏示意与领取卡片 ---------- */
+.ill-sheerid { margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--glass-strong); font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.sh-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(29, 28, 26, 0.04); border-bottom: 1px solid var(--line-soft); }
+:root[data-theme="dark"] .sh-bar { background: rgba(255, 255, 255, 0.04); }
+.sh-dots { display: flex; gap: 5px; margin-right: 4px; }
+.sh-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: block; }
+.sh-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px; background: var(--bg); border: 1.5px solid var(--primary); color: var(--text); font: 500 11.5px/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: 0 0 0 3px var(--primary-soft); }
+.sh-url .ic { color: var(--primary); flex: none; }
+.sh-url b { color: var(--primary); font-weight: 600; }
+.sh-tag { flex: none; font-size: 11px; font-weight: 600; color: #fff; background: var(--primary); padding: 3px 8px; border-radius: 6px; }
+.sh-body { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-2); font-size: 12px; }
+.sh-form-mock { display: flex; gap: 6px; align-items: center; }
+.sh-pill { height: 8px; width: 58px; border-radius: 4px; background: var(--line); }
+.sh-pill.w { width: 88px; }
+.sh-dont { font-size: 11.5px; color: var(--warn); font-weight: 500; }
+
+.claim-card { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: var(--ok-soft); border: 1px solid rgba(23, 147, 95, 0.24); display: flex; flex-direction: column; gap: 12px; }
+.claim-head { display: flex; align-items: flex-start; gap: 12px; }
+.claim-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--ok); color: #fff; display: grid; place-items: center; flex: none; }
+.claim-head b { display: block; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.claim-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+.claim-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+
+  </style>
+  <style id="extraDemoStyle">
+
+  .demo-dock {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    background: rgba(251, 249, 245, 0.93);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(20px) saturate(1.25);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    flex-wrap: wrap;
+  }
+  :root[data-theme="dark"] .demo-dock {
+    background: rgba(34, 33, 36, 0.93);
+    border-bottom-color: #343337;
+  }
+  .demo-dock .dk-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .demo-dock .dk-sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
+  .demo-dock button {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-2);
+    font: 500 12px/1 var(--font);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .demo-dock button:hover { background: rgba(200, 85, 61, 0.09); color: var(--text); }
+  .demo-dock button.on { background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(200, 85, 61, 0.22); }
+  @media (min-width: 901px) {
+    #frontRoot .rail { top: 58px; }
+    #adminRoot .side { top: 58px; height: calc(100vh - 80px); }
+  }
+
+  /* 日区 Pro 原型专属细腻组件（严格继承瓷白毛玻璃与珊瑚红变量） */
+  .sku-SubtleBar, .demo-try-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip-btn {
+    border: 1px solid var(--line);
+    background: var(--glass-strong);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font: 500 12.5px/1.2 var(--font);
+    cursor: pointer;
+  }
+  .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .chip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .chip-btn.sm { padding: 4px 10px; font-size: 12px; }
+  .chip-btn.warn { border-color: rgba(183, 121, 31, 0.35); color: var(--warn); background: var(--warn-soft); }
+
+  .jp-two-col { margin-top: 40px !important; }
+  .guide-box { border-radius: 18px; padding: 20px 22px; }
+  .guide-box-head h3 { margin: 6px 0 14px; font-size: 19px; font-weight: 600; color: var(--text); }
+  .gtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .gtab {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--glass-strong); color: var(--text-2); font: 500 12.5px/1.2 var(--font); cursor: pointer; text-align: left;
+  }
+  .gtab small { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: rgba(29,28,26,0.06); color: var(--muted); }
+  .gtab.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .gtab.on small { background: var(--primary); color: #fff; }
+  .g-callout {
+    padding: 11px 13px; border-radius: 12px; background: var(--primary-soft);
+    border-left: 3px solid var(--primary); font-size: 12.5px; color: var(--text); line-height: 1.65; margin-bottom: 8px;
+  }
+  .compact-steps li { grid-template-columns: 38px 1fr !important; padding: 14px 0 !important; }
+  .ill-mock-grid { display: grid; gap: 8px; margin-top: 10px; }
+  .ill-mini { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; line-height: 1.55; }
+  .ill-mini b { display: block; margin-bottom: 2px; font-size: 12.5px; }
+  .ill-mini.ok-box { background: var(--ok-soft); border-color: rgba(23,147,95,0.25); }
+  .ill-mini.warn-box { background: var(--warn-soft); border-color: rgba(183,121,31,0.25); }
+
+  .mode-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); }
+  .mode-seg button { border: 0; background: none; padding: 5px 10px; border-radius: 7px; font: 500 12px var(--font); color: var(--muted); cursor: pointer; }
+  .mode-seg button.on { background: var(--primary); color: #fff; }
+
+  .split-fields { display: grid; gap: 12px; margin-top: 14px; }
+  .split-fields label { margin-bottom: 5px; font-size: 12.5px; }
+
+  .precheck-card { margin-top: 18px; padding: 15px 18px; border-radius: 14px; display: grid; gap: 10px; }
+  .precheck-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--primary); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .pcheck { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 13px; color: var(--text); cursor: pointer; line-height: 1.55; font-weight: 400; }
+  .pcheck input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); flex: none; }
+  .inl-btn { border: 0; background: var(--primary-soft); color: var(--primary); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+
+  .sim-choice { margin-top: 14px; padding: 10px 12px; border-radius: 11px; border: 1px dashed var(--line); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .sim-choice label { display: inline-flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; }
+  .sim-choice input { accent-color: var(--primary); }
+
+  .fail-guide-card { margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--bad-soft); border: 1px solid rgba(217,60,64,0.25); display: grid; gap: 10px; }
+  .fail-guide-card b { display: flex; align-items: center; gap: 7px; color: var(--bad); font-size: 14px; }
+  .fail-guide-card p { margin: 0; font-size: 13px; color: var(--text); line-height: 1.65; }
+
+  .node-pills { display: grid; gap: 8px; }
+  .node-pill {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+    padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-strong);
+    font: inherit; font-size: 13px; color: var(--text); cursor: pointer; text-align: left;
+  }
+  .node-pill.on { border-color: var(--primary); background: var(--primary-soft); }
+  .ms-tag { font-size: 12px; font-weight: 600; color: var(--ok); }
+  .policy-list { display: grid; gap: 9px; }
+  .pol-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 13px; }
+
+  </style>
+</head>
+<body>
+  <div class="demo-dock" id="demoDock" role="navigation" aria-label="全流程视角切换">
+    <span class="dk-label"><span data-dock-ic="sparkles"></span>点此体验各环节：</span>
+    <button type="button" data-scene="front-redeem"><span data-dock-ic="ticket"></span>前台 ① 输兑换码</button>
+    <button type="button" data-scene="front-token"><span data-dock-ic="shield"></span>前台 ② 自检+填2FA</button>
+    <button type="button" data-scene="front-progress"><span data-dock-ic="check"></span>前台 ③ 自动开通进度</button>
+    <span class="dk-sep"></span>
+    <button type="button" data-scene="admin-jppro"><span data-dock-ic="zap"></span>后台 · 日区Pro工作台</button>
+    <button type="button" data-scene="admin-shop"><span data-dock-ic="external"></span>后台 · 卡网成本同步</button>
+    <button type="button" data-scene="admin-hajimi"><span data-dock-ic="sparkles"></span>后台 · 哈基米联动</button>
+  </div>
+
+  <div id="frontRoot">
+    <aside class="rail glass" id="rail" aria-label="自助服务菜单">
+      <div class="rail-head">
+        <span class="group-label">自助服务</span>
+        <button class="rbtn" id="railToggle" type="button"><span data-ic="panel"></span><span class="collapse-text">收起</span></button>
+      </div>
+      <button class="ri on" type="button"><span class="rico" data-ic="clipboard"></span><span class="ri-text"><b>卡密兑换</b><small>兑换卡密，完成升级</small></span></button>
+      <div class="sep"></div>
+      <span class="group-label">账户工具</span>
+      <button class="ri" type="button"><span class="rico" data-ic="search"></span><span class="ri-text"><b>查询兑换码</b><small>查看状态与处理进度</small></span></button>
+      <button class="ri" type="button"><span class="rico" data-ic="badge"></span><span class="ri-text"><b>订阅查询</b><small>查看账号当前套餐</small></span></button>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="shell">
+      <header class="head">
+        <div class="head-left">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单"><span data-ic="menu"></span></button>
+          <a class="wm" href="#demo"><b>自助充值站<i>.</i></b><span>账户升级</span></a>
+        </div>
+        <div class="head-right">
+          <span class="crumb"><span>Gemini 日区 Pro 自动化演示</span><span class="sys-dot"><i></i><span>安全隔离工作台</span></span></span>
+          <button class="theme-pill" id="themeBtn" type="button"></button>
+        </div>
+      </header>
+      <nav class="stepper" id="stepper" aria-label="升级步骤"></nav>
+      <main id="view"></main>
+      <footer class="foot">© 2026 自助充值站 · 卡号与密码双重隔离 · 开通后自动关闭续订并销毁凭证</footer>
+    </div>
+  </div>
+
+  <div id="adminRoot" hidden>
+    <div id="app" class="admin-shell">
+      <aside class="card side">
+        <div class="brand"><span class="brand-mark" data-ic="shield"></span><span>自助充值站</span></div>
+        <nav class="nav" id="nav">
+          <button data-t="jppro" data-ic="zap">日区 Pro 代订</button>
+          <button data-t="hajimi" data-ic="sparkles">哈基米认证</button>
+          <button data-t="shop" data-ic="external">卡网对接</button>
+        </nav>
+        <div class="side-foot"><span class="row" style="gap:6px"><span data-ic="shield"></span>防拒付保护</span><b class="ok">0.0% 拒付率</b><span>订完秒关续订移卡</span></div>
+      </aside>
+      <section class="main-col">
+        <div class="page-head">
+          <div><h1 id="pageTitle">日区 Pro 代订</h1><p id="pageSub"></p></div>
+          <div class="head-tools">
+            <span class="pill" id="clock"></span>
+            <span class="pill" id="modeTag"></span>
+            <a class="pill" href="#front" id="openFrontBtn"><span data-ic="external"></span>切回买家前台</a>
+          </div>
+        </div>
+        <div id="pane"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script>
+// 线条图标（路径来自 Lucide，ISC 许可）。用法：icon('search', 18)
+(() => {
+  const P = {
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    percent: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+    list: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    card: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    sparkles: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+    fileSearch: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+  };
+  window.icon = (name, size = 18) =>
+    `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+})();
+
+  </script>
+  <script>
+// Gemini 日区 720 Pro 全自动代订 · 完整交互式原型逻辑（100% 复用 leyra.cn 原生样式体系，零修改生产代码）
+(() => {
+  const I = window.icon;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------------- 全局模拟状态（前后端实时联动） ----------------
+  const STATE = {
+    theme: 'light',
+    area: 'front', // 'front' | 'admin'
+    frontStep: 'redeem', // 'redeem' | 'token' | 'progress'
+    adminTab: 'jppro', // 'jppro' | 'hajimi' | 'shop' | 'jobs'
+    selectedSku: 'gemini_jp_bundle',
+    code: 'CDK-JP72-2026-PRO9-M8K2',
+    maskedCode: false,
+    fillMode: 'line', // 'line' | 'split'
+    guideTab: 'payment', // 'payment' | '2fa' | 'jio' | 'region'
+    rawLine: 'student.tanaka@gmail.com----Pass2026!demo----JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+    splitEmail: 'student.tanaka@gmail.com',
+    splitPass: 'Pass2026!demo',
+    split2fa: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+    checks: { payClosed: true, is32Key: true, noOldSub: true },
+    simOutcome: 'success', // 'success' | 'fail_profile'
+    activeJob: null,
+    subUrl: 'https://sub.example.com/s/1190•••••••4613',
+    subMasked: true,
+    activeNode: 'jp-m1',
+    nodes: [
+      { id: 'jp-m1', name: '日本M1（东京）', proto: 'mieru', ms: 46, status: 'ok' },
+      { id: 'jp-m2', name: '日本M2（东京）', proto: 'mieru', ms: 52, status: 'ok' },
+      { id: 'jp-m3', name: '日本M3（大阪）', proto: 'mieru', ms: 61, status: 'ok' },
+    ],
+    policy: {
+      bin: '537814（实出 537872 · 美国免税州账单地址）',
+      capUsd: 5.15,
+      autoCancelRenew: true,
+      autoRemoveCard: true,
+      autoCancelVcc: true,
+      wipeCreds: true,
+    },
+    jobs: [
+      {
+        id: 'JOB-20261126-9031',
+        plan_key: 'gemini_jp_bundle',
+        plan_label: 'Gemini日区Pro全包（含认证+首月720日元）',
+        email: 'stu***88@gmail.com',
+        code: 'CDK-JP72-8812-AB09-X4P1',
+        node: '日本M1（46ms）',
+        card_last4: '8924',
+        status: 'succeeded',
+        phase: 5,
+        security_state: '已关续订 · 已移卡 · 已销卡 · 密码已焚',
+        created_at: '2026/11/26 15:18:04',
+        logs: [
+          { t: '15:18:04', lv: 'info', s: '队列受理', m: '校验兑换码通过，分配隔离浏览器环境（出口：日本M1 · 46ms）' },
+          { t: '15:18:19', lv: 'info', s: '自动上号', m: '账号密码通过，已用 32 位 2FA 密钥实时生成第 1 次动态码完成登录' },
+          { t: '15:18:36', lv: 'info', s: '日区资料', m: '确认原账号无旧付款资料冲突，已自动新建「日本 (JP)」个人付款资料' },
+          { t: '15:19:02', lv: 'info', s: '学生认证', m: '自动提取 SheerID 链接并调用「哈基米主力卡」验证通过（消耗 1 次认证额度）' },
+          { t: '15:19:21', lv: 'info', s: '精准开卡', m: '确认页面出现 JP¥720/月 档位 → 现场调用 AiLink 开出 537872 专卡（尾号 8924，控额 $5.15）' },
+          { t: '15:19:38', lv: 'success', s: '完成订阅', m: '填入免税州地址并点击订阅，Google Play 返回 Subscribed（实扣 JP¥720 ≈ $4.78）' },
+          { t: '15:19:51', lv: 'success', s: '零拒付清理', m: '已自动关闭 Google Play 下月自动续订 → 从 Google 钱包移除尾号 8924 卡 → 预约抽回 $0.37 零头并销卡 → 原始密码与 2FA 已从内存销毁' },
+        ],
+      },
+      {
+        id: 'JOB-20261126-9027',
+        plan_key: 'gemini_jp_bind',
+        plan_label: 'Gemini日区Pro代订（已过认证号专用）',
+        email: 'lin***03@gmail.com',
+        code: 'CDK-JP72-3310-CC18-Q9W2',
+        node: '日本M1（48ms）',
+        card_last4: '未开卡 ($0损耗)',
+        status: 'failed',
+        phase: 2,
+        fail_reason: '检测到账号仍保留「美国 (US)」旧付款资料且含未取消订阅，页面显示 $9.99 而非 JP¥720',
+        fail_fix: '请按第 2 步「关闭旧付款资料」图文教程关闭原美区资料后，继续使用原兑换码重新提交。',
+        security_state: '未开卡 · 兑换码已自动退回 · 密码已焚',
+        created_at: '2026/11/26 14:52:11',
+        logs: [
+          { t: '14:52:11', lv: 'info', s: '队列受理', m: '分配隔离浏览器环境（出口：日本M1 · 48ms）' },
+          { t: '14:52:25', lv: 'info', s: '自动上号', m: '登录成功，进入付款资料与学生优惠页预检' },
+          { t: '14:52:39', lv: 'warn', s: '预检拦截', m: '检测到账号存在未关闭的美区付款资料（显示美元而非 JP¥720），终止流程且未调用 AiLink 开卡（0 废卡损耗）' },
+          { t: '14:52:40', lv: 'info', s: '自动退码', m: '兑换码 CDK-JP72-3310-CC18-Q9W2 已自动解锁恢复可用，客户密码与 2FA 已销毁' },
+        ],
+      },
+    ],
+  };
+
+  const SKUS = {
+    gemini_jp_bundle: {
+      key: 'gemini_jp_bundle',
+      label: 'Gemini日区Pro全包（含认证+首月720日元）',
+      code: 'CDK-JP72-2026-PRO9-M8K2',
+      desc: '全包懒人一条龙：自动建日本付款资料 + 自动调哈基米过学生认证 + 绑卡付首月 720 日元 + 自动关续订删卡',
+      cost_cny: 41.10,
+      cost_detail: '哈基米认证 ¥4.00 + AiLink 开卡 $0.30 + 720日元($4.80)',
+      retail_suggest: '59.90',
+    },
+    gemini_jp_bind: {
+      key: 'gemini_jp_bind',
+      label: 'Gemini日区Pro代订（已过认证号专用）',
+      code: 'CDK-JPBD-7721-STU4-L9V3',
+      desc: '适合已买过学生认证的客户：自动建日本付款资料 + 现场开 537872 专卡付首月 720 日元 + 自动关续订删卡',
+      cost_cny: 37.10,
+      cost_detail: 'AiLink 开卡 $0.30 + 720日元($4.80) × 汇率 7.25',
+      retail_suggest: '52.90',
+    },
+    gemini_student: {
+      key: 'gemini_student',
+      label: 'Gemini学生认证（仅过 SheerID 链接）',
+      code: 'CDK-GEM8-2026-STU9-K7P4',
+      desc: '纯自助过认证（昨天已上线）：不交密码，粘贴 services.sheerid.com 链接自动过审',
+      cost_cny: 4.00,
+      cost_detail: '哈基米次卡单次进货成本',
+      retail_suggest: '15.00',
+    },
+  };
+
+  let progTimer = null;
+
+  function toast(t) {
+    const el = document.getElementById('toast');
+    el.textContent = t;
+    el.hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { el.hidden = true; }, 2800);
+  }
+
+  // ---------------- 2FA Base32 与账号格式实时校验器 ----------------
+  function parseAccountInput() {
+    let email = '', pass = '', twofa = '';
+    if (STATE.fillMode === 'line') {
+      const line = STATE.rawLine.trim().split(/\r?\n/).map((s) => s.trim()).filter(Boolean)[0] || '';
+      if (!line) return { empty: true };
+      const parts = line.split('----');
+      if (parts.length < 3) {
+        return { ok: false, title: '分隔符格式未完成', msg: '请按「谷歌邮箱----登录密码----32位2FA密钥」格式填写，中间用四个短横线 ---- 分隔（也可点右上角切换「分栏填写」）。' };
+      }
+      email = parts[0].trim();
+      pass = parts[1].trim();
+      twofa = parts[2].trim();
+    } else {
+      email = STATE.splitEmail.trim();
+      pass = STATE.splitPass.trim();
+      twofa = STATE.split2fa.trim();
+      if (!email && !pass && !twofa) return { empty: true };
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { ok: false, title: '邮箱格式不正确', msg: '第 1 段请填写完整的 Google 邮箱地址（例如 xxx@gmail.com）。' };
+    }
+    if (pass.length < 4) {
+      return { ok: false, title: '密码未填写完整', msg: '请核对 Google 账号当前正确的登录密码（近期改过密码请填最新密码）。' };
+    }
+    const cleanKey = twofa.replace(/\s+/g, '').toUpperCase();
+    if (/^\d{6}$/.test(cleanKey)) {
+      return {
+        ok: false,
+        bad2fa: true,
+        title: '拦截提醒：您填成了 6 位临时数字验证码！',
+        msg: '6 位数字每 30 秒就会失效，后台排队时无法使用。请看左侧「② 获取 32 位 2FA 密钥」教程，复制设置身份验证器时的那串 32 位字母+数字长密钥。',
+      };
+    }
+    if (!/^[A-Z2-7]{16,64}$/.test(cleanKey)) {
+      return {
+        ok: false,
+        bad2fa: true,
+        title: '2FA 密钥格式不正确',
+        msg: '合法的 Google 2FA 密钥由字母 A–Z 和数字 2–7 组成（通常为 32 位，不含数字 0、1、8、9）。请点左侧「② 获取 32 位 2FA 密钥」核对。',
+      };
+    }
+    // 生成演示用伪动态码反馈，给客户直观安心感
+    const mockTotp = String((cleanKey.charCodeAt(0) * 137 + cleanKey.length * 911) % 900000 + 100000);
+    return {
+      ok: true,
+      email,
+      cleanKey,
+      title: '账号与 32 位 2FA 密钥校验通过',
+      msg: `已识别账号 ${email} · 密钥可正常算出动态验证码（当前试算：${mockTotp.slice(0, 3)} ${mockTotp.slice(3)}），勾选上方 3 项确认即可提交。`,
+    };
+  }
+
+  // ---------------- 左侧内嵌 4 篇傻瓜图文教程（复刻旧站逻辑 + 瓷白毛玻璃视觉） ----------------
+  function renderGuideCard() {
+    const tabs = [
+      ['payment', '① 关付款资料', '必做'],
+      ['2fa', '② 拿 2FA 密钥', '必做'],
+      ['jio', '③ 退旧订阅', '必查'],
+      ['region', '④ 地区与年龄', '必查'],
+    ];
+    let body = '';
+    if (STATE.guideTab === 'payment') {
+      body = `
+        <div class="g-callout"><b>为什么必须关？</b>只要账号里留着美区/其他区旧付款资料，学生页就会一直显示美元 <code>$9.99</code> 出不来日区 <code>JP¥720</code>。关掉后后台才能帮你干净新建日本资料。</div>
+        <ol class="steps-list compact-steps">
+          <li><span>01</span><div><strong>打开谷歌付款设置页</strong><p>用要升级的 Google 账号在浏览器打开下方官方链接（多账号请注意右上角头像切对账号）：</p>
+            <div class="code-link"><code>https://payments.google.com/gp/w/home/settings</code><button class="icon-btn" type="button" data-copy="https://payments.google.com/gp/w/home/settings">${I('copy', 15)}</button></div></div></li>
+          <li><span>02</span><div><strong>看页面显示哪种状态</strong>
+            <div class="ill-mock-grid">
+              <div class="ill-mini ok-box"><b>状态 A：直接显示「+ 添加支付方式」</b><span>说明本来就没有旧付款资料，不用操作，直接过！</span></div>
+              <div class="ill-mini warn-box"><b>状态 B：显示已有付款资料 / 需验证本人</b><span>拉到设置页最底部 → 点 <b>「关闭支付资料」</b> → 随便选个原因确认关闭。</span></div>
+            </div></div></li>
+        </ol>`;
+    } else if (STATE.guideTab === '2fa') {
+      body = `
+        <div class="g-callout"><b>注意区分：</b>要填的是 <b>32 位字母+数字长密钥</b>（如 <code>abcd efgh ijkl ...</code>），<b>千万别填</b>手机上 30 秒变一次的 6 位数字！</div>
+        <ol class="steps-list compact-steps">
+          <li><span>01</span><div><strong>打开 Google 安全性与身份验证器设置</strong><p>登录目标 Google 账号，打开安全中心 → 找到「两步验证」→ 点进「身份验证器（Authenticator）」：</p>
+            <div class="code-link"><code>https://myaccount.google.com/two-step-verification/authenticator</code><button class="icon-btn" type="button" data-copy="https://myaccount.google.com/two-step-verification/authenticator">${I('copy', 15)}</button></div></div></li>
+          <li><span>02</span><div><strong>点「设置身份验证器」→ 点二维码下方的「无法扫描？」</strong>
+            <div class="ill-sheerid" style="margin-top:10px">
+              <div class="sh-bar"><span class="sh-dots"><i></i><i></i><i></i></span><span class="sh-url">${I('lock', 12)}<span>myaccount.google.com · <b>无法扫描条形码？</b></span></span><span class="sh-tag">点这里</span></div>
+              <div class="sh-body" style="flex-direction:column;align-items:flex-start;gap:6px">
+                <span class="mono" style="color:var(--primary);font-weight:600;font-size:12px">您的密钥：jbsw y3dp ehpk 3pxp jbsw y3dp ehpk 3pxp</span>
+                <span class="small muted">复制这整串 32 位字母数字（带不带空格均可，系统会自动去空格），再按页面提示完成绑定开启两步验证。</span>
+              </div>
+            </div></div></li>
+        </ol>`;
+    } else if (STATE.guideTab === 'jio') {
+      body = `
+        <div class="g-callout"><b>有 JIO 18个月会员、0元试用或美区会员的必看：</b>旧订阅不退掉，Google 会挡住不让切换日区 720 学生版。</div>
+        <ol class="steps-list compact-steps">
+          <li><span>01</span><div><strong>打开「删除 Google 服务」页面</strong><p>这只会移除旧的 Google One 会员壳子，<b>绝不会删除你的 Gmail 邮箱或网盘文件</b>：</p>
+            <div class="code-link"><code>https://myaccount.google.com/deleteservices</code><button class="icon-btn" type="button" data-copy="https://myaccount.google.com/deleteservices">${I('copy', 15)}</button></div></div></li>
+          <li><span>02</span><div><strong>找到「Google One」那一行 → 点右侧垃圾桶图标</strong><p>勾选确认删除即可。同时确认该账号没有加入别人正在共享订阅的 Google 家庭组（如有请先退出家庭组）。</p></div></li>
+        </ol>`;
+    } else {
+      body = `
+        <div class="g-callout"><b>地区与年龄要求：</b>账号关联地区不能是中国大陆/澳门（香港、美国、日本、台湾等 240 个地区均可），且需满 18 岁。</div>
+        <ol class="steps-list compact-steps">
+          <li><span>01</span><div><strong>查看账号关联国家/地区</strong>
+            <div class="code-link"><code>https://policies.google.com/country-association-form</code><button class="icon-btn" type="button" data-copy="https://policies.google.com/country-association-form">${I('copy', 15)}</button></div></div></li>
+          <li><span>02</span><div><strong>优先使用常用老号 + 到账后扫脸验证年龄</strong><p>刚注册几分钟的全新白号容易被 Google 停用；开通 Pro 到账后首次打开 Gemini 如提示验证年龄，用自己手机摄像头扫脸 5 秒满 18 岁即可正常对话。</p></div></li>
+        </ol>`;
+    }
+
+    return `
+      <div class="guide-box glass">
+        <div class="guide-box-head">
+          <div><span class="eyebrow">使用前必读 · 3 分钟自检</span><h3>提交前做对这 3 件事，一次稳过</h3></div>
+        </div>
+        <div class="gtabs" role="tablist">
+          ${tabs.map(([k, label, badge]) => `<button type="button" class="gtab ${STATE.guideTab === k ? 'on' : ''}" data-gtab="${k}">${esc(label)}<small>${esc(badge)}</small></button>`).join('')}
+        </div>
+        <div class="gtab-body">${body}</div>
+      </div>`;
+  }
+
+  // ---------------- 前台渲染：第 1 步（验证兑换码） ----------------
+  function renderFrontRedeem(view) {
+    const sku = SKUS[STATE.selectedSku];
+    const tail = (STATE.code.replace(/[^A-Za-z0-9]/g, '').slice(-4) || 'M8K2').toUpperCase();
+    view.innerHTML = `<section class="page">
+      <div class="hero">
+        <div>
+          <h1>先确认套餐，<br>再连接你的账号。</h1>
+          <p>系统先读取兑换码对应的方案，再进入账号提交。全程自动排队处理，进度随时可查，未成功自动退回兑换码。</p>
+        </div>
+        <div class="card-stage" id="stage">
+          <div class="pay-card pop" id="payCard">
+            <div class="shine"></div><div class="chip"></div>
+            <div class="brand-r"><span class="nfc">${I('nfc', 18)}</span>GEMINI PRO · JP</div>
+            <div class="no"><span>••••</span><span>••••</span><span>••••</span><span>${esc(tail)}</span></div>
+            <div class="holder"><small>SAFE BLACKBOX</small><b>AUTO SUBSCRIBE</b></div>
+            <div class="exp"><small>DECLINE RATE</small><b>0.0% SAFE</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="sku-SubtleBar">
+        <span class="small muted">点选体验不同兑换码识别效果：</span>
+        ${Object.values(SKUS).map((s) => `<button type="button" class="chip-btn ${STATE.selectedSku === s.key ? 'on' : ''}" data-pick-sku="${s.key}">${esc(s.label)}</button>`).join('')}
+      </div>
+      <div class="redeem-grid" style="margin-top:18px">
+        <div>
+          <label class="flabel" for="codeIn">兑换码</label>
+          <div class="uline">
+            <input id="codeIn" type="${STATE.maskedCode ? 'password' : 'text'}" value="${esc(STATE.code)}" spellcheck="false" autocomplete="off">
+            <button class="eye" id="eyeCode" type="button" aria-label="显隐兑换码">${I(STATE.maskedCode ? 'eyeOff' : 'eye', 17)}</button>
+          </div>
+          <div class="plan-row">
+            <div class="plan-reveal ready">
+              <span>已识别方案</span>
+              <strong style="font-size:22px">${esc(sku.label)}</strong>
+              <small class="ok-tip">✓ 兑换码有效 · 未成功不扣码</small>
+            </div>
+            <button id="goStep2" class="primary" type="button">${STATE.selectedSku === 'gemini_student' ? '继续，粘贴认证链接' : '继续，提交升级账号'} ${I('arrow', 17)}</button>
+          </div>
+          <div class="msg info" style="margin-top:16px">${I('info', 16)}<span>${esc(sku.desc)}</span></div>
+          <div class="safe">${I('shield', 15)}卡号与账号密码双重隔离保护 · 开通后自动关闭自动续费并销毁密码</div>
+        </div>
+        <div class="side-note"><ul>
+          <li><b>全包代订流程</b>：只需提前清空旧付款资料并开启 32 位 2FA 密钥，后台自动挂日本节点完成认证、绑卡付首月 720 日元，并替你关掉下月自动续订。</li>
+          <li><b>失败零损耗退码</b>：若账号存在未关闭的美区资料或密码有误，系统在开卡前就会自动拦截并退回兑换码，按提示处理后用原码重提即可。</li>
+        </ul></div>
+      </div>
+    </section>`;
+
+    view.querySelectorAll('[data-pick-sku]').forEach((b) => {
+      b.onclick = () => {
+        STATE.selectedSku = b.dataset.pickSku;
+        STATE.code = SKUS[STATE.selectedSku].code;
+        renderAll();
+      };
+    });
+    view.querySelector('#codeIn').oninput = (e) => { STATE.code = e.target.value.trim(); };
+    view.querySelector('#eyeCode').onclick = () => { STATE.maskedCode = !STATE.maskedCode; renderAll(); };
+    view.querySelector('#goStep2').onclick = () => {
+      if (STATE.selectedSku === 'gemini_student') {
+        toast('纯链接认证流程昨天已上线；本次重点演示「日区 720 Pro 自动上号代订」，已为你切到代订流程第 2 步！');
+        STATE.selectedSku = 'gemini_jp_bundle';
+        STATE.code = SKUS.gemini_jp_bundle.code;
+      }
+      STATE.frontStep = 'token';
+      renderAll();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  // ---------------- 前台渲染：第 2 步（旧工作台三项门禁 + 2FA 校验 + 图文教程） ----------------
+  function renderFrontToken(view) {
+    const sku = SKUS[STATE.selectedSku] || SKUS.gemini_jp_bundle;
+    const v = parseAccountInput();
+    const allChecked = STATE.checks.payClosed && STATE.checks.is32Key && STATE.checks.noOldSub;
+    const canSubmit = v.ok && allChecked;
+
+    view.innerHTML = `<section class="page">
+      <div class="ph">
+        <div>
+          <div class="eyebrow">Step 2 / 4 · 提交前自检与填号</div>
+          <h1>准备并提交 Google 账号</h1>
+          <p>当前方案：<b>${esc(sku.label)}</b> · 请先对照左侧教程完成 3 项准备，再填写右侧账号信息</p>
+        </div>
+        <div class="big-no">02</div>
+      </div>
+
+      <div class="two-col jp-two-col">
+        <div>${renderGuideCard()}</div>
+        <div>
+          <div class="paste-head" style="align-items:center">
+            <div>
+              <b>填写需要开通的 Google 账号</b>
+              <p>兼容老习惯一行粘贴，也可切换成三个独立输入框填写</p>
+            </div>
+            <div class="mode-seg">
+              <button type="button" class="${STATE.fillMode === 'line' ? 'on' : ''}" data-fmode="line">一行粘贴</button>
+              <button type="button" class="${STATE.fillMode === 'split' ? 'on' : ''}" data-fmode="split">分栏填写</button>
+            </div>
+          </div>
+
+          <div class="demo-try-row">
+            <span class="small muted">快速测试校验器：</span>
+            <button type="button" class="chip-btn sm" id="tryValid">填入正确 32 位密钥示例</button>
+            <button type="button" class="chip-btn sm warn" id="tryBad6">故意填错成 6 位验证码（看拦截效果）</button>
+          </div>
+
+          ${STATE.fillMode === 'line' ? `
+            <textarea id="accLine" class="paste" style="min-height:118px" spellcheck="false" placeholder="谷歌邮箱----登录密码----32位2FA密钥">${esc(STATE.rawLine)}</textarea>
+            <p class="paste-note">格式：用四个短横线 <code>----</code> 分隔；第三段填 <b>32 位身份验证器密钥</b>（不是 6 位数字验证码）。</p>
+          ` : `
+            <div class="split-fields">
+              <div><label>Google 账号邮箱</label><input id="spEmail" type="text" value="${esc(STATE.splitEmail)}" placeholder="example@gmail.com"></div>
+              <div><label>Google 登录密码</label><input id="spPass" type="text" value="${esc(STATE.splitPass)}" placeholder="当前正确的登录密码"></div>
+              <div><label>32 位 2FA 密钥（非 6 位临时数字）</label><input id="sp2fa" type="text" class="mono" value="${esc(STATE.split2fa)}" placeholder="例如：JBSW Y3DP EHPK 3PXP ..."></div>
+            </div>
+          `}
+
+          <div class="detect ${v.empty ? '' : v.ok ? 'ok' : 'bad'}" id="accDetect">
+            <div>
+              <b>${esc(v.empty ? '等待输入账号信息' : v.title)}</b>
+              <span>${esc(v.empty ? '输入后会自动检查邮箱与 32 位 2FA 密钥真伪，防止填成 6 位临时验证码白跑一趟。' : v.msg)}</span>
+            </div>
+            ${v.bad2fa ? `<button class="link-btn" type="button" id="jump2faGuide">看 2FA 教程 →</button>` : ''}
+          </div>
+
+          <div class="precheck-card glass">
+            <div class="precheck-head">${I('shield', 16)}<b>提交前逐项确认（全部打勾才能开始升级）</b></div>
+            <label class="pcheck"><input type="checkbox" data-ck="payClosed" ${STATE.checks.payClosed ? 'checked' : ''}><span>账号已<b>关闭旧付款资料</b>（打开谷歌付款设置显示“添加支付方式”）<button type="button" class="inl-btn" data-open-gtab="payment">看教程</button></span></label>
+            <label class="pcheck"><input type="checkbox" data-ck="is32Key" ${STATE.checks.is32Key ? 'checked' : ''}><span>第三段填的是 <b>32 位 2FA 长密钥</b>，不是 30 秒变一次的 6 位数字 <button type="button" class="inl-btn" data-open-gtab="2fa">看教程</button></span></label>
+            <label class="pcheck"><input type="checkbox" data-ck="noOldSub" ${STATE.checks.noOldSub ? 'checked' : ''}><span>已<b>取消 JIO / 旧 Google One 订阅</b>，且未加入有订阅的家庭组 <button type="button" class="inl-btn" data-open-gtab="jio">看教程</button></span></label>
+          </div>
+
+          <div class="sim-choice">
+            <span class="small muted">演示提交后的后台走向：</span>
+            <label class="small"><input type="radio" name="simOut" value="success" ${STATE.simOutcome === 'success' ? 'checked' : ''}> 模拟正常全自动跑通（100% 到账 + 关续订删卡）</label>
+            <label class="small"><input type="radio" name="simOut" value="fail_profile" ${STATE.simOutcome === 'fail_profile' ? 'checked' : ''}> 模拟客户忘关美区旧资料（0 开卡损耗自动退码）</label>
+          </div>
+
+          <div class="act-row">
+            <button class="ghost-btn" type="button" id="backStep1">${I('back', 16)} 返回上一步</button>
+            <button class="primary sm" type="button" id="startUpgrade" ${canSubmit ? '' : 'disabled'}>${I('sparkles', 15)} 确认并开始全自动开通</button>
+          </div>
+          <div class="foot-tip">${I('lock', 15)}密码与 2FA 密钥仅在服务器隔离内存中使用一次，开通或退回后立即彻底销毁；升级完成后建议顺手改密。</div>
+        </div>
+      </div>
+    </section>`;
+
+    // 绑定事件
+    view.querySelectorAll('[data-gtab]').forEach((b) => {
+      b.onclick = () => { STATE.guideTab = b.dataset.gtab; renderFrontToken(view); };
+    });
+    view.querySelectorAll('[data-open-gtab]').forEach((b) => {
+      b.onclick = (e) => { e.preventDefault(); STATE.guideTab = b.dataset.openGtab; renderFrontToken(view); };
+    });
+    view.querySelectorAll('[data-copy]').forEach((b) => {
+      b.onclick = () => {
+        try { navigator.clipboard.writeText(b.dataset.copy); } catch {}
+        toast('已复制官方链接：' + b.dataset.copy);
+      };
+    });
+    view.querySelectorAll('[data-fmode]').forEach((b) => {
+      b.onclick = () => { STATE.fillMode = b.dataset.fmode; renderFrontToken(view); };
+    });
+    const jump2fa = view.querySelector('#jump2faGuide');
+    if (jump2fa) jump2fa.onclick = () => { STATE.guideTab = '2fa'; renderFrontToken(view); };
+
+    view.querySelector('#tryValid').onclick = () => {
+      STATE.rawLine = 'student.tanaka@gmail.com----Pass2026!demo----JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+      STATE.splitEmail = 'student.tanaka@gmail.com';
+      STATE.splitPass = 'Pass2026!demo';
+      STATE.split2fa = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+      renderFrontToken(view);
+      toast('已填入标准 32 位 2FA 密钥示例');
+    };
+    view.querySelector('#tryBad6').onclick = () => {
+      STATE.rawLine = 'student.tanaka@gmail.com----Pass2026!demo----482910';
+      STATE.splitEmail = 'student.tanaka@gmail.com';
+      STATE.splitPass = 'Pass2026!demo';
+      STATE.split2fa = '482910';
+      renderFrontToken(view);
+      toast('你看：填成 6 位验证码时前端直接红字拦截，不让带病提交！');
+    };
+
+    const syncInputs = () => {
+      // 局部更新校验框和提交按钮，不打断输入光标
+      const res = parseAccountInput();
+      const det = view.querySelector('#accDetect');
+      det.className = 'detect ' + (res.empty ? '' : res.ok ? 'ok' : 'bad');
+      det.querySelector('b').textContent = res.empty ? '等待输入账号信息' : res.title;
+      det.querySelector('span').textContent = res.empty ? '输入后会自动检查邮箱与 32 位 2FA 密钥真伪。' : res.msg;
+      const okAll = res.ok && STATE.checks.payClosed && STATE.checks.is32Key && STATE.checks.noOldSub;
+      view.querySelector('#startUpgrade').disabled = !okAll;
+    };
+
+    const accLine = view.querySelector('#accLine');
+    if (accLine) accLine.oninput = (e) => { STATE.rawLine = e.target.value; syncInputs(); };
+    ['spEmail', 'spPass', 'sp2fa'].forEach((id) => {
+      const el = view.querySelector('#' + id);
+      if (!el) return;
+      el.oninput = (e) => {
+        if (id === 'spEmail') STATE.splitEmail = e.target.value;
+        if (id === 'spPass') STATE.splitPass = e.target.value;
+        if (id === 'sp2fa') STATE.split2fa = e.target.value;
+        syncInputs();
+      };
+    });
+    view.querySelectorAll('[data-ck]').forEach((cb) => {
+      cb.onchange = () => { STATE.checks[cb.dataset.ck] = cb.checked; syncInputs(); };
+    });
+    view.querySelectorAll('input[name="simOut"]').forEach((r) => {
+      r.onchange = () => { STATE.simOutcome = r.value; };
+    });
+
+    view.querySelector('#backStep1').onclick = () => { STATE.frontStep = 'redeem'; renderAll(); };
+    view.querySelector('#startUpgrade').onclick = () => startSimulatedJob(v.email || 'student.tanaka@gmail.com');
+  }
+
+  // ---------------- 启动模拟后台流水线 ----------------
+  function startSimulatedJob(email) {
+    clearInterval(progTimer);
+    const sku = SKUS[STATE.selectedSku] || SKUS.gemini_jp_bundle;
+    const maskedEmail = email.replace(/^(..).*(@.*)$/, '$1***$2');
+    const willFail = STATE.simOutcome === 'fail_profile';
+    const job = {
+      id: 'JOB-20261126-' + Math.floor(9100 + Math.random() * 800),
+      plan_key: sku.key,
+      plan_label: sku.label,
+      email: maskedEmail,
+      code: STATE.code,
+      node: '日本M1（46ms）',
+      card_last4: '待确认 JP¥720 后开卡',
+      status: 'running',
+      phase: 0,
+      pct: 8,
+      willFail,
+      security_state: '隔离运行中（卡号未生成）',
+      created_at: new Date().toLocaleString('zh-CN', { hour12: false }),
+      logs: [
+        { t: nowHHMMSS(), lv: 'info', s: '队列受理', m: '兑换码校验通过，已分配隔离无痕环境（日本代理出口：日本M1 · 46ms）' },
+      ],
+    };
+    STATE.activeJob = job;
+    STATE.jobs.unshift(job);
+    STATE.frontStep = 'progress';
+    renderAll();
+    window.scrollTo(0, 0);
+
+    const advance = () => {
+      if (!STATE.activeJob || STATE.activeJob.id !== job.id) { clearInterval(progTimer); return; }
+      if (job.phase === 0) {
+        job.phase = 1; job.pct = 26;
+        job.logs.push({ t: nowHHMMSS(), lv: 'info', s: '自动上号', m: 'Google 账号登录通过，已用 32 位密钥自动算出 6 位验证码过二步验证' });
+      } else if (job.phase === 1) {
+        if (job.willFail) {
+          job.phase = 2; job.pct = 42; job.status = 'failed';
+          job.card_last4 = '未开卡 ($0损耗)';
+          job.fail_reason = '检测到账号仍保留「美国 (US)」旧付款资料，学生页显示美元 $9.99 而非日区 JP¥720/月';
+          job.fail_fix = '请点击下方「查看关闭旧付款资料教程」，滑到底部关闭原付款资料后，直接用本兑换码重新提交（兑换码已自动退回，未扣任何次数）。';
+          job.security_state = '未调 AiLink 开卡 · 兑换码已自动退回 · 密码已焚';
+          job.logs.push({ t: nowHHMMSS(), lv: 'warn', s: '预检拦截', m: '发现残留美区付款资料未关闭，立即中止任务且未调用 AiLink 开卡（0 开卡损耗、0 拒付）' });
+          job.logs.push({ t: nowHHMMSS(), lv: 'info', s: '自动退码', m: '已自动解锁退回兑换码 ' + job.code + '，内存中的账号密码与 2FA 密钥已销毁' });
+          clearInterval(progTimer);
+        } else {
+          job.phase = 2; job.pct = 48;
+          job.logs.push({ t: nowHHMMSS(), lv: 'info', s: '日区资料与认证', m: '已新建「日本 (JP)」个人付款资料，并内部调用哈基米完成 SheerID 学生资格验证' });
+        }
+      } else if (job.phase === 2) {
+        job.phase = 3; job.pct = 72;
+        job.card_last4 = '537872 •••• 6109';
+        job.security_state = '已现场开卡 $5.15 · 正在点订阅';
+        job.logs.push({ t: nowHHMMSS(), lv: 'info', s: '精准开卡', m: '确认页面刷出 JP¥720/月 Pro 按钮 → 现场调 AiLink 开出 537872 专卡（尾号 6109，控额 $5.15）填入免税州账单地址' });
+      } else if (job.phase === 3) {
+        job.phase = 4; job.pct = 90;
+        job.security_state = '已扣 720 日元 · 正在关续订并删卡';
+        job.logs.push({ t: nowHHMMSS(), lv: 'success', s: '订阅扣款', m: 'Google Play 确认 Subscribed（已扣首月 JP¥720），正在执行防拒付清理…' });
+      } else if (job.phase === 4) {
+        job.phase = 5; job.pct = 100; job.status = 'succeeded';
+        job.security_state = '已关续订 · 已移卡 · 已销卡 · 密码已焚';
+        job.logs.push({ t: nowHHMMSS(), lv: 'success', s: '安全收尾', m: '已在 Google Play 自动取消下月自动续订 → 在 Google 钱包移除尾号 6109 卡 → 预约抽回零头并销卡 → 客户密码与 2FA 已彻底销毁' });
+        clearInterval(progTimer);
+      }
+      if (STATE.area === 'front' && STATE.frontStep === 'progress') renderFrontProgress(document.getElementById('view'));
+      if (STATE.area === 'admin') renderAdminPane();
+    };
+    progTimer = setInterval(advance, 1200);
+  }
+
+  function nowHHMMSS() {
+    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  // ---------------- 前台渲染：第 3 步（6 步黑盒流水线圆环进度页） ----------------
+  function renderFrontProgress(view) {
+    const j = STATE.activeJob || STATE.jobs[0];
+    const end = j.status === 'succeeded';
+    const bad = j.status === 'failed';
+    const STEPS_JP = [
+      ['send', '队列受理', '分配日本节点隔离环境', '已分配日本节点环境'],
+      ['user', '登录与自检', '正在使用 32 位 2FA 自动登录', '登录与账号自检通过'],
+      ['sparkles', '建日区资料与认证', '新建日本(JP)资料并过学生验证', '日区资料与学生资格就绪'],
+      ['card', '确认 720 现场开卡', '见到 JP¥720 后现场调 AiLink 开卡支付', '首月 JP¥720 订阅扣款成功'],
+      ['shield', '关自动续订并删卡', '自动取消下月续订、移除支付卡、销毁密码', '已关续订、移除卡片并销毁密码'],
+      ['check', '开通完成', 'Google AI Pro 已生效', '已开通 Google AI Pro (JP¥720/月)'],
+    ];
+
+    const title = end ? 'Google AI Pro 已开通成功' : bad ? '预检未通过 · 兑换码已自动退回' : '正在全自动为你开通日区 Pro';
+    const sub = end
+      ? '首月 JP¥720 已付清，且已自动帮您关闭下月自动续订、移除支付卡并销毁登录密码。'
+      : bad
+      ? '系统在开卡前发现账号准备项未完成，未扣除你的兑换码，按下方提示处理好即可原码重提。'
+      : '后台正通过日本节点自动执行，请稍候约 1 分钟（关闭页面也不会中断处理）。';
+
+    view.innerHTML = `<section class="page">
+      <div class="ph">
+        <div><div class="eyebrow">Step 3 / 4 · 全自动流水线</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>
+        <div class="big-no"><span class="status-mark ${end ? 'ok' : bad ? 'bad' : 'run'}">${end ? I('check', 24) : bad ? I('x', 24) : ''}</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="flow ${end ? 'ok' : bad ? 'bad' : 'run'}">
+          <div class="orb" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="orb-track" cx="60" cy="60" r="52"/>
+              <circle class="orb-bar" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - (j.pct ?? (end ? 100 : 40))}"/>
+              <circle class="orb-spin" cx="60" cy="60" r="52" pathLength="100"/>
+            </svg>
+            <div class="orb-in">
+              <span class="orb-ic">${I(end ? 'check' : bad ? 'x' : STEPS_JP[Math.min(5, j.phase)][0], 26)}</span>
+              <b>${j.pct ?? (end ? 100 : 42)}%</b>
+            </div>
+          </div>
+          <p class="flow-now">${esc(end ? '开通完成 · 自动续订已关闭' : bad ? '未开卡无损拦截 · 兑换码已退回' : STEPS_JP[Math.min(5, j.phase)][2] + '…')}</p>
+          <ol class="flow-steps" style="max-width:390px">
+            ${STEPS_JP.map(([ic, t, runningTxt, doneTxt], idx) => {
+              const st = idx < j.phase || end ? 'done' : idx === j.phase ? (bad ? 'fail' : 'cur') : 'todo';
+              const mark = st === 'done' ? I('check', 14) : st === 'fail' ? I('x', 14) : I(ic, 14);
+              const desc = st === 'done' ? doneTxt : st === 'fail' ? '在此步预检拦下，未产生扣款' : st === 'cur' ? runningTxt : '等待中';
+              return `<li class="${st}" style="--i:${idx}"><span class="fs-dot">${mark}</span><div><b>${esc(t)}</b><small>${esc(desc)}</small></div></li>`;
+            }).join('')}
+          </ol>
+        </div>
+
+        <div>
+          <div class="detail-card glass">
+            <h3>升级详情</h3>
+            <dl class="kvl">
+              <div><dt>当前状态</dt><dd><span class="tagx ${end ? 'ok' : bad ? 'bad' : 'run'}">${end ? '已开通成功' : bad ? '预检退回（码仍可用）' : '自动执行中'}</span></dd></div>
+              <div><dt>升级方案</dt><dd>${esc(j.plan_label)}</dd></div>
+              <div><dt>目标账号</dt><dd>${esc(j.email)}</dd></div>
+              <div><dt>订单编号</dt><dd class="mono">${esc(j.id)}</dd></div>
+              <div><dt>隐私与卡片状态</dt><dd>${esc(j.security_state)}</dd></div>
+            </dl>
+
+            ${end ? `
+              <div class="claim-card">
+                <div class="claim-head">
+                  <span class="claim-ic">${I('check', 18)}</span>
+                  <div>
+                    <b>Google AI Pro（JP¥720/月方案）已生效！接下来只需注意 2 件事：</b>
+                    <p>1. <strong>无需手动取消续费</strong>：系统已自动帮您在 Google Play 关闭自动续订并移除虚拟卡，满 30 天自动停，不会乱扣费。<br>
+                    2. <strong>首次使用与改密</strong>：登录 Gemini 如提示满 18 岁验证，用手机扫脸 5 秒即过；建议顺手修改一次 Google 密码与身份验证器更安心。</p>
+                  </div>
+                </div>
+                <div class="claim-actions">
+                  <button class="primary sm" type="button" id="openGeminiNow">${I('external', 15)} 打开 gemini.google.com 使用</button>
+                  <button class="ghost-btn" type="button" id="simFailSwitch">${I('refresh', 15)} 点此看「忘关旧资料自动退码」效果</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${bad ? `
+              <div class="fail-guide-card">
+                <b>${I('alert', 16)} 失败原因：${esc(j.fail_reason)}</b>
+                <p>${esc(j.fail_fix)}</p>
+                <div class="claim-actions">
+                  <button class="primary sm" type="button" id="fixAndRetry">${I('back', 15)} 去看「关闭付款资料」教程并重提</button>
+                  <button class="ghost-btn" type="button" id="simOkSwitch">${I('sparkles', 15)} 切换看「正常跑通 100%」效果</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="act-row" style="justify-content:flex-start;gap:12px;margin-top:18px">
+              <button class="ghost-btn" type="button" id="backToRedeem">${I('refresh', 15)} 继续提交其他兑换码</button>
+              <button class="ghost-btn" type="button" id="jumpAdminLog">${I('list', 15)} 去卖家后台看这笔单的黑盒日志 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+    const gBtn = view.querySelector('#openGeminiNow');
+    if (gBtn) gBtn.onclick = () => toast('正式环境下将新窗口打开 https://gemini.google.com');
+    const sf = view.querySelector('#simFailSwitch');
+    if (sf) sf.onclick = () => { STATE.simOutcome = 'fail_profile'; startSimulatedJob('lin.usprofile@gmail.com'); };
+    const so = view.querySelector('#simOkSwitch');
+    if (so) so.onclick = () => { STATE.simOutcome = 'success'; startSimulatedJob('student.tanaka@gmail.com'); };
+    const fx = view.querySelector('#fixAndRetry');
+    if (fx) fx.onclick = () => { STATE.guideTab = 'payment'; STATE.frontStep = 'token'; renderAll(); };
+    view.querySelector('#backToRedeem').onclick = () => { STATE.frontStep = 'redeem'; renderAll(); };
+    view.querySelector('#jumpAdminLog').onclick = () => { STATE.area = 'admin'; STATE.adminTab = 'jppro'; renderAll(); window.scrollTo(0, 0); };
+  }
+
+  // ---------------- 卖家后台渲染 ----------------
+  function renderAdminPane() {
+    const pane = document.getElementById('pane');
+    const titleEl = document.getElementById('pageTitle');
+    const subEl = document.getElementById('pageSub');
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === STATE.adminTab));
+
+    if (STATE.adminTab === 'jppro') {
+      titleEl.textContent = '日区 Pro 代订';
+      subEl.textContent = '订阅自动提取日本节点 · 见 JP¥720 现场开 537872 专卡 · 订完自动关续订移卡（0% 拒付率）';
+      const curNode = STATE.nodes.find((n) => n.id === STATE.activeNode) || STATE.nodes[0];
+      pane.innerHTML = `
+        <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+          <div class="card kpi"><span class="tile ok">${I('zap', 22)}</span><div>
+            <div class="label">日本代理出口（自动提取）</div>
+            <div class="value" style="font-size:21px">${esc(curNode.name)}</div>
+            <div class="delta"><b class="up">${curNode.ms}ms 在线</b> · 剩 136.3 GB · 3 节点互备</div>
+          </div></div>
+          <div class="card kpi"><span class="tile violet">${I('card', 22)}</span><div>
+            <div class="label">AiLink 专卡池（537872）</div>
+            <div class="value">$245.80</div>
+            <div class="delta">够开约 <b>47 单</b> · 单张开卡费 $0.30</div>
+          </div></div>
+          <div class="card kpi"><span class="tile orange">${I('sparkles', 22)}</span><div>
+            <div class="label">哈基米认证联动余量</div>
+            <div class="value">142<small>次</small></div>
+            <div class="delta">全包套餐自动内部扣 1 次过审</div>
+          </div></div>
+          <div class="card kpi"><span class="tile ok">${I('shield', 22)}</span><div>
+            <div class="label">防盗刷 / 拒付率监控</div>
+            <div class="value">0.0<small>%</small></div>
+            <div class="delta"><b class="up">0 张卡片残留</b> · 订完秒关续订并删卡</div>
+          </div></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="row between"><h2 style="margin:0">1. 日本节点订阅（免拆节点，整条粘贴）</h2><span class="tag ok">mieru 内核运行中</span></div>
+            <p class="small muted mt" style="margin-top:8px">把你的机场订阅链接整条粘贴进来，系统自动筛出「日本 / JP」节点并在本地独立端口转发，<b>绝不改动充值站本身的国内/香港网络</b>。</p>
+            <div class="row mt" style="gap:8px">
+              <div class="pw-wrap" style="flex:1"><input id="subInput" type="text" class="mono" value="${esc(STATE.subMasked ? 'https://sub.example.com/s/1190••••••••••••4613' : 'https://sub.example.com/s/1190xxxx_demo_xxxx4613')}"><button class="pw-eye" type="button" id="toggleSubEye">${I(STATE.subMasked ? 'eye' : 'eyeOff', 16)}</button></div>
+              <button class="btn" type="button" id="pingNodesBtn">${I('refresh', 15)} 解析并测速</button>
+            </div>
+            <div class="node-pills mt">
+              ${STATE.nodes.map((n) => `
+                <button type="button" class="node-pill ${STATE.activeNode === n.id ? 'on' : ''}" data-node="${n.id}">
+                  <span><b>${esc(n.name)}</b> <small class="muted">[${n.proto}]</small></span>
+                  <span class="ms-tag">${n.ms} ms ${STATE.activeNode === n.id ? '· 主用' : '· 备用'}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row between"><h2 style="margin:0">2. AiLink 537872 卡片零拒付铁闸策略</h2><span class="tag ok">强制保护已开启</span></div>
+            <div class="policy-list mt">
+              <div class="pol-item"><span><b>先验号、后开卡</b>：登录失败、未关旧美区资料、没刷出 <code>JP¥720</code> 时绝不开卡</span><span class="tag ok">0 废卡损耗</span></div>
+              <div class="pol-item"><span><b>单卡精准限额</b>：固定选 <code>537814 / 537872</code> 卡头 + 美国免税州地址，卡内只留 <b>$5.15</b></span><span class="tag ok">防超额扣款</span></div>
+              <div class="pol-item"><span><b>订完同秒三连清</b>：① 取消 Google Play 自动续订 → ② 钱包移除卡片 → ③ 抽回零头销卡</span><span class="tag ok">0% 拒付率</span></div>
+              <div class="pol-item"><span><b>客户密码阅后即焚</b>：无论成功或退回，任务结束立即清空内存密码与 32 位 2FA</span><span class="tag ok">零隐私留存</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row between"><h2 style="margin:0">3. 全自动上号流水线实时队列（点「黑盒日志」可看每一步细节）</h2><button class="btn sec sm" type="button" id="adminSimNew">${I('sparkles', 14)} 模拟新进一笔客户订单</button></div>
+          <div class="tablewrap mt">
+            <table>
+              <thead><tr><th>订单号 / 时间</th><th>升级账号 / 套餐</th><th>出口与专卡</th><th>当前状态</th><th>零拒付收尾状态</th><th>操作</th></tr></thead>
+              <tbody>
+                ${STATE.jobs.map((j, idx) => `
+                  <tr>
+                    <td><b class="mono">${esc(j.id)}</b><div class="small muted">${esc(j.created_at)}</div></td>
+                    <td><b class="mono">${esc(j.email)}</b><div class="small muted">${esc(j.plan_label)}</div></td>
+                    <td class="small"><div>${esc(j.node)}</div><div class="mono muted">${esc(j.card_last4)}</div></td>
+                    <td>${j.status === 'succeeded' ? '<span class="tag ok">开通成功</span>' : j.status === 'failed' ? '<span class="tag warn">预检拦回（已退码）</span>' : '<span class="tag blue">自动上号中</span>'}</td>
+                    <td class="small" style="white-space:normal;max-width:250px">${esc(j.security_state)}</td>
+                    <td><button class="btn sec sm" type="button" data-toggle-jlog="${idx}">黑盒日志</button></td>
+                  </tr>
+                  <tr class="drawer-row" ${idx === 0 ? '' : 'hidden'} data-jlog-row="${idx}">
+                    <td colspan="6">
+                      <div class="small muted" style="margin-bottom:8px"><b>订单 ${esc(j.id)} 全自动执行时间线</b>（真实卡号、CVV、客户密码全程仅驻留内存，日志自动脱敏）：</div>
+                      <ul class="logs">${j.logs.map((l) => `<li class="lv-${l.lv}"><time>${esc(l.t)}</time><div><em>[${esc(l.s)}]</em><span>${esc(l.m)}</span></div></li>`).join('')}</ul>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      pane.querySelector('#toggleSubEye').onclick = () => { STATE.subMasked = !STATE.subMasked; renderAdminPane(); };
+      pane.querySelector('#pingNodesBtn').onclick = () => {
+        STATE.nodes.forEach((n) => { n.ms = Math.max(38, n.ms + Math.floor(Math.random() * 9) - 4); });
+        renderAdminPane();
+        toast('已重新解析订阅：识别到 3 条日本 mieru 节点，全部测速正常！');
+      };
+      pane.querySelectorAll('[data-node]').forEach((b) => {
+        b.onclick = () => { STATE.activeNode = b.dataset.node; renderAdminPane(); toast('已切换主用出口为：' + b.querySelector('b').textContent); };
+      });
+      pane.querySelectorAll('[data-toggle-jlog]').forEach((b) => {
+        b.onclick = () => {
+          const row = pane.querySelector(`[data-jlog-row="${b.dataset.toggleJlog}"]`);
+          if (row) row.hidden = !row.hidden;
+        };
+      });
+      pane.querySelector('#adminSimNew').onclick = () => {
+        STATE.simOutcome = 'success';
+        startSimulatedJob('new.buyer' + Math.floor(10 + Math.random() * 89) + '@gmail.com');
+        STATE.area = 'admin';
+        STATE.adminTab = 'jppro';
+        renderAll();
+        toast('已模拟新订单进入队列，看下方表格正在实时自动推进！');
+      };
+      return;
+    }
+
+    if (STATE.adminTab === 'shop') {
+      titleEl.textContent = '卡网对接';
+      subEl.textContent = 'shop.leyra.cn 自动按「哈基米成本 + AiLink 开卡费 + 720日元汇率」同步供货成本与真实可开库存';
+      pane.innerHTML = `
+        <div class="card">
+          <h2>Gemini 系列商品自动成本与库存联动（同步给 shop.leyra.cn）</h2>
+          <p class="small muted">勾选上架后，卡网后台「商品映射 → 从上游导入」即可一键拉取。系统每 2 分钟根据 <b>AiLink 可用美元</b> 与 <b>哈基米剩余次数</b> 自动计算还能开几单，任一不足自动向卡网报「售罄」防超卖。</p>
+          <div class="tablewrap mt">
+            <table>
+              <thead><tr><th>上架</th><th>商品名称</th><th>自动核算供货成本（元）</th><th>成本构成明细</th><th>卡网建议零售价</th><th>预计单笔毛利</th><th>当前可开库存</th><th>状态</th></tr></thead>
+              <tbody>
+                ${Object.values(SKUS).map((s) => {
+                  const profit = (Number(s.retail_suggest) - s.cost_cny).toFixed(2);
+                  const cap = s.key === 'gemini_student' ? '142 单（按哈基米）' : '47 单（按 AiLink 余额）';
+                  return `<tr>
+                    <td><input type="checkbox" checked></td>
+                    <td><b>${esc(s.label)}</b></td>
+                    <td><b class="num">¥${s.cost_cny.toFixed(2)}</b></td>
+                    <td class="small muted">${esc(s.cost_detail)}</td>
+                    <td><span class="num">¥${s.retail_suggest}</span> <span class="small muted">（卡网设）</span></td>
+                    <td><b class="num" style="color:var(--ok)">+¥${profit} / 单</b></td>
+                    <td><span class="tag ok">${cap}</span></td>
+                    <td><span class="tag ok">在售</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="row mt"><button class="btn" type="button" onclick="document.getElementById('toast').textContent='演示：已保存上架配置，卡网同步即可看到这 3 个商品';document.getElementById('toast').hidden=false;setTimeout(()=>document.getElementById('toast').hidden=true,2500)">保存上架设置</button></div>
+        </div>`;
+      return;
+    }
+
+    // 哈基米次卡页简要真实展示
+    titleEl.textContent = '哈基米认证';
+    subEl.textContent = '昨天已上线的 SheerID 次卡池 · 同时为「日区 Pro 全包套餐」自动提供内部过审额度';
+    pane.innerHTML = `
+      <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card kpi"><span class="tile ok">${I('sparkles', 22)}</span><div><div class="label">总可用次数</div><div class="value">142<small>次</small></div><div class="delta"><b class="up">库存充足</b> · 单卖认证与全包套餐共用</div></div></div>
+        <div class="card kpi"><span class="tile violet">${I('clock', 22)}</span><div><div class="label">冻结中</div><div class="value">0<small>次</small></div><div class="delta">失败自动退回</div></div></div>
+        <div class="card kpi"><span class="tile orange">${I('layers', 22)}</span><div><div class="label">启用次卡</div><div class="value">2<small>张</small></div><div class="delta">单次成本 ¥4.00</div></div></div>
+      </div>
+      <div class="card">
+        <h2>与「日区 Pro 代订」怎么联动？</h2>
+        <p class="small" style="color:var(--text-2);line-height:1.8;margin:0">
+          · 客户买 <b>「Gemini学生认证」</b>：客户自己在网页贴 SheerID 链接，扣这里 1 次额度。<br>
+          · 客户买 <b>「Gemini日区Pro全包」</b>：客户不用自己找链接，后台自动浏览器进学生页抓出 SheerID 链接，<b>自动调用这里的次卡过审</b>，再接着绑 <code>537872</code> 卡付 720 日元。<br>
+          · 客户如果之前已经买过认证，再买 <b>「日区Pro代订（已过认证号专用）」</b>：直接跳过哈基米，不重复扣认证次数！
+        </p>
+      </div>`;
+  }
+
+  // ---------------- 顶栏与全局切换 ----------------
+  function renderAll() {
+    const frontRoot = document.getElementById('frontRoot');
+    const adminRoot = document.getElementById('adminRoot');
+    const frontStyle = document.getElementById('frontStyle');
+
+    if (STATE.area === 'front') {
+      document.documentElement.dataset.theme = STATE.theme;
+      frontStyle.disabled = false;
+      adminRoot.hidden = true;
+      frontRoot.hidden = false;
+      const d = STATE.theme === 'dark';
+      document.getElementById('themeBtn').innerHTML = I(d ? 'moon' : 'sun', 16) + (d ? '深色' : '浅色');
+
+      // Stepper
+      const stepIdx = { redeem: 1, token: 2, progress: 3 }[STATE.frontStep] || 1;
+      const labels = ['验证兑换码', '自检并填账号', '全自动开通中', '查询兑换码'];
+      document.getElementById('stepper').innerHTML = labels.map((t, i) => {
+        const n = i + 1;
+        const can = n <= 3;
+        return `<button type="button" data-gostep="${n}" class="${n === stepIdx ? 'on' : n < stepIdx ? 'done' : ''} ${can && n !== stepIdx ? 'go' : ''}"><span class="sn">${n}</span><span class="st">${t}</span></button>`;
+      }).join('');
+      document.getElementById('stepper').querySelectorAll('button[data-gostep]').forEach((b) => {
+        b.onclick = () => {
+          const n = +b.dataset.gostep;
+          if (n === 1) STATE.frontStep = 'redeem';
+          if (n === 2) STATE.frontStep = 'token';
+          if (n === 3) {
+            if (!STATE.activeJob) STATE.activeJob = STATE.jobs[0];
+            STATE.frontStep = 'progress';
+          }
+          renderAll();
+        };
+      });
+
+      const view = document.getElementById('view');
+      if (STATE.frontStep === 'redeem') renderFrontRedeem(view);
+      else if (STATE.frontStep === 'token') renderFrontToken(view);
+      else renderFrontProgress(view);
+    } else {
+      document.documentElement.dataset.theme = 'light';
+      frontStyle.disabled = true;
+      frontRoot.hidden = true;
+      adminRoot.hidden = false;
+      renderAdminPane();
+    }
+
+    // 高亮顶部导览条当前场景
+    const curScene = STATE.area === 'front' ? ('front-' + STATE.frontStep) : ('admin-' + STATE.adminTab);
+    document.querySelectorAll('#demoDock button[data-scene]').forEach((b) => b.classList.toggle('on', b.dataset.scene === curScene));
+  }
+
+  // 初始化固定图标与事件
+  document.querySelectorAll('[data-ic]').forEach((el) => {
+    el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, el.classList.contains('brand-mark') ? 20 : el.closest('.rico') ? 18 : 16));
+  });
+  document.querySelectorAll('[data-dock-ic]').forEach((el) => {
+    el.innerHTML = I(el.dataset.dockIc, 14);
+  });
+  document.getElementById('clock').innerHTML = I('calendar', 16) + '2026/11/26 15:30';
+  document.getElementById('modeTag').className = 'pill mode-live';
+  document.getElementById('modeTag').innerHTML = I('zap', 16) + '正式模式';
+
+  document.getElementById('themeBtn').onclick = () => {
+    STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+    renderAll();
+  };
+  const rail = document.getElementById('rail');
+  document.getElementById('railToggle').onclick = () => rail.classList.toggle('open');
+  document.getElementById('menuBtn').onclick = () => rail.classList.add('open');
+  document.getElementById('scrim').onclick = () => rail.classList.remove('open');
+  if (window.innerWidth > 960) rail.classList.add('open');
+
+  document.getElementById('nav').onclick = (e) => {
+    const b = e.target.closest('button[data-t]');
+    if (!b) return;
+    STATE.adminTab = b.dataset.t;
+    renderAll();
+  };
+  document.getElementById('openFrontBtn').onclick = (e) => {
+    e.preventDefault();
+    STATE.area = 'front';
+    STATE.frontStep = 'redeem';
+    renderAll();
+  };
+
+  document.getElementById('demoDock').onclick = (e) => {
+    const b = e.target.closest('button[data-scene]');
+    if (!b) return;
+    const sc = b.dataset.scene;
+    if (sc === 'front-redeem') { STATE.area = 'front'; STATE.frontStep = 'redeem'; }
+    else if (sc === 'front-token') { STATE.area = 'front'; STATE.frontStep = 'token'; }
+    else if (sc === 'front-progress') { STATE.area = 'front'; STATE.frontStep = 'progress'; if (!STATE.activeJob) STATE.activeJob = STATE.jobs[0]; }
+    else if (sc === 'admin-jppro') { STATE.area = 'admin'; STATE.adminTab = 'jppro'; }
+    else if (sc === 'admin-shop') { STATE.area = 'admin'; STATE.adminTab = 'shop'; }
+    else if (sc === 'admin-hajimi') { STATE.area = 'admin'; STATE.adminTab = 'hajimi'; }
+    renderAll();
+    window.scrollTo(0, 0);
+  };
+
+  const initScene = new URLSearchParams(location.search).get('scene');
+  if (initScene) {
+    const btn = document.querySelector(`#demoDock button[data-scene="${initScene}"]`);
+    if (btn) { btn.click(); return; }
+  }
+  // 默认先展示买家最核心的第 2 步（三项门禁 + 2FA 校验 + 图文教程），也可一键点其它步
+  STATE.area = 'front';
+  STATE.frontStep = 'token';
+  renderAll();
+})();
+
+  </script>
+</body>
+</html>
