@@ -1,0 +1,1926 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini日区720 Pro · 极简前台与后台执行引擎实况模拟</title>
+  <style id="baseStyle">
+/* ===== 浅色玻璃风格（前台与后台共用） ===== */
+:root {
+  --bg: #f3f0ea;
+  --glass: rgba(252, 250, 246, 0.62);
+  --glass-strong: rgba(253, 252, 249, 0.86);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --line: #e4ded4;
+  --text: #1d1c1a;
+  --text-2: #55514a;
+  --muted: #8c867c;
+  --primary: #c8553d;
+  --primary-2: #c8553d;
+  --primary-soft: #f6e3dc;
+  --ok: #17935f;     --ok-soft: #e4f6ee;
+  --warn: #b7791f;   --warn-soft: #fdf3e1;
+  --bad: #d93c40;    --bad-soft: #fde9ea;
+  --violet: #8a6d3b; --violet-soft: #f1eadc;
+  --orange: #e8892b; --orange-soft: #fff0e2;
+  --shadow: 0 12px 32px rgba(60, 45, 30, 0.07), 0 1px 2px rgba(60, 45, 30, 0.05);
+  --radius: 20px;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh; color: var(--text); font: 15px/1.65 var(--font);
+  background:
+    radial-gradient(900px 560px at 6% -10%, rgba(232, 174, 140, 0.30) 0%, transparent 62%),
+    radial-gradient(760px 520px at 100% 4%, rgba(224, 205, 170, 0.35) 0%, transparent 60%),
+    radial-gradient(820px 620px at 96% 100%, rgba(214, 140, 112, 0.18) 0%, transparent 58%),
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+.ic { flex: none; vertical-align: middle; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.mt { margin-top: 16px; } .mt2 { margin-top: 26px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+
+/* 玻璃卡片 */
+.card {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 24px;
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+.card + .card { margin-top: 18px; }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+.card-title small { font-weight: 400; color: var(--muted); font-size: 13px; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+
+/* 图标底座 */
+.tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--primary-soft); color: var(--primary); }
+.tile.ok { background: var(--ok-soft); color: var(--ok); }
+.tile.warn { background: var(--warn-soft); color: var(--warn); }
+.tile.bad { background: var(--bad-soft); color: var(--bad); }
+.tile.violet { background: var(--violet-soft); color: var(--violet); }
+.tile.orange { background: var(--orange-soft); color: var(--orange); }
+.tile.sm { width: 34px; height: 34px; border-radius: 11px; }
+
+/* 表单 */
+label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+input[type=text], input[type=password], input[type=number], input:not([type]), textarea, select {
+  width: 100%; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+td input[type=text], td input[type=number], td input:not([type]) { padding: 8px 10px; border-radius: 10px; }
+input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(200, 85, 61, 0.12); }
+textarea { min-height: 150px; resize: vertical; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.input-icon { position: relative; }
+.input-icon .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.input-icon input { padding-left: 42px; }
+.big-input { font: 600 17px/1.4 ui-monospace, Menlo, Consolas, monospace !important; letter-spacing: .04em; height: 52px; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; color: var(--text); font-size: 14px; cursor: pointer; font-weight: 400; }
+.check input { margin-top: 5px; accent-color: var(--primary); }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
+  padding: 12px 20px; font: 600 15px/1.2 var(--font); cursor: pointer; color: #fff; white-space: nowrap;
+  background: var(--primary); box-shadow: 0 6px 16px rgba(200, 85, 61, 0.22);
+  transition: transform .12s, box-shadow .12s, opacity .12s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(200, 85, 61, 0.28); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.btn.sec { background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); box-shadow: none; font-weight: 500; }
+.btn.sec:hover:not(:disabled) { border-color: #c9d5f2; box-shadow: 0 4px 12px rgba(52, 82, 160, 0.08); }
+.btn.danger { background: #d93c40; box-shadow: 0 6px 16px rgba(217, 60, 64, 0.22); }
+.btn.link { background: none; color: var(--text-2); padding: 10px 6px; font-weight: 500; box-shadow: none; }
+.btn.link:hover { color: var(--primary); transform: none; box-shadow: none; }
+.btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; gap: 5px; }
+.btn.lg { height: 52px; padding: 0 24px; }
+
+/* 提示 */
+.msg { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 11px 14px; margin-top: 14px; font-size: 14px; background: #efeae2; color: var(--text-2); }
+.msg .ic { margin-top: 2px; }
+.msg.err { background: var(--bad-soft); color: #b42f33; }
+.msg.ok { background: var(--ok-soft); color: #127a4f; }
+.msg.warn { background: var(--warn-soft); color: #94600f; }
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #ece6dc; color: var(--text-2); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.blue { background: var(--primary-soft); color: var(--primary); }
+
+/* 表格 */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; background: rgba(240, 235, 226, 0.6); }
+th:first-child { border-top-left-radius: 10px; } th:last-child { border-top-right-radius: 10px; }
+tbody tr:hover td { background: rgba(240, 232, 222, 0.45); }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 10px 12px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; word-break: break-all; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.stats > div { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; color: var(--muted); }
+
+/* 日志时间线 */
+.logs { list-style: none; margin: 0; padding: 0; max-height: 400px; overflow: auto; }
+.logs li { position: relative; display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 8px 0 8px 22px; font-size: 13px; }
+.logs li::before { content: ""; position: absolute; left: 5px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.logs li::after { content: ""; position: absolute; left: 8.5px; top: 27px; bottom: -8px; width: 1px; background: var(--line); }
+.logs li:last-child::after { display: none; }
+.logs time { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; padding-top: 1px; }
+.logs em { font-style: normal; color: var(--muted); font-size: 12px; margin-right: 6px; }
+.logs .lv-error::before { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); } .logs .lv-error span { color: var(--bad); }
+.logs .lv-warn::before { background: #e0a21b; box-shadow: 0 0 0 4px var(--warn-soft); } .logs .lv-warn span { color: var(--warn); }
+.logs .lv-success::before { background: #1fa971; box-shadow: 0 0 0 4px var(--ok-soft); } .logs .lv-success span { color: var(--ok); }
+
+details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+details summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "+"; color: var(--primary); font-size: 18px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--text-2); margin: 8px 0 0; font-size: 14px; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1d1c1a; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 14px; z-index: 50; max-width: 90vw; box-shadow: 0 10px 30px rgba(27, 41, 80, .25); }
+.spinner { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); animation: spin 1s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .btn { transition: none; } }
+
+/* ===================== 通用小组件 ===================== */
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: #1d1c1a; box-shadow: 0 6px 14px rgba(29, 28, 26, .2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.sub { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.linkbox { display: flex; align-items: center; gap: 8px; background: #f6f2ec; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 13px; overflow: auto; }
+.dot { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+.dot.ok { background: #1fa971; } .dot.bad { background: #e5484d; } .dot.warn { background: #e0a21b; }
+
+/* ===================== 后台 ===================== */
+.admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 100vh; max-width: 1560px; margin: 0 auto; }
+.side { position: sticky; top: 22px; height: calc(100vh - 44px); display: flex; flex-direction: column; padding: 20px 14px; }
+.side .brand { padding: 4px 8px 22px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 0; background: none; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; text-align: left; }
+.nav button:hover { background: rgba(240, 232, 222, .7); color: var(--text); }
+.nav button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+.side-foot { margin-top: auto; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12px; color: var(--muted); }
+.side-foot b { display: block; font-size: 15px; margin: 2px 0 4px; }
+.side-foot b.ok { color: var(--ok); } .side-foot b.warn { color: var(--warn); }
+.main-col { min-width: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+.page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.head-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
+.pill.mode-live { color: var(--ok); } .pill.mode-mock { color: var(--warn); }
+
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 18px; }
+.kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
+.kpi .label { font-size: 13px; color: var(--muted); }
+.kpi .value { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--text); }
+.kpi .value small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.kpi .delta { font-size: 12px; color: var(--muted); }
+.kpi .delta b { font-weight: 600; } .kpi .delta .up { color: var(--ok); } .kpi .delta .down { color: var(--bad); }
+.dash { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.dash2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; margin-bottom: 18px; }
+.dash .card + .card, .dash2 .card + .card, .kpis .card + .card { margin-top: 0; }
+.dash > *, .dash2 > *, .kpis > *, .grid2 > * { min-width: 0; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid line { stroke: #e7e1d7; }
+.chart .axis text { fill: var(--muted); font-size: 15px; }
+.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; box-shadow: 0 8px 22px rgba(27, 41, 80, .12); white-space: nowrap; transform: translate(-50%, -110%); }
+.tip b { display: block; margin-bottom: 2px; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.donut-legend { flex: 1; min-width: 140px; display: grid; gap: 10px; font-size: 13px; }
+.donut-legend div { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; color: var(--text-2); }
+.donut-legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+.donut-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bars { display: grid; gap: 12px; }
+.bars .bl { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 5px; }
+.bars .bl b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bars .track { height: 8px; background: #ece6dc; border-radius: 4px; overflow: hidden; }
+.bars .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+.alerts { display: grid; gap: 10px; }
+.alert-item { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); }
+.alert-item .t { flex: 1; min-width: 0; }
+.alert-item .t b { display: block; font-size: 14px; }
+.alert-item .t span { font-size: 12px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-item time { font-size: 12px; color: var(--muted); }
+.flow { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; overflow-x: auto; }
+.flow .stepc { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 84px; font-size: 13px; color: var(--text-2); text-align: center; }
+.flow .stepc .tile { width: 52px; height: 52px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 14px rgba(52, 82, 160, .08); }
+.flow .stepc b { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+.flow .stepc.hl { color: var(--primary); font-weight: 600; }
+.flow .stepc.hl .tile { background: var(--primary-soft); border-color: #eccabe; }
+.flow .arr { color: #c9c1b4; flex: none; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+.form label { margin-bottom: 4px; }
+pre.out { background: #f6f2ec; border: 1px solid var(--line); border-radius: 12px; padding: 12px; max-height: 300px; overflow: auto; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: 100%; max-width: 400px; padding: 32px; }
+.mobile-top { display: none; }
+
+@media (max-width: 1280px) { .kpis { grid-template-columns: repeat(3, 1fr); } .dash { grid-template-columns: 1fr 1fr; } .dash > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
+  .side { min-width: 0; position: static; height: auto; padding: 10px 12px; }
+  .side .brand, .side-foot { display: none; }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .nav button { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
+  .nav button.on { box-shadow: none; }
+  .kpis { grid-template-columns: repeat(2, 1fr); } .dash, .dash2 { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi { padding: 14px; gap: 10px; } .kpi .tile { display: none; } .kpi .value { font-size: 22px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .page-head h1 { font-size: 24px; }
+  .logs li { grid-template-columns: 54px 1fr; }
+  .card { padding: 18px; }
+}
+
+/* ===================== 哈基米次卡管理专属精致排版 ===================== */
+.hkm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hkm-step { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
+.hkm-no { width: 32px; height: 32px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); font: 700 14px/1 Georgia, serif; display: grid; place-items: center; flex: none; margin-top: 1px; }
+.hkm-step b { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.hkm-step span { display: block; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+.hkm-form { display: grid; grid-template-columns: 1.1fr 2fr 0.9fr auto; gap: 12px; align-items: end; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 40px; }
+.pw-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.pw-eye:hover { color: var(--primary); background: var(--primary-soft); }
+.qcell { display: flex; align-items: center; gap: 10px; }
+.qbar { width: 64px; height: 6px; border-radius: 999px; background: #ece6dc; overflow: hidden; flex: none; }
+.qbar > i { display: block; height: 100%; border-radius: 999px; background: var(--ok); transition: width .25s; }
+.qbar.warn > i { background: var(--orange); }
+.qbar.empty > i { background: var(--bad); width: 0 !important; }
+.drawer-row td { background: rgba(253, 252, 249, 0.92) !important; padding: 18px 20px !important; white-space: normal; }
+@media (max-width: 960px) {
+  .hkm-steps { grid-template-columns: 1fr; }
+  .hkm-form { grid-template-columns: 1fr 1fr; }
+  .hkm-form > .span2 { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .hkm-form { grid-template-columns: 1fr; }
+}
+
+
+</style>
+  <style id="frontStyle">
+/* ===== 前台：瓷白墨色 / 炭灰珊瑚，毛玻璃 ===== */
+:root {
+  --bg: #f3f0ea;
+  --glass: rgba(251, 249, 245, 0.58);
+  --glass-strong: rgba(252, 251, 248, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.7);
+  --line: #ddd6cb;
+  --line-soft: #e8e2d8;
+  --text: #1d1c1a;
+  --text-2: #57534c;
+  --muted: #8f897f;
+  --primary: #c8553d;
+  --primary-2: #c8553d;
+  --primary-soft: rgba(200, 85, 61, 0.1);
+  --btn-off: #e9e5de;
+  --btn-off-text: #a19b91;
+  --field: rgba(255, 255, 255, 0.55);
+  --glow-1: rgba(226, 168, 132, 0.34);
+  --glow-2: rgba(221, 201, 165, 0.38);
+  --glow-3: rgba(200, 120, 96, 0.16);
+  --shadow: 0 18px 40px rgba(60, 45, 30, 0.08), 0 1px 2px rgba(60, 45, 30, 0.05);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1d1f;
+  --glass: rgba(42, 41, 44, 0.55);
+  --glass-strong: rgba(46, 45, 48, 0.8);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --line: #343337;
+  --line-soft: #2c2b2f;
+  --text: #ecebe8;
+  --text-2: #b6b2ab;
+  --muted: #86827b;
+  --primary: #e07a5f;
+  --primary-2: #e07a5f;
+  --primary-soft: rgba(224, 122, 95, 0.13);
+  --btn-off: #2e2d31;
+  --btn-off-text: #6f6c67;
+  --field: rgba(255, 255, 255, 0.03);
+  --glow-1: rgba(224, 122, 95, 0.13);
+  --glow-2: rgba(160, 130, 90, 0.10);
+  --glow-3: rgba(224, 122, 95, 0.07);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ok: #4cc38a; --ok-soft: rgba(76, 195, 138, 0.13);
+  --warn: #e3b04f; --warn-soft: rgba(227, 176, 79, 0.13);
+  --bad: #ef6b6b; --bad-soft: rgba(239, 107, 107, 0.13);
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(820px 520px at 12% -6%, var(--glow-1) 0%, transparent 62%),
+    radial-gradient(760px 520px at 100% 12%, var(--glow-2) 0%, transparent 60%),
+    radial-gradient(900px 640px at 70% 110%, var(--glow-3) 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color .25s, color .25s;
+}
+.glass {
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+}
+
+/* ---------- 左侧菜单 ---------- */
+.rail { position: fixed; z-index: 30; left: 18px; top: 22px; width: 76px; border-radius: 22px; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: width .22s ease; overflow: hidden; }
+.rail .rbtn { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2); cursor: pointer; flex: none; }
+.rail .group-label, .rail .ri-text, .rail .collapse-text { display: none; }
+.rail .ri { display: flex; align-items: center; gap: 12px; width: 52px; padding: 7px; border-radius: 14px; border: 1px solid transparent; color: var(--text-2); cursor: pointer; background: none; font: inherit; text-align: left; }
+.rail .ri .rico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); flex: none; }
+.rail .ri.on { background: var(--primary-soft); border-color: rgba(200, 85, 61, 0.22); color: var(--primary); }
+.rail .ri.on .rico { border-color: var(--primary); color: var(--primary); }
+.rail .ri:hover:not(.on) .rico { color: var(--text); border-color: var(--muted); }
+.rail .sep { width: 38px; height: 1px; background: var(--line); margin: 4px 0; }
+.rail.open { width: 248px; align-items: stretch; padding: 18px 14px; }
+.rail.open .rail-head { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 6px; }
+.rail.open .group-label { display: block; font-size: 12px; color: var(--muted); padding: 6px 8px 0; }
+.rail.open .ri { width: 100%; padding: 10px; }
+.rail.open .ri-text { display: block; line-height: 1.35; }
+.rail.open .ri-text b { display: block; font-size: 14px; font-weight: 500; color: var(--text); }
+.rail.open .ri.on .ri-text b { color: var(--text); }
+.rail.open .ri-text small { font-size: 11.5px; color: var(--muted); }
+.rail.open .sep { width: auto; margin: 6px 8px; }
+.rail.open .rbtn { width: auto; height: 32px; padding: 0 10px; display: flex; gap: 6px; font-size: 12px; }
+.rail.open .collapse-text { display: inline; }
+.rail .rail-head { display: contents; }
+.rail.open .rail-head .group-label { padding: 0; }
+
+/* ---------- 顶部 ---------- */
+.shell { margin-left: 294px; margin-right: 18px; max-width: 1128px; padding-bottom: 60px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 78px; border-bottom: 1px solid var(--line); }
+.wm { display: flex; align-items: baseline; gap: 10px; }
+.wm b { font: 700 25px/1 Georgia, "Songti SC", "STSong", "Noto Serif SC", serif; letter-spacing: -0.02em; color: var(--text); }
+.wm b i { color: var(--primary); font-style: normal; }
+.wm span { font-size: 13px; color: var(--text-2); }
+.head-right { display: flex; align-items: center; gap: 22px; font-size: 13px; }
+.crumb { color: var(--text-2); display: flex; align-items: center; gap: 12px; }
+.crumb i { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); }
+.theme-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.head-link { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-size: 13.5px; }
+.head-link:hover { color: var(--primary); }
+.head-link.on { color: var(--primary); }
+.menu-btn { display: none; }
+.banner { margin-top: 14px; border-radius: 14px; padding: 10px 16px; font-size: 14px; background: var(--warn-soft); color: var(--warn); }
+.sys-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.sys-dot i { width: 6px; height: 6px; border-radius: 50%; background: #1fa971; }
+.sys-dot.off i { background: #e0a21b; }
+
+/* ---------- 步骤条 ---------- */
+.stepper { display: flex; margin-top: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stepper button { flex: 1; position: relative; display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; padding: 0 18px; height: 54px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: default; text-align: left; transition: flex .25s; }
+.stepper button:first-child { border-left: 0; }
+.stepper button.go { cursor: pointer; }
+.stepper button.go:hover { color: var(--text); }
+.stepper button.on { flex: 1.5; color: var(--text); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.stepper button.on::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); order: 2; margin-left: 10px; }
+.stepper button.on::after { content: ""; position: absolute; left: 17px; right: 17px; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px; }
+.stepper button.done { color: var(--text-2); }
+.stepper .sn { display: none; }
+
+/* ---------- 页面通用 ---------- */
+.page { padding-top: 70px; animation: enter .35s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } .pay-card { transition: none !important; } }
+.eyebrow { font-size: 11.5px; letter-spacing: .14em; color: var(--primary); text-transform: uppercase; font-weight: 500; }
+.ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.ph h1 { margin: 10px 0 14px; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.12; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
+.ph p { margin: 0; color: var(--text-2); font-size: 14px; }
+.ph .big-no { font: 600 22px/1 Georgia, serif; color: var(--primary); padding-bottom: 46px; }
+.ph .big-ic { color: var(--muted); padding-bottom: 30px; }
+.hr { height: 1px; background: var(--line); margin: 50px 0 28px; }
+
+/* ---------- 第 1 步：兑换码 ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: center; padding-top: 58px; }
+.hero h1 { margin: 0 0 22px; font-size: clamp(36px, 5vw, 62px); line-height: 1.12; font-weight: 500; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--text-2); font-size: 15px; max-width: 590px; line-height: 1.8; }
+.card-stage { perspective: 1200px; display: flex; justify-content: flex-end; }
+.pay-card {
+  position: relative; width: 430px; aspect-ratio: 1.6; border-radius: 22px; padding: 26px 30px; color: #f2eee6; overflow: hidden;
+  background: radial-gradient(120% 140% at 85% 0%, #4a4033 0%, transparent 55%), linear-gradient(140deg, #2b2925 0%, #171614 55%, #0f0e0d 100%);
+  border: 1px solid rgba(214, 186, 130, 0.45); box-shadow: 0 30px 60px rgba(30, 22, 12, 0.35), 0 4px 10px rgba(30, 22, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: rotateX(8deg) rotateY(-14deg) rotateZ(-4deg); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.pay-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px); }
+.pay-card .shine { position: absolute; inset: -40%; background: radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), rgba(255, 240, 210, 0.16), transparent 40%); pointer-events: none; }
+.pay-card .chip { position: absolute; left: 30px; top: 50px; width: 46px; height: 34px; border-radius: 7px; background: linear-gradient(135deg, #e9d398, #c9a95c); box-shadow: inset 0 0 0 1px rgba(120, 90, 30, 0.35); }
+.pay-card .chip::after { content: ""; position: absolute; inset: 9px 13px; border: 1px solid rgba(120, 90, 30, 0.45); border-radius: 4px; }
+.pay-card .brand-r { position: absolute; right: 30px; top: 30px; display: flex; align-items: center; gap: 8px; font: 600 12px/1 -apple-system, sans-serif; letter-spacing: .08em; color: #e9dcc3; }
+.pay-card .nfc { opacity: .75; }
+.pay-card .no { position: absolute; left: 30px; right: 30px; top: 46%; display: flex; gap: 26px; font: 500 17px/1 ui-monospace, Menlo, monospace; letter-spacing: .18em; }
+.pay-card .no span:last-child { letter-spacing: .12em; }
+.pay-card .holder { position: absolute; left: 30px; bottom: 26px; }
+.pay-card .exp { position: absolute; right: 30px; bottom: 26px; text-align: right; }
+.pay-card small { display: block; font-size: 8px; letter-spacing: .14em; color: #b9ad96; margin-bottom: 4px; }
+.pay-card b { font: 600 13px/1 -apple-system, sans-serif; letter-spacing: .08em; }
+.pay-card.pop { animation: pop .7s ease; }
+@keyframes pop { 40% { transform: rotateX(4deg) rotateY(-4deg) rotateZ(-2deg) scale(1.03); } }
+
+.redeem-grid { display: grid; grid-template-columns: minmax(0, 630px) 1fr; gap: 48px; }
+.flabel { font-size: 13px; color: var(--text); font-weight: 500; }
+.uline { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--muted); padding: 34px 0 14px; transition: border-color .2s; }
+.uline:focus-within { border-color: var(--primary); }
+.uline input { flex: 1; min-width: 0; border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; font: 400 24px/1.3 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--text); letter-spacing: .02em; }
+.uline input::placeholder { color: var(--muted); }
+.eye { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--primary); cursor: pointer; flex: none; }
+.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; margin-top: 22px; }
+.plan-reveal { border-top: 1px solid var(--line); padding-top: 18px; }
+.plan-reveal span { font-size: 12px; color: var(--text-2); }
+.plan-reveal strong { display: block; font-size: 26px; font-weight: 500; line-height: 1.5; margin: 6px 0 2px; color: var(--text); }
+.plan-reveal.ready strong { color: var(--text); }
+.plan-reveal.bad strong { color: var(--bad); font-size: 22px; }
+.plan-reveal .ok-tip { font-size: 12px; color: var(--ok); }
+.primary { height: 56px; border-radius: 6px; border: 0; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 500 15px var(--font); cursor: pointer; background: var(--primary); color: #fff; transition: opacity .15s, transform .15s; white-space: nowrap; }
+.primary:hover:not(:disabled) { transform: translateY(-1px); }
+.primary:disabled { background: var(--btn-off); color: var(--btn-off-text); cursor: not-allowed; transform: none; }
+.primary.sm { height: 40px; padding: 0 16px; font-size: 13px; border-radius: 8px; }
+.plan-row .primary { margin-top: 32px; width: 100%; }
+.under-note { color: var(--text-2); font-size: 13px; margin: 18px 0 0; }
+.safe { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); margin-top: 18px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.safe .ic { color: var(--primary); }
+.side-note { border-left: 1px solid var(--line); padding: 14px 0 14px 28px; align-self: start; }
+.side-note ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 330px; }
+.side-note li { position: relative; padding-left: 22px; font-size: 13px; color: var(--text-2); line-height: 1.75; }
+.side-note li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+.faq { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 50px; border-top: 1px solid var(--line); margin-top: 46px; padding-top: 28px; }
+.faq h2 { font-size: 22px; font-weight: 500; margin: 10px 0 10px; }
+.faq p.small { line-height: 1.75; max-width: 250px; margin: 0; }
+.faq details { border-bottom: 1px solid var(--line); padding: 19px 0; }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.faq summary::after { color: var(--primary); font-weight: 300; font-size: 20px; }
+.faq details p { color: var(--text-2); font-size: 13.5px; line-height: 1.8; }
+
+/* ---------- 第 2 步：Token ---------- */
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 64px; }
+.two-col > :first-child { padding: 0 24px 0 22px; border-right: 1px solid var(--line); }
+.two-col > :last-child { padding-left: 48px; }
+.steps-list { list-style: none; margin: 0; padding: 0; }
+.steps-list li { display: grid; grid-template-columns: 54px 1fr; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.steps-list li > span { font: 600 12px/1.9 Georgia, serif; color: var(--primary); }
+.steps-list strong { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.steps-list p { margin: 6px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.75; }
+.code-link { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 13px 12px; border-left: 2px solid var(--primary); background: var(--glass-strong); font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--text); overflow: hidden; }
+.code-link code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn { border: 0; background: none; color: var(--primary); cursor: pointer; padding: 2px; display: grid; place-items: center; }
+.foot-tip { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot-tip .ic { color: var(--primary); }
+.paste-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.paste-head b { font-size: 13px; font-weight: 500; color: var(--text); }
+.paste-head p { margin: 8px 0 0; font-size: 12.5px; color: var(--text-2); }
+.paste { width: 100%; min-height: 176px; margin-top: 14px; border-radius: 10px; border: 1px solid var(--line-soft) !important; background: var(--glass-strong) !important; padding: 14px 16px !important; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace !important; color: var(--text); resize: vertical; backdrop-filter: blur(10px); }
+.paste:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 4px var(--primary-soft) !important; }
+.paste-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
+.act-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.ghost-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; padding: 8px 4px; }
+.ghost-btn:hover { color: var(--primary); }
+.detect { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 22px; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); }
+.detect b { font-size: 12.5px; font-weight: 500; color: var(--text); display: block; }
+.detect span { font-size: 12.5px; color: var(--text-2); }
+.detect.ok { border-color: var(--ok); } .detect.bad { border-color: var(--bad); } .detect.warn { border-color: #e0a21b; }
+.detect.ok b { color: var(--ok); } .detect.bad b { color: var(--bad); } .detect.warn b { color: var(--warn); }
+.link-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.force { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
+.force input { margin-top: 4px; accent-color: var(--primary); }
+
+/* ---------- 第 3 步：进度 ---------- */
+.status-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.status-mark.run { border: 2px solid var(--line); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+.status-mark.ok { background: var(--ok); } .status-mark.bad { background: var(--bad); } .status-mark.warn { background: #e0a21b; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.timeline li i { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; background: var(--muted); }
+.timeline li.lv-success i { background: var(--ok); } .timeline li.lv-error i { background: var(--bad); } .timeline li.lv-warn i { background: #e0a21b; }
+.timeline li:last-child i { box-shadow: 0 0 0 4px var(--primary-soft); background: var(--primary); }
+.timeline li.lv-success:last-child i { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.timeline li.lv-error:last-child i { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+.timeline b { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.timeline span { font-size: 13px; color: var(--text-2); }
+.timeline time { font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.detail-card { border-radius: 18px; padding: 24px; }
+.detail-card h3 { margin: 0 0 16px; font-size: 15px; font-weight: 500; }
+.kvl { display: grid; gap: 0; margin: 0; }
+.kvl > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.kvl dt { color: var(--text-2); } .kvl dd { margin: 0; color: var(--text); text-align: right; word-break: break-all; }
+.tagx { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.tagx::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tagx.ok { color: var(--ok); } .tagx.bad { color: var(--bad); } .tagx.warn { color: var(--warn); } .tagx.run { color: var(--primary); }
+.note { font-size: 12.5px; color: var(--text-2); line-height: 1.75; margin: 16px 0 0; }
+
+/* ---------- 查询页 ---------- */
+.lookup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 64px; }
+.lookup-grid > :first-child { padding-right: 48px; border-right: 1px solid var(--line); }
+.lookup-grid > :last-child { padding-left: 48px; }
+.res-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.res-head small { font-size: 11.5px; color: var(--text-2); }
+.res-head b { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); margin-top: 4px; }
+.res-head .ic { color: var(--primary); }
+.empty { text-align: center; color: var(--text-2); font-size: 14px; padding: 96px 0; }
+.empty .ic { color: var(--primary); margin-bottom: 12px; }
+.res-list { display: grid; gap: 0; }
+.res-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.res-item code { font: 13px ui-monospace, Menlo, monospace; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.res-item span { color: var(--text-2); font-size: 12px; }
+.res-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
+.res-sum div { border-radius: 12px; padding: 12px; background: var(--glass-strong); border: 1px solid var(--line-soft); }
+.res-sum b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res-sum span { font-size: 12px; color: var(--text-2); }
+.bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+.single { display: flex; align-items: center; gap: 16px; }
+.single input { width: 250px; height: 42px; border-radius: 10px; }
+.count-row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 12.5px; color: var(--text-2); }
+.btn-soft { height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--glass-strong); color: var(--text); font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.btn-soft:hover { border-color: var(--primary); color: var(--primary); }
+.arrow-link { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-size: 15px; border: 0; background: none; cursor: pointer; font-family: inherit; }
+
+/* ---------- 订阅查询 / 半价 ---------- */
+.center-card { max-width: 680px; margin: 70px auto 0; border-radius: 18px; padding: 24px; }
+.center-card label { color: var(--text); font-size: 13px; }
+.center-card .paste { margin-top: 4px; }
+.result-card { max-width: 680px; margin: 18px auto 0; border-radius: 18px; padding: 22px 24px; }
+.verdict { display: flex; align-items: center; gap: 14px; }
+.verdict b { display: block; font-size: 18px; font-weight: 500; }
+.verdict span { font-size: 13px; color: var(--text-2); }
+.price { font-size: 30px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 18px; }
+.price s { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 10px; }
+.msg { background: var(--glass-strong); color: var(--text-2); border: 1px solid var(--line-soft); }
+.msg.err { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.msg.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.msg.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+input[type=text] { background: var(--glass-strong); color: var(--text); border-color: var(--line-soft); }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 40px 0 0; }
+.toast { background: var(--text); color: var(--bg); }
+.scrim { position: fixed; inset: 0; z-index: 25; background: rgba(20, 18, 15, 0.25); display: none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .shell { margin-left: 112px; }
+  .hero { grid-template-columns: minmax(0, 1fr) 380px; } .pay-card { width: 370px; }
+}
+@media (max-width: 900px) {
+  .rail { left: -300px; top: 12px; transition: left .25s ease, width .22s ease; }
+  .rail.open { left: 12px; }
+  .rail.open + .scrim { display: block; }
+  .shell { margin: 0 16px; }
+  .menu-btn { display: grid; width: 38px; height: 38px; border-radius: 11px; place-items: center; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); }
+  .head { height: auto; padding: 14px 0; flex-wrap: wrap; }
+  .head-left { display: flex; align-items: center; gap: 12px; }
+  .crumb, .head-link .lbl { display: none; }
+  .head-right { gap: 12px; }
+  .stepper button { padding: 0 10px; font-size: 12px; }
+  .stepper button .st { display: none; } .stepper .sn { display: inline; }
+  .stepper button.on .st { display: inline; }
+  .hero { grid-template-columns: 1fr; padding-top: 34px; gap: 30px; }
+  .card-stage { justify-content: center; }
+  .pay-card { width: min(100%, 360px); padding: 20px 22px; }
+  .pay-card .chip { left: 22px; top: 40px; } .pay-card .no { left: 22px; gap: 14px; font-size: 14px; }
+  .pay-card .holder { left: 22px; bottom: 20px; } .pay-card .exp { right: 22px; bottom: 20px; } .pay-card .brand-r { right: 22px; top: 22px; }
+  .redeem-grid, .faq, .two-col, .lookup-grid { grid-template-columns: 1fr; gap: 26px; }
+  .side-note { border-left: 0; padding: 0; }
+  .two-col > :first-child, .lookup-grid > :first-child { padding: 0 0 26px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .two-col > :last-child, .lookup-grid > :last-child { padding-left: 0; }
+  .page { padding-top: 40px; }
+  .ph .big-no, .ph .big-ic { display: none; }
+  .plan-row { grid-template-columns: 1fr; }
+  .plan-row .primary { margin-top: 0; }
+  .single { flex-wrap: wrap; } .single input { width: 100%; }
+  .res-sum { grid-template-columns: repeat(2, 1fr); }
+  .uline input { font-size: 20px; }
+}
+
+/* ---------- Claude 充值须知 ---------- */
+.rules { border: 1.5px solid rgba(200, 85, 61, 0.45); background: var(--primary-soft); border-radius: 16px; padding: 18px 20px; }
+.rules-head { display: flex; align-items: center; gap: 10px; color: var(--primary); margin-bottom: 6px; }
+.rules-head b { font-size: 16px; font-weight: 600; }
+.rules-head span { font-size: 12px; color: var(--text-2); margin-left: auto; }
+.rule { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed rgba(200, 85, 61, 0.25); }
+.rule:first-of-type { border-top: 0; }
+.rule-no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; margin-top: 1px; }
+.rule b { display: block; font-size: 15px; color: var(--text); }
+.rule p { margin: 3px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.7; }
+.rule-ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; }
+.rule-ack input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex: none; }
+.rule-ack.solo { margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(200, 85, 61, 0.45); background: var(--primary-soft); }
+
+/* ---------- Claude / Grok 新手教程 ---------- */
+.guide-hero { margin-top: 30px; border-radius: 20px; padding: 26px 26px 20px; border: 2px solid var(--primary); background: var(--glass-strong); box-shadow: 0 18px 46px rgba(200, 85, 61, 0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); scroll-margin-top: 20px; }
+.guide-top { text-align: center; margin-bottom: 22px; }
+.badge-new { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.guide-top h2 { margin: 12px 0 6px; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; color: var(--text); }
+.guide-top p { margin: 0; font-size: 14px; color: var(--text-2); }
+.gsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.gstep { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px 16px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+.gnum { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font: 700 17px/1 Georgia, serif; box-shadow: 0 6px 14px rgba(200, 85, 61, 0.3); }
+.gstep h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--text); }
+.gstep > p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.gstep b { color: var(--text); }
+.gstep .primary.sm { margin-top: auto; align-self: flex-start; }
+.gtip { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.6; padding: 8px 10px; border-radius: 10px; background: var(--warn-soft); }
+.guide-done { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; font-size: 14px; font-weight: 500; color: var(--ok); }
+
+/* 模拟画面（固定为浏览器 / 开发者工具的深色样式，不随主题变化） */
+.ill { border-radius: 10px; overflow: hidden; font: 11px/1.4 -apple-system, "Segoe UI", sans-serif; min-height: 118px; }
+.ill-browser { background: #fff; border: 1px solid #d9d4cb; color: #333; }
+.ib-bar { display: flex; align-items: center; gap: 5px; padding: 7px 8px; background: #ece9e3; }
+.ib-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d1ccc3; }
+.ib-bar span { flex: 1; margin-left: 6px; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: #fff; color: #333; font-weight: 600; box-shadow: 0 0 0 2px #c8553d; }
+.ib-body { position: relative; padding: 12px; display: grid; gap: 6px; }
+.ib-avatar { width: 22px; height: 22px; border-radius: 50%; background: #d9cfc0; }
+.ib-line { height: 7px; border-radius: 4px; background: #eee9e1; width: 80%; } .ib-line.s { width: 55%; }
+.ib-body em { position: absolute; right: 10px; top: 12px; font-style: normal; font-weight: 600; color: #1f8f5f; }
+.ill-keys { background: #f6f3ee; border: 1px solid #ddd6cb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; color: #6b665e; text-align: center; }
+.ill-keys div, .ill-keys small { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.key { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #fff; border: 1px solid #cfc8bc; border-bottom-width: 3px; color: #2a2825; font: 600 11px/1.2 -apple-system, sans-serif; }
+.key.big { font-size: 22px; padding: 8px 18px; border-color: #c8553d; color: #c8553d; box-shadow: 0 0 0 3px rgba(200, 85, 61, 0.15); }
+.ill-dt { background: #202124; color: #bdc1c6; border: 1px solid #3c4043; }
+.dt-tabs { display: flex; gap: 2px; padding: 0 4px; background: #292a2d; border-bottom: 1px solid #3c4043; overflow: hidden; }
+.dt-tabs span { padding: 6px 6px; white-space: nowrap; }
+.dt-tabs span.hl { color: #fff; background: rgba(200, 85, 61, 0.35); box-shadow: inset 0 -2px 0 #e07a5f; font-weight: 600; }
+.dt-side { display: grid; gap: 3px; padding: 8px 10px; }
+.dt-side .in { padding-left: 8px; } .dt-side .in2 { padding-left: 22px; }
+.dt-side .hl { color: #fff; background: rgba(200, 85, 61, 0.35); border-radius: 4px; outline: 1.5px solid #e07a5f; padding-top: 2px; padding-bottom: 2px; }
+.ill-table { background: #202124; color: #bdc1c6; border: 1px solid #3c4043; }
+.tb-filter { display: flex; align-items: center; gap: 5px; margin: 6px; padding: 3px 6px; border-radius: 4px; background: #303134; color: #e8eaed; }
+.tb-row { display: grid; grid-template-columns: 44% 56%; border-top: 1px solid #3c4043; }
+.tb-row span { padding: 4px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-row span + span { border-left: 1px solid #3c4043; font-family: ui-monospace, Menlo, monospace; }
+.tb-row.th { color: #9aa0a6; background: #292a2d; }
+.tb-row.hl { background: rgba(200, 85, 61, 0.35); color: #fff; font-weight: 600; outline: 1.5px solid #e07a5f; outline-offset: -1.5px; }
+.paste-wrap { max-width: 760px; margin: 26px auto 0; }
+
+@media (max-width: 1180px) { .gsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .gsteps { grid-template-columns: 1fr; }
+  .guide-hero { padding: 20px 14px 16px; }
+  .rules-head span { display: none; }
+}
+
+/* ---------- 升级进度动画 ---------- */
+.flow { --c: var(--primary); --c-soft: var(--primary-soft); display: flex; flex-direction: column; align-items: center; text-align: center; overflow: visible; }
+.flow.ok { --c: var(--ok); --c-soft: var(--ok-soft); } .flow.bad { --c: var(--bad); --c-soft: var(--bad-soft); } .flow.hold { --c: var(--warn); --c-soft: var(--warn-soft); }
+.orb { position: relative; width: 188px; height: 188px; margin: 6px 0 4px; }
+.orb::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: var(--c-soft); filter: blur(14px); animation: orbGlow 2.4s ease-in-out infinite; }
+.orb > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.orb > svg circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.orb-track { stroke: var(--line); }
+.orb-bar { stroke: var(--c); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke .4s; }
+.orb-spin { stroke: var(--c); stroke-width: 3; stroke-dasharray: 9 91; opacity: .55; transform-origin: 60px 60px; animation: orbSpin 1.6s linear infinite; }
+.flow:not(.run) .orb-spin { display: none; }
+.orb-in { position: absolute; inset: 26px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.orb-ic { color: var(--c); display: inline-flex; animation: orbBob 2s ease-in-out infinite; }
+.flow:not(.run) .orb-ic { animation: orbPop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.orb-in b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.flow-now { margin: 14px 0 22px; min-height: 22px; font-size: 15px; color: var(--text-2); }
+.flow.ok .flow-now, .flow.bad .flow-now, .flow.hold .flow-now { color: var(--c); font-weight: 600; }
+.flow-steps { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; text-align: left; }
+.flow-steps li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 0 0 20px; animation: fsIn .45s ease both; animation-delay: calc(var(--i) * 60ms); }
+.flow-steps li:last-child { padding-bottom: 0; }
+.flow-steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line); }
+.flow-steps li.done:not(:last-child)::after { background: var(--c); }
+.flow-steps li.cur:not(:last-child)::after { background: linear-gradient(var(--c), var(--line)); background-size: 100% 200%; animation: fsLine 1.4s ease-in-out infinite; }
+.fs-dot { position: relative; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: var(--glass-strong); border: 1.5px solid var(--line); }
+.flow-steps li.done .fs-dot { color: #fff; background: var(--c); border-color: var(--c); }
+.flow.bad .flow-steps li.done .fs-dot, .flow.hold .flow-steps li.done .fs-dot { background: var(--ok); border-color: var(--ok); }
+.flow.bad .flow-steps li.done:not(:last-child)::after, .flow.hold .flow-steps li.done:not(:last-child)::after { background: var(--ok); }
+.flow-steps li.cur .fs-dot, .flow-steps li.fail .fs-dot, .flow-steps li.wait .fs-dot { color: var(--c); border-color: var(--c); background: var(--c-soft); }
+.flow-steps li.cur .fs-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: fsPing 1.6s ease-out infinite; }
+.flow-steps li div { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+.flow-steps b { font-size: 15px; } .flow-steps small { font-size: 13px; color: var(--muted); }
+.flow-steps li.todo b { color: var(--muted); font-weight: 500; }
+.flow-steps li.cur small, .flow-steps li.fail small, .flow-steps li.wait small { color: var(--c); }
+@keyframes orbSpin { to { transform: rotate(360deg); } }
+@keyframes orbGlow { 50% { transform: scale(1.08); opacity: .7; } }
+@keyframes orbBob { 50% { transform: translateY(-3px); } }
+@keyframes orbPop { from { transform: scale(.4); opacity: 0; } }
+@keyframes fsPing { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes fsLine { 0% { background-position: 0 100%; } 100% { background-position: 0 0; } }
+@keyframes fsIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .orb::before, .orb-spin, .orb-ic, .flow-steps li, .flow-steps li.cur .fs-dot::after, .flow-steps li.cur::after { animation: none !important; } }
+
+/* ---------- Gemini SheerID 地址栏示意与领取卡片 ---------- */
+.ill-sheerid { margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--glass-strong); font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.sh-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(29, 28, 26, 0.04); border-bottom: 1px solid var(--line-soft); }
+:root[data-theme="dark"] .sh-bar { background: rgba(255, 255, 255, 0.04); }
+.sh-dots { display: flex; gap: 5px; margin-right: 4px; }
+.sh-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: block; }
+.sh-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px; background: var(--bg); border: 1.5px solid var(--primary); color: var(--text); font: 500 11.5px/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: 0 0 0 3px var(--primary-soft); }
+.sh-url .ic { color: var(--primary); flex: none; }
+.sh-url b { color: var(--primary); font-weight: 600; }
+.sh-tag { flex: none; font-size: 11px; font-weight: 600; color: #fff; background: var(--primary); padding: 3px 8px; border-radius: 6px; }
+.sh-body { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-2); font-size: 12px; }
+.sh-form-mock { display: flex; gap: 6px; align-items: center; }
+.sh-pill { height: 8px; width: 58px; border-radius: 4px; background: var(--line); }
+.sh-pill.w { width: 88px; }
+.sh-dont { font-size: 11.5px; color: var(--warn); font-weight: 500; }
+
+.claim-card { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: var(--ok-soft); border: 1px solid rgba(23, 147, 95, 0.24); display: flex; flex-direction: column; gap: 12px; }
+.claim-head { display: flex; align-items: flex-start; gap: 12px; }
+.claim-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--ok); color: #fff; display: grid; place-items: center; flex: none; }
+.claim-head b { display: block; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.claim-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+.claim-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+
+</style>
+  <style id="v2DemoStyle">
+
+  .demo-dock {
+    position: sticky; top: 0; z-index: 90;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; background: rgba(251, 249, 245, 0.94);
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    flex-wrap: wrap;
+  }
+  :root[data-theme="dark"] .demo-dock { background: rgba(32, 31, 34, 0.94); border-bottom-color: #343337; }
+  .demo-dock .dk-label { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; }
+  .demo-dock button {
+    border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2);
+    font: 500 12.5px/1 var(--font); padding: 7px 13px; border-radius: 9px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .demo-dock button:hover { border-color: var(--primary); color: var(--primary); }
+  .demo-dock button.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(200, 85, 61, 0.22); }
+
+  /* 左右同屏布局：左边买家看到的极简前台，右边服务器后台无头浏览器实时执行画面 */
+  .split-layout { max-width: 1120px; margin: 0 auto; padding: 0 22px 60px; }
+  .split-layout.on {
+    max-width: 1640px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
+    gap: 28px;
+    align-items: start;
+    padding: 18px 24px 60px;
+  }
+  .split-layout .shell { margin: 0 !important; max-width: none !important; padding-bottom: 20px; }
+  @media (max-width: 1120px) {
+    .split-layout.on { grid-template-columns: 1fr; }
+  }
+
+  /* 极简买家表单卡片（无教程墙、无勾选框） */
+  .preset-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 22px; }
+  .split-layout:not(.on) .preset-bar { display: none; }
+  .split-layout:not(.on) .clean-form-card { max-width: 780px; margin-top: 28px; }
+  .chip-btn { border: 1px solid var(--line); background: var(--glass-strong); color: var(--text-2); border-radius: 999px; padding: 5px 12px; font: 500 12px/1.3 var(--font); cursor: pointer; }
+  .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .chip-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  .clean-form-card { margin-top: 16px; border-radius: 20px; padding: 26px 28px; max-width: 720px; }
+  .cf-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .cf-head b { font-size: 16px; font-weight: 600; }
+  .mode-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); }
+  .mode-seg button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; font: 500 12px var(--font); color: var(--muted); cursor: pointer; }
+  .mode-seg button.on { background: var(--primary); color: #fff; }
+  .cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cf-grid .full-col { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .cf-grid { grid-template-columns: 1fr; } }
+  .cf-hint { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .cf-hint.ok { color: var(--ok); font-weight: 500; }
+  .cf-hint.bad { color: var(--bad); font-weight: 600; }
+
+  /* 买家手机数字确认横幅 */
+  .tap-prompt-banner {
+    margin-top: 22px; padding: 18px 22px; border-radius: 16px;
+    background: var(--primary-soft); border: 1.5px solid var(--primary);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    box-shadow: 0 12px 30px rgba(200, 85, 61, 0.12);
+  }
+  .tp-num {
+    width: 56px; height: 56px; border-radius: 16px; background: var(--primary); color: #fff;
+    font: 700 26px/1 Georgia, serif; display: grid; place-items: center; flex: none;
+  }
+  .tp-body { flex: 1; min-width: 200px; }
+  .tp-body b { display: block; font-size: 15px; color: var(--text); margin-bottom: 4px; }
+  .tp-body p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+  .fail-guide-card { margin-top: 16px; padding: 15px 18px; border-radius: 14px; background: var(--bad-soft); border: 1px solid rgba(217,60,64,0.25); }
+  .fail-guide-card b { display: flex; align-items: center; gap: 7px; color: var(--bad); font-size: 13.5px; margin-bottom: 6px; }
+  .fail-guide-card p { margin: 0; font-size: 12.5px; color: var(--text); line-height: 1.6; }
+
+  /* 右侧：后台无头浏览器实时执行监控面板 */
+  .monitor-panel { position: sticky; top: 68px; padding: 20px 22px; border: 1.5px solid rgba(200, 85, 61, 0.28); }
+  .mon-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .mon-head h3 { margin: 4px 0 0; font-size: 18px; font-weight: 600; }
+  .mon-ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
+
+  .headless-win { border-radius: 14px; overflow: hidden; border: 1px solid #d5cec2; background: #1e1f22; color: #e8eaed; box-shadow: 0 12px 28px rgba(20,18,15,0.16); }
+  .hw-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #2b2d31; border-bottom: 1px solid #383a40; }
+  .hw-url { flex: 1; min-width: 0; font-size: 11.5px; color: #cfd2d6; background: #1e1f22; padding: 4px 9px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hw-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(200, 85, 61, 0.25); color: #ffb4a1; flex: none; }
+  .hw-sub { padding: 7px 12px; font-size: 12px; font-weight: 600; color: #f3b391; background: rgba(255,255,255,0.03); border-bottom: 1px solid #2f3136; }
+  .hw-body { padding: 14px; min-height: 196px; display: flex; flex-direction: column; justify-content: center; }
+
+  .hb-empty { text-align: center; color: #9aa0a6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; }
+  .hb-empty b { color: #e8eaed; font-size: 14px; }
+  .hb-empty span { font-size: 12px; line-height: 1.6; max-width: 380px; }
+
+  .hb-stage { display: grid; gap: 8px; font-size: 12.5px; }
+  .hb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-weight: 600; font-size: 12px; width: fit-content; }
+  .hb-badge.ok { background: rgba(23, 147, 95, 0.22); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3); }
+  .hb-badge.bad { background: rgba(217, 60, 64, 0.22); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.3); }
+  .hb-box { background: #282a2e; border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+  .hb-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+  .hb-row span { color: #9aa0a6; }
+
+  .google-mock { background: #fff; color: #202124; border-radius: 10px; padding: 14px 16px; }
+  .google-mock.bad-border { border: 2px solid #d93c40; }
+  .gm-logo { font-size: 11.5px; font-weight: 700; color: #1a73e8; margin-bottom: 4px; }
+  .google-mock h4 { margin: 0 0 6px; font-size: 14px; color: #202124; }
+  .google-mock p { margin: 0; font-size: 12px; color: #5f6368; line-height: 1.55; }
+  .gm-num { margin: 8px 0; width: 48px; height: 48px; border-radius: 50%; background: #e8f0fe; color: #1a73e8; font: 700 22px/48px sans-serif; text-align: center; }
+  .gm-pulse { font-size: 11.5px; color: #c8553d; font-weight: 600; }
+  .gm-input { padding: 7px 10px; border-radius: 6px; border: 1px solid #dadce0; background: #f8f9fa; font-size: 12px; color: #202124; margin-top: 6px; }
+  .gm-btn-sim { margin-top: 8px; font-size: 12px; font-weight: 600; color: #137333; }
+  .gm-list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; background: #f1f3f4; font-size: 12px; }
+  .gm-act-del { color: #c5221f; font-weight: 600; font-size: 11.5px; }
+  .gm-plans-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .gm-plans-mini > div { padding: 7px 8px; border-radius: 8px; border: 1px solid #dadce0; font-size: 11px; }
+  .gm-plans-mini > div small, .gm-plans-mini > div b, .gm-plans-mini > div span { display: block; }
+  .gm-plans-mini > div.hl { border: 2px solid #1a73e8; background: #e8f0fe; }
+  .gm-plans-mini > div.hl span { color: #137333; font-weight: 600; margin-top: 2px; }
+
+  .mon-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .mon-kv > div { padding: 9px 11px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 12px; }
+  .mon-kv span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  .mon-subhead { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
+  .api-feed { display: grid; gap: 7px; max-height: 230px; overflow: auto; }
+  .af-item { padding: 8px 10px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 11.5px; }
+  .af-top { display: flex; align-items: center; gap: 6px; }
+  .af-top code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+  .af-top time { color: var(--muted); font-size: 11px; }
+  .af-badge { padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+  .af-badge.ailink { background: var(--ok-soft); color: var(--ok); }
+  .af-badge.hajimi { background: var(--orange-soft); color: var(--orange); }
+  .af-badge.guard { background: var(--bad-soft); color: var(--bad); }
+  .af-res { margin-top: 4px; color: var(--text-2); line-height: 1.45; }
+
+  .node-pills, .policy-list { display: grid; gap: 8px; }
+  .node-pill, .pol-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-strong); font-size: 13px; width: 100%; text-align: left; cursor: pointer; }
+  .node-pill.on { border-color: var(--primary); background: var(--primary-soft); }
+  .ms-tag { color: var(--ok); font-weight: 600; font-size: 12px; }
+
+</style>
+</head>
+<body>
+  <div class="demo-dock" id="demoDock">
+    <span class="dk-label"><span data-dock-ic="sparkles"></span>切换观察视角：</span>
+    <button type="button" data-vmode="split" class="on"><span data-dock-ic="layers"></span>左右同屏实况（左：买家极简界面 ｜ 右：服务器无头浏览器执行过程）</button>
+    <button type="button" data-vmode="front"><span data-dock-ic="user"></span>只看买家前台（纯净极简版）</button>
+    <button type="button" data-vmode="admin"><span data-dock-ic="settings"></span>卖家后台配置与成本</button>
+  </div>
+
+  <div id="splitWrap" class="split-layout on">
+    <div id="frontRoot">
+      <div class="shell">
+        <header class="head">
+          <div class="head-left">
+            <a class="wm" href="#demo"><b>自助充值站<i>.</i></b><span>账户升级</span></a>
+          </div>
+          <div class="head-right">
+            <span class="crumb"><span class="sys-dot"><i></i><span>全自动安全工作台</span></span></span>
+            <button class="theme-pill" id="themeBtn" type="button"></button>
+          </div>
+        </header>
+        <nav class="stepper" id="stepper" aria-label="升级步骤"></nav>
+        <main id="view"></main>
+        <footer class="foot">© 2026 自助充值站 · 旧资料自动清理 · 开通后自动关闭续费并销毁密码</footer>
+      </div>
+    </div>
+    <div id="monitorHost"></div>
+  </div>
+
+  <div id="adminRoot" hidden>
+    <div id="app" class="admin-shell">
+      <aside class="card side">
+        <div class="brand"><span class="brand-mark" data-ic="shield"></span><span>自助充值站</span></div>
+        <nav class="nav" id="nav">
+          <button data-t="config" class="on" data-ic="zap">日区 Pro 引擎配置</button>
+          <button data-t="shop" data-ic="external">卡网成本同步</button>
+        </nav>
+        <div class="side-foot"><span class="row" style="gap:6px"><span data-ic="shield"></span>防拒付保护</span><b class="ok">0.0% 拒付率</b><span>订完秒关续订移卡</span></div>
+      </aside>
+      <section class="main-col">
+        <div class="page-head">
+          <div><h1>日区 Pro 自动上号引擎</h1><p>全权替客户清理旧资料与旧订阅 · 见 JP¥720 现场开卡 · 订完自动关续订移卡</p></div>
+          <div class="head-tools">
+            <a class="pill" href="#split" id="openFrontBtn"><span data-ic="layers"></span>切回「左右同屏实况」</a>
+          </div>
+        </div>
+        <div id="pane"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script>
+// 线条图标（路径来自 Lucide，ISC 许可）。用法：icon('search', 18)
+(() => {
+  const P = {
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    percent: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+    list: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    card: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    sparkles: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+    fileSearch: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+  };
+  window.icon = (name, size = 18) =>
+    `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+})();
+
+</script>
+  <script>
+// Gemini 日区 720 Pro 极简前台 + 后台真实执行引擎全流程模拟器（零修改生产代码）
+(() => {
+  const I = window.icon;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------------- 3 种真实客户账号场景预设 ----------------
+  const PRESETS = {
+    phone_prompt: {
+      key: 'phone_prompt',
+      tag: '场景 A · 客户手机常用号（未填2FA，带美区旧资料）',
+      email: 'chen.daily@gmail.com',
+      pass: 'Chen2026#pass',
+      extra: '',
+      hasOldSub: false,
+      hasOldUsProfile: true,
+      oldProfileLocked: false,
+      alreadySheerId: false,
+      loginMode: 'phone_tap', // 触发手机点数字 58 实时联动
+      tapNumber: '58',
+    },
+    recovery_jio: {
+      key: 'recovery_jio',
+      tag: '场景 B · 买来的白号（填辅助邮箱，有旧JIO+旧资料）',
+      email: 'satou.jp09@gmail.com',
+      pass: 'JpStudy8899!',
+      extra: 'backup.verify@outlook.com',
+      hasOldSub: true,
+      hasOldUsProfile: true,
+      oldProfileLocked: false,
+      alreadySheerId: false,
+      loginMode: 'recovery',
+    },
+    totp_locked: {
+      key: 'totp_locked',
+      tag: '场景 C · 异常拦截演示（旧资料绑有付费YouTube关不掉 → 0损耗退码）',
+      email: 'mike.youtube@gmail.com',
+      pass: 'MikePass99!',
+      extra: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+      hasOldSub: false,
+      hasOldUsProfile: true,
+      oldProfileLocked: true, // Google 官方硬性拦截不让关资料 → 验证“先验号不开卡0损耗退码”
+      alreadySheerId: true,
+      loginMode: 'totp',
+    },
+  };
+
+  // ---------------- 全局状态 ----------------
+  const S = {
+    viewMode: 'split', // 'front' (纯买家前台) | 'split' (左前台+右后台实时引擎同屏) | 'admin' (卖家后台配置与队列)
+    theme: 'light',
+    frontStep: 'token', // 'redeem' | 'token' | 'progress'
+    fillStyle: 'fields', // 'fields' | 'paste'
+    code: 'CDK-JP72-2026-PRO9-M8K2',
+    maskedCode: false,
+    presetKey: 'phone_prompt',
+    email: PRESETS.phone_prompt.email,
+    pass: PRESETS.phone_prompt.pass,
+    extra: PRESETS.phone_prompt.extra,
+    pasteLine: 'chen.daily@gmail.com----Chen2026#pass',
+    autoPlay: true, // 自动连播 vs 单步慢放
+    adminTab: 'config', // 'config' | 'queue' | 'shop'
+    activeNode: 'jp-m1',
+    nodes: [
+      { id: 'jp-m1', name: '🇯🇵 日本M1（东京）', ms: 46 },
+      { id: 'jp-m2', name: '🇯🇵 日本M2（东京）', ms: 52 },
+      { id: 'jp-m3', name: '🇯🇵 日本M3（大阪）', ms: 61 },
+    ],
+    engine: createIdleEngine(),
+    history: [],
+  };
+
+  function createIdleEngine() {
+    return {
+      running: false,
+      done: false,
+      failed: false,
+      waitingPhoneTap: false,
+      tapNumber: '58',
+      stepIndex: -1,
+      pct: 0,
+      jobId: '待提交',
+      browserUrl: 'about:blank（等待任务进入队列）',
+      browserTitle: '空闲待命 · 每次任务新建独立无痕 Chromium',
+      browserScreen: 'idle',
+      cardOpened: false,
+      cardMask: '尚未调用开卡（先验号确认能订才开卡）',
+      credsState: '未载入',
+      apiCalls: [],
+      logs: [],
+    };
+  }
+
+  let runTimer = null;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  function nowTime() {
+    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  function detectExtraKind(val) {
+    const v = String(val || '').trim();
+    if (!v) return { kind: 'none', label: '未填（登录时若弹手机确认，页面会实时提示客户点一下手机）' };
+    if (v.includes('@')) return { kind: 'recovery', label: '已识别为「辅助邮箱」：遇到异地登录验证将自动填入该邮箱放行' };
+    const clean = v.replace(/\s+/g, '').toUpperCase();
+    if (/^\d{6}$/.test(clean)) return { kind: 'bad6', label: '这是 6 位临时数字验证码（30 秒即失效）！请改填长密钥，或直接留空用手机点确认' };
+    if (/^[A-Z2-7]{16,64}$/.test(clean)) return { kind: 'totp', label: '已识别为「2FA 密钥」：后台将自动计算动态验证码，全程免打扰静默过审' };
+    return { kind: 'other', label: '已填写备用验证信息' };
+  }
+
+  // ---------------- 构建完整 9 步真实后台剧本 ----------------
+  function buildExecutionPlan() {
+    const p = PRESETS[S.presetKey] || PRESETS.phone_prompt;
+    const ex = detectExtraKind(S.extra);
+    const loginMode = ex.kind === 'totp' ? 'totp' : ex.kind === 'recovery' ? 'recovery' : 'phone_tap';
+    const jobId = 'JOB-' + Math.floor(100000 + Math.random() * 900000);
+
+    const steps = [
+      {
+        phase: 0,
+        pct: 10,
+        frontLabel: '分配环境',
+        frontDesc: '正在连接安全工作环境…',
+        url: 'proxy://127.0.0.1:17890 -> 日本M1 (133.18.204.xx)',
+        title: '步骤 1/8 · 启动隔离无痕 Chromium + 挂载日本节点',
+        screen: 'proxy_init',
+        credsState: '仅驻留进程内存（未落盘）',
+        api: { side: 'local', method: 'MIHOMO', path: '切换出口 -> 日本M1 (mieru · 46ms)', res: '出口 IP: 133.18.204.xx (Tokyo, JP)' },
+        log: '已拉起全新隔离 Chromium 实例（屏蔽无关图片加速），出口固定为日本东京节点',
+      },
+      {
+        phase: 1,
+        pct: 22,
+        frontLabel: '登录账号',
+        frontDesc: loginMode === 'phone_tap' ? '等待您在手机上点击确认登录…' : '正在自动完成登录验证…',
+        url: 'https://accounts.google.com/v3/signin/challenge',
+        title: '步骤 2/8 · 自动输入账号密码并处理 Google 登录验证',
+        screen: loginMode === 'phone_tap' ? 'google_tap' : loginMode === 'recovery' ? 'google_recovery' : 'google_totp',
+        waitTap: loginMode === 'phone_tap',
+        api: loginMode === 'totp'
+          ? { side: 'local', method: 'TOTP', path: '本地 HMAC-SHA1 计算 6 位动态码', res: '生成验证码 492 817 -> 自动填入通过' }
+          : loginMode === 'recovery'
+          ? { side: 'browser', method: 'DOM', path: '检测到 Confirm your recovery email', res: '自动填入辅助邮箱 ' + (S.extra || 'backup@...') + ' -> 放行' }
+          : { side: 'browser', method: 'DOM', path: '抓取 Google 手机推送确认数字 [58]', res: '已实时推送到买家前台圆环页，等待买家点手机' },
+        log: loginMode === 'phone_tap'
+          ? '客户未填 2FA，Google 触发手机数字确认 [58]，已实时同步至买家前台提示点击'
+          : loginMode === 'recovery'
+          ? '无 2FA 账号触发辅助邮箱核验，已自动填入辅助邮箱秒过（不动客户 2FA 开关）'
+          : '已通过客户提供的 2FA 密钥实时算出动态码完成静默登录',
+      },
+      {
+        phase: 1,
+        pct: 36,
+        frontLabel: '清理旧订阅',
+        frontDesc: '正在自动检查并清理冲突的旧订阅…',
+        url: 'https://myaccount.google.com/deleteservices',
+        title: '步骤 3/8 · 自动检查并移除旧 Google One / JIO 冲突服务',
+        screen: p.hasOldSub ? 'delete_jio' : 'check_jio_clean',
+        api: {
+          side: 'browser',
+          method: 'DOM',
+          path: '扫描 myaccount.google.com/deleteservices',
+          res: p.hasOldSub ? '发现旧 Google One (JIO) -> 自动点垃圾桶并重输密码确认移除' : '未发现冲突 Google One 服务 -> 0.4s 跳过',
+        },
+        log: p.hasOldSub ? '检测到旧 Google One 订阅冲突，后台已自动替客户点击删除（免客户手动退订）' : '检查通过：账号无旧 Google One 冲突服务',
+      },
+      p.oldProfileLocked
+        ? {
+            phase: 2,
+            pct: 48,
+            isFail: true,
+            frontLabel: '调整付款资料',
+            frontDesc: '原付款资料存在其他付费项目无法自动关闭',
+            url: 'https://payments.google.com/gp/w/home/settings',
+            title: '步骤 4/8 · 尝试自动关闭旧美区付款资料（被 Google 官方规则拦下）',
+            screen: 'profile_locked_fail',
+            credsState: '已立即覆写清零（Wiped）',
+            api: {
+              side: 'guard',
+              method: 'ABORT',
+              path: '旧资料含生效中 YouTube Premium，Google 禁止关资料',
+              res: '此时尚未调 AiLink 开卡 ($0 损耗) -> 自动退回兑换码',
+            },
+            log: '【无损拦截】旧美区资料下仍有其他未到期付费项目无法强关；因尚未开卡，0 成本自动解锁退回兑换码并清空客户密码',
+          }
+        : {
+            phase: 2,
+            pct: 50,
+            frontLabel: '配置日区资料',
+            frontDesc: '正在自动切换为日本付款资料…',
+            url: 'https://payments.google.com/gp/w/home/settings',
+            title: '步骤 4/8 · 自动关闭非日本旧付款资料 + 新建「日本 (JP)」资料',
+            screen: 'profile_switch_jp',
+            api: {
+              side: 'browser',
+              method: 'DOM',
+              path: 'Close old US profile -> Create Japan (JP) profile',
+              res: '旧资料已自动关闭；日本资料 (〒100-0001 东京都千代田区) 创建成功',
+            },
+            log: '后台已自动替客户关闭旧美区付款资料，并新建日本（JP）个人付款资料（免客户自己看教程操作）',
+          },
+    ];
+
+    if (!p.oldProfileLocked) {
+      steps.push(
+        {
+          phase: 2,
+          pct: 65,
+          frontLabel: '验证学生资格',
+          frontDesc: '正在确认学生优惠资格与日区价格…',
+          url: 'https://one.google.com/ai-student?hl=ja',
+          title: '步骤 5/8 · 内部联动哈基米过认证 + 确认刷出 JP¥720/月 按钮',
+          screen: 'sheerid_and_720',
+          api: {
+            side: 'hajimi',
+            method: 'POST',
+            path: 'https://hajimi.naifu.xyz/api/v1/submissions',
+            res: 'status: success -> 刷新学生页实锤出现「JP¥720/月 Google AI Pro」',
+          },
+          log: '已在浏览器抓取 SheerID 链接调哈基米过审，刷新学生页确认出现「JP¥720/月」按钮，满足开卡条件！',
+        },
+        {
+          phase: 3,
+          pct: 82,
+          frontLabel: '安全支付开通',
+          frontDesc: '正在完成首月订阅支付…',
+          url: 'https://one.google.com/ai-student -> Google Play Buyflow',
+          title: '步骤 6/8 · 现场调 AiLink 开 537872 专卡（控额 $5.15）完成订阅',
+          screen: 'ailink_pay_720',
+          openCardNow: true,
+          api: {
+            side: 'ailink',
+            method: 'POST',
+            path: '/openapi/v1/cards/apply (BIN 537872 · $5.15)',
+            res: '解密卡号 537872••••6109 (仅内存) -> 填免税州 97201 -> Google Play 返回 Subscribed!',
+          },
+          log: '确认能订后现场调 AiLink 开出 537872 专卡（$5.15），填入免税州地址点击订阅，实扣 JP¥720 成功！',
+        },
+        {
+          phase: 4,
+          pct: 94,
+          frontLabel: '关闭自动续费',
+          frontDesc: '正在帮您关闭下月自动续订并清理卡片…',
+          url: 'https://play.google.com/store/account/subscriptions',
+          title: '步骤 7/8 · 自动取消 Google Play 下月续订 + 从 Google 钱包移除卡片',
+          screen: 'cancel_renew_remove_card',
+          api: {
+            side: 'browser',
+            method: 'DOM',
+            path: 'Play 订阅点 Cancel subscription -> 钱包点 Remove Card',
+            res: '已改为「到期自动结束（满30天）」且钱包已无残留卡 -> 杜绝下月空扣拒付！',
+          },
+          log: '已自动在 Google Play 取消下月自动续订，并从客户 Google 钱包点「移除」删掉 6109 卡（0 盗刷、0 拒付）',
+        },
+        {
+          phase: 5,
+          pct: 100,
+          isDone: true,
+          frontLabel: '开通完成',
+          frontDesc: 'Google AI Pro 已生效！',
+          url: 'about:blank（无痕浏览器实例已销毁）',
+          title: '步骤 8/8 · AiLink 抽回零头销卡 + 彻底销毁客户密码与浏览器缓存',
+          screen: 'all_done_clean',
+          credsState: '已彻底销毁（内存清零 + 无痕目录已删）',
+          api: {
+            side: 'ailink',
+            method: 'POST',
+            path: '/openapi/v1/cards/funds (WITHDRAW $0.37) + CANCEL',
+            res: '零头回笼主账户，专卡注销归档，本单拒付次数 = 0',
+          },
+          log: '【完美收官】零头已预约抽回并销卡，客户密码与浏览器会话彻底销毁，前台通知买家开通成功！',
+        }
+      );
+    }
+
+    return { jobId, steps, preset: p, loginMode };
+  }
+
+  let currentPlan = null;
+
+  function startSimulation() {
+    clearTimeout(runTimer);
+    if (S.fillStyle === 'paste') {
+      const parts = S.pasteLine.trim().split('----');
+      S.email = (parts[0] || '').trim() || 'demo@gmail.com';
+      S.pass = (parts[1] || '').trim() || 'DemoPass123';
+      S.extra = (parts[2] || '').trim();
+    }
+    const ex = detectExtraKind(S.extra);
+    if (ex.kind === 'bad6') {
+      toast('请勿填 6 位临时数字验证码！直接留空（用手机点确认）或填长密钥即可');
+      return;
+    }
+    if (!S.email.includes('@') || S.pass.length < 3) {
+      toast('请先填写 Google 邮箱和登录密码');
+      return;
+    }
+
+    currentPlan = buildExecutionPlan();
+    S.engine = {
+      running: true,
+      done: false,
+      failed: false,
+      waitingPhoneTap: false,
+      tapNumber: '58',
+      stepIndex: -1,
+      pct: 4,
+      jobId: currentPlan.jobId,
+      browserUrl: '正在初始化…',
+      browserTitle: '准备启动任务 ' + currentPlan.jobId,
+      browserScreen: 'idle',
+      cardOpened: false,
+      cardMask: '尚未调用开卡（确认见到 JP¥720 才开卡）',
+      credsState: '载入隔离内存',
+      apiCalls: [],
+      logs: [],
+    };
+    S.frontStep = 'progress';
+    render();
+    scheduleNextStep(500);
+  }
+
+  function scheduleNextStep(ms = 1500) {
+    clearTimeout(runTimer);
+    if (S.autoPlay && S.engine.running && !S.engine.waitingPhoneTap) {
+      runTimer = setTimeout(stepForward, ms);
+    }
+  }
+
+  function stepForward() {
+    clearTimeout(runTimer);
+    if (!currentPlan || !S.engine.running) return;
+    const nextIdx = S.engine.stepIndex + 1;
+    if (nextIdx >= currentPlan.steps.length) return;
+
+    const st = currentPlan.steps[nextIdx];
+    S.engine.stepIndex = nextIdx;
+    S.engine.pct = st.pct;
+    S.engine.browserUrl = st.url;
+    S.engine.browserTitle = st.title;
+    S.engine.browserScreen = st.screen;
+    if (st.credsState) S.engine.credsState = st.credsState;
+    if (st.openCardNow) {
+      S.engine.cardOpened = true;
+      S.engine.cardMask = '537872 •••• 6109（控额 $5.15）';
+    }
+    if (st.api) S.engine.apiCalls.unshift({ t: nowTime(), ...st.api });
+    if (st.log) S.engine.logs.push({ t: nowTime(), s: st.frontLabel, m: st.log, bad: !!st.isFail, ok: !!st.isDone });
+
+    if (st.waitTap) {
+      S.engine.waitingPhoneTap = true;
+      render();
+      return;
+    }
+
+    if (st.isFail) {
+      S.engine.running = false;
+      S.engine.failed = true;
+      S.history.unshift({ id: S.engine.jobId, email: S.email, status: 'failed', card: '未开卡 ($0损耗)', note: '旧资料含其他订阅未关，已自动退码' });
+      render();
+      return;
+    }
+
+    if (st.isDone) {
+      S.engine.running = false;
+      S.engine.done = true;
+      S.engine.cardMask = '尾号 6109（已从Google移除 + AiLink已销卡）';
+      S.history.unshift({ id: S.engine.jobId, email: S.email, status: 'succeeded', card: '6109 (已移卡销卡)', note: '已开通 JP¥720 · 已关续订 · 密码已焚' });
+      render();
+      return;
+    }
+
+    render();
+    scheduleNextStep(1600);
+  }
+
+  function confirmPhoneTap() {
+    if (!S.engine.waitingPhoneTap) return;
+    S.engine.waitingPhoneTap = false;
+    S.engine.logs.push({ t: nowTime(), s: '手机已确认', m: '客户已在手机上点击数字 [58]，Google 登录立即放行！（全程未改动客户 2FA 设置）', ok: true });
+    S.engine.apiCalls.unshift({ t: nowTime(), side: 'browser', method: 'AUTH', path: '收到手机点击 [58] 放行信号', res: 'Session 已建立 -> 继续自动清理资料' });
+    render();
+    scheduleNextStep(900);
+  }
+
+  // ---------------- 渲染右侧：服务器后台无头浏览器实时画面 ----------------
+  function renderHeadlessScreen(scr) {
+    if (scr === 'idle') {
+      return `<div class="hb-empty">${I('zap', 28)}<b>等待买家提交账号</b><span>左侧点击「开始自动开通」后，这里会实时展示服务器内部 Chromium 浏览器每一步打开的 Google 页面、点击动作与 AiLink 接口调用。</span></div>`;
+    }
+    if (scr === 'proxy_init') {
+      return `<div class="hb-stage">
+        <div class="hb-badge ok">✓ Mihomo 本地隧道已连通</div>
+        <div class="hb-box">
+          <div class="hb-row"><span>代理节点</span><b>🇯🇵 日本M1 (mieru · 46ms)</b></div>
+          <div class="hb-row"><span>当前出口 IP</span><b class="mono">133.18.204.xx (Tokyo, Japan)</b></div>
+          <div class="hb-row"><span>浏览器隔离目录</span><b class="mono">/tmp/chr-${esc(S.engine.jobId)} (用完即删)</b></div>
+        </div>
+      </div>`;
+    }
+    if (scr === 'google_tap') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google · 两步确认</div>
+        <h4>验证是您本人</h4>
+        <p>Google 已向您的手机发送通知。请在手机弹窗点「是」，然后轻触下方数字：</p>
+        <div class="gm-num">58</div>
+        <div class="gm-pulse">服务器已自动识别屏幕数字 <b>58</b> 并实时同步给左边的买家页面 →</div>
+        <button type="button" class="btn sm" id="hbSimTapBtn" style="margin-top:10px">${I('check', 14)} 模拟客户在手机上点了「58」</button>
+      </div>`;
+    }
+    if (scr === 'google_recovery') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google · 登录核验</div>
+        <h4>确认您的辅助邮箱</h4>
+        <div class="gm-input">✓ 自动键入：${esc(S.extra || 'backup.verify@outlook.com')}</div>
+        <div class="gm-btn-sim">自动点击「下一步」 → 验证通过（无需改动客户 2FA）</div>
+      </div>`;
+    }
+    if (scr === 'google_totp') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google · Authenticator</div>
+        <h4>输入 Google 身份验证器生成的 6 位验证码</h4>
+        <div class="gm-input mono">✓ 本地实时算出：492 817（自动填入）</div>
+        <div class="gm-btn-sim">自动点击「下一步」 → 静默登录成功</div>
+      </div>`;
+    }
+    if (scr === 'delete_jio' || scr === 'check_jio_clean') {
+      const has = scr === 'delete_jio';
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google 账号 · 删除某项服务</div>
+        ${has ? `
+          <div class="gm-list-row"><span><b>Google One</b>（旧 JIO / 试用会员）</span><span class="gm-act-del">🗑 程序自动点击删除 ✓</span></div>
+          <p style="margin-top:8px">→ 自动勾选确认框（仅移除旧 Google One 外壳，不影响 Gmail 与网盘）→ 已清理干净！</p>
+        ` : `
+          <div class="gm-list-row"><span>Gmail / YouTube / Drive</span><span class="muted">无旧 Google One 冲突 ✓</span></div>
+          <p style="margin-top:8px">→ 扫描完毕，无需删除，直接跳往付款中心！</p>
+        `}
+      </div>`;
+    }
+    if (scr === 'profile_locked_fail') {
+      return `<div class="hb-stage google-mock bad-border">
+        <div class="gm-logo" style="color:var(--bad)">Google 付款中心 · 关闭旧资料受阻</div>
+        <h4>无法关闭此美国 (US) 付款资料</h4>
+        <p>Google 提示：此付款资料下仍有生效中的 <b>YouTube Premium</b> 订阅，必须先取消该服务才能关闭资料。</p>
+        <div class="hb-badge bad" style="margin-top:8px">⚡ 零损耗熔断：尚未调用 AiLink 开卡 ($0) · 已自动解锁退回买家兑换码</div>
+      </div>`;
+    }
+    if (scr === 'profile_switch_jp') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google 付款中心 · 自动切换日区</div>
+        <div class="gm-list-row"><span>旧资料：United States (US)</span><span class="gm-act-del">已自动滑到底部点击「关闭支付资料」✓</span></div>
+        <div class="gm-list-row" style="margin-top:6px"><span>新资料：<b>日本 (JP) · 〒100-0001 东京都</b></span><span class="ms-tag">已自动创建并设为唯一资料 ✓</span></div>
+      </div>`;
+    }
+    if (scr === 'sheerid_and_720') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google One 学生优惠页 (日本区)</div>
+        <div class="gm-plans-mini">
+          <div><small>AI Plus</small><b>JP¥0/月</b></div>
+          <div class="hl"><small>Google AI Pro · 学割75%OFF</small><b>JP¥720/月</b><span>✓ 已锁定目标按钮</span></div>
+          <div><small>Pro + YT</small><b>JP¥1,280/月</b></div>
+        </div>
+        <p style="margin-top:8px">✓ 哈基米 SheerID 已验证通过 · 页面实锤出现 <b>JP¥720/月</b>，现在放行开卡！</p>
+      </div>`;
+    }
+    if (scr === 'ailink_pay_720') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">Google Play 结账弹窗（客户不可见黑盒）</div>
+        <div class="gm-input mono">卡号：5378 72•• •••• 6109（AiLink 刚开 · 限额 $5.15）</div>
+        <div class="gm-input">账单地址：美国免税州 Oregon 97201</div>
+        <div class="hb-badge ok" style="margin-top:8px">✓ 点击「订阅 JP¥720/月」 -> 返回 Subscribed（已扣款成功）！</div>
+      </div>`;
+    }
+    if (scr === 'cancel_renew_remove_card') {
+      return `<div class="hb-stage google-mock">
+        <div class="gm-logo">零拒付三连清理（无需客户动手）</div>
+        <div class="gm-list-row"><span>1. Google Play 订阅管理</span><span class="ms-tag">已自动点「取消下月自动续订」（仍享满30天）✓</span></div>
+        <div class="gm-list-row" style="margin-top:6px"><span>2. Google 钱包支付方式</span><span class="ms-tag">已自动点「移除」彻底删掉 6109 卡 ✓</span></div>
+      </div>`;
+    }
+    return `<div class="hb-stage">
+      <div class="hb-badge ok">✓ 全流程执行完毕 · 无痕浏览器已销毁</div>
+      <div class="hb-box">
+        <div class="hb-row"><span>Google AI Pro 状态</span><b style="color:var(--ok)">已生效（满 30 天到期自停）</b></div>
+        <div class="hb-row"><span>客户钱包卡片残留</span><b>0 张（已彻底移除 + AiLink 销卡）</b></div>
+        <div class="hb-row"><span>客户密码与 2FA</span><b>已从内存清零销毁</b></div>
+      </div>
+    </div>`;
+  }
+
+  function renderBackendMonitorHtml() {
+    const E = S.engine;
+    return `
+      <aside class="monitor-panel card">
+        <div class="mon-head">
+          <div>
+            <span class="eyebrow">后台服务器内部视角（买家不可见）</span>
+            <h3>无头浏览器 & 接口执行实况</h3>
+          </div>
+          <div class="mon-ctrl">
+            <label class="small" style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer">
+              <input type="checkbox" id="autoPlayChk" ${S.autoPlay ? 'checked' : ''} style="accent-color:var(--primary)"> 自动连播
+            </label>
+            <button type="button" class="btn sec sm" id="nextStepBtn" ${E.running && !E.waitingPhoneTap && !S.autoPlay ? '' : 'disabled'}>下一步 →</button>
+          </div>
+        </div>
+
+        <!-- 模拟服务器里的无头 Chromium 窗口 -->
+        <div class="headless-win">
+          <div class="hw-bar">
+            <span class="sh-dots"><i></i><i></i><i></i></span>
+            <span class="hw-url mono">${I('lock', 11)} ${esc(E.browserUrl)}</span>
+            <span class="hw-tag">${E.running ? '运行中' : E.done ? '已销毁' : E.failed ? '已中止' : '待命'}</span>
+          </div>
+          <div class="hw-sub">${esc(E.browserTitle)}</div>
+          <div class="hw-body">${renderHeadlessScreen(E.browserScreen)}</div>
+        </div>
+
+        <!-- 3 项安全状态实时仪表 -->
+        <div class="mon-kv">
+          <div><span>AiLink 专卡状态</span><b class="mono">${esc(E.cardMask)}</b></div>
+          <div><span>客户密码状态</span><b>${esc(E.credsState)}</b></div>
+        </div>
+
+        <!-- 实时 API / DOM 动作流 -->
+        <div class="mon-subhead">实时接口与浏览器指令流</div>
+        <div class="api-feed">
+          ${E.apiCalls.length ? E.apiCalls.map((a) => `
+            <div class="af-item">
+              <div class="af-top"><span class="af-badge ${a.side}">${esc(a.method)}</span><code class="mono">${esc(a.path)}</code><time>${esc(a.t)}</time></div>
+              <div class="af-res">→ ${esc(a.res)}</div>
+            </div>
+          `).join('') : '<div class="small muted" style="padding:10px 0">提交任务后，这里实时打印 Mihomo、Playwright DOM、哈基米与 AiLink 的每一步调用…</div>'}
+        </div>
+      </aside>`;
+  }
+
+  // ---------------- 渲染买家前台（极简清爽版：零教程墙、零必勾框！） ----------------
+  function renderBuyerFront() {
+    const stepIdx = { redeem: 1, token: 2, progress: 3 }[S.frontStep] || 2;
+    const stepLabels = ['验证兑换码', '填写 Google 账号', '全自动开通', '查询兑换码'];
+    document.getElementById('stepper').innerHTML = stepLabels.map((t, i) => {
+      const n = i + 1;
+      return `<button type="button" data-step="${n}" class="${n === stepIdx ? 'on' : n < stepIdx ? 'done' : ''} ${n <= 3 && n !== stepIdx ? 'go' : ''}"><span class="sn">${n}</span><span class="st">${t}</span></button>`;
+    }).join('');
+    document.getElementById('stepper').querySelectorAll('button[data-step]').forEach((b) => {
+      b.onclick = () => {
+        const n = +b.dataset.step;
+        S.frontStep = n === 1 ? 'redeem' : n === 2 ? 'token' : 'progress';
+        render();
+      };
+    });
+
+    const view = document.getElementById('view');
+
+    if (S.frontStep === 'redeem') {
+      view.innerHTML = `<section class="page" style="padding-top:38px">
+        <div class="hero" style="padding-top:20px">
+          <div>
+            <h1>先确认套餐，<br>再连接你的账号。</h1>
+            <p>输入兑换码后仅需填写账号，旧付款资料清理、学生验证、日区绑卡订阅与关闭自动续费全部由系统在后台自动完成。</p>
+          </div>
+          <div class="card-stage">
+            <div class="pay-card pop">
+              <div class="shine"></div><div class="chip"></div>
+              <div class="brand-r"><span class="nfc">${I('nfc', 18)}</span>GEMINI PRO</div>
+              <div class="no"><span>••••</span><span>••••</span><span>••••</span><span>M8K2</span></div>
+              <div class="holder"><small>AUTO UPGRADE</small><b>JP PRO PLAN</b></div>
+              <div class="exp"><small>AUTO CANCEL</small><b>SAFE</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="hr" style="margin:34px 0 22px"></div>
+        <div style="max-width:640px">
+          <label class="flabel">兑换码</label>
+          <div class="uline" style="padding-top:20px">
+            <input id="cInput" type="${S.maskedCode ? 'password' : 'text'}" value="${esc(S.code)}" spellcheck="false">
+            <button class="eye" id="cEye" type="button">${I(S.maskedCode ? 'eyeOff' : 'eye', 17)}</button>
+          </div>
+          <div class="plan-row">
+            <div class="plan-reveal ready">
+              <span>已识别方案</span>
+              <strong style="font-size:22px">Gemini日区Pro全包（含首月720日元）</strong>
+              <small class="ok-tip">✓ 兑换码有效 · 未开通成功不扣码</small>
+            </div>
+            <button class="primary" id="toStep2Btn" type="button">继续，填写账号 ${I('arrow', 17)}</button>
+          </div>
+        </div>
+      </section>`;
+      view.querySelector('#cInput').oninput = (e) => { S.code = e.target.value; };
+      view.querySelector('#cEye').onclick = () => { S.maskedCode = !S.maskedCode; renderBuyerFront(); };
+      view.querySelector('#toStep2Btn').onclick = () => { S.frontStep = 'token'; render(); };
+      return;
+    }
+
+    if (S.frontStep === 'token') {
+      const ex = detectExtraKind(S.extra);
+      view.innerHTML = `<section class="page" style="padding-top:36px">
+        <div class="ph">
+          <div>
+            <div class="eyebrow">Step 2 / 4</div>
+            <h1 style="font-size:clamp(28px,3.6vw,44px)">输入要开通的 Google 账号</h1>
+            <p>旧付款资料与旧订阅将由系统自动帮您清理，无需手动设置。</p>
+          </div>
+          <div class="big-no">02</div>
+        </div>
+
+        <!-- 顶部仅用于你测试切换 3 种不同客户账号，真实上线不显示这一排 -->
+        <div class="preset-bar">
+          <span class="small muted">点选切换模拟不同客户号：</span>
+          ${Object.values(PRESETS).map((p) => `<button type="button" class="chip-btn sm ${S.presetKey === p.key ? 'on' : ''}" data-preset="${p.key}">${esc(p.tag)}</button>`).join('')}
+        </div>
+
+        <div class="clean-form-card glass">
+          <div class="cf-head">
+            <b>Google 账号信息</b>
+            <div class="mode-seg">
+              <button type="button" class="${S.fillStyle === 'fields' ? 'on' : ''}" data-fstyle="fields">分项填写</button>
+              <button type="button" class="${S.fillStyle === 'paste' ? 'on' : ''}" data-fstyle="paste">一行粘贴</button>
+            </div>
+          </div>
+
+          ${S.fillStyle === 'fields' ? `
+            <div class="cf-grid">
+              <div>
+                <label for="fEmail">Google 邮箱</label>
+                <input id="fEmail" type="text" value="${esc(S.email)}" placeholder="example@gmail.com" autocomplete="off">
+              </div>
+              <div>
+                <label for="fPass">登录密码</label>
+                <input id="fPass" type="text" value="${esc(S.pass)}" placeholder="请输入当前登录密码" autocomplete="off">
+              </div>
+              <div class="full-col">
+                <label for="fExtra">2FA 密钥 或 辅助邮箱 <span class="muted" style="font-weight:400">（选填 · 自己手机已登录的号可直接留空）</span></label>
+                <input id="fExtra" type="text" value="${esc(S.extra)}" placeholder="留空则在手机弹窗点一下确认；买来的号填辅助邮箱或 2FA 密钥" autocomplete="off">
+                <div class="cf-hint ${ex.kind === 'bad6' ? 'bad' : ex.kind !== 'none' ? 'ok' : ''}" id="extraHint">${esc(ex.label)}</div>
+              </div>
+            </div>
+          ` : `
+            <textarea id="fPaste" class="paste" style="min-height:110px" spellcheck="false" placeholder="邮箱----密码   或   邮箱----密码----辅助邮箱/2FA密钥">${esc(S.pasteLine)}</textarea>
+            <div class="cf-hint">支持 <code>邮箱----密码</code>（手机点确认）或 <code>邮箱----密码----辅助邮箱/2FA密钥</code>。</div>
+          `}
+
+          <div class="act-row" style="margin-top:22px">
+            <button class="ghost-btn" type="button" id="backRedeemBtn">${I('back', 16)} 返回</button>
+            <button class="primary sm" type="button" id="submitRunBtn" style="height:44px;padding:0 22px">${I('sparkles', 15)} 开始自动开通</button>
+          </div>
+          <div class="foot-tip" style="margin-top:16px">${I('shield', 15)}密码仅在本次自动开通时使用，完成后立即销毁；开通后自动关闭下月续费，绝不乱扣款。</div>
+        </div>
+      </section>`;
+
+      view.querySelectorAll('[data-preset]').forEach((b) => {
+        b.onclick = () => {
+          const p = PRESETS[b.dataset.preset];
+          S.presetKey = p.key;
+          S.email = p.email;
+          S.pass = p.pass;
+          S.extra = p.extra;
+          S.pasteLine = p.extra ? `${p.email}----${p.pass}----${p.extra}` : `${p.email}----${p.pass}`;
+          renderBuyerFront();
+        };
+      });
+      view.querySelectorAll('[data-fstyle]').forEach((b) => {
+        b.onclick = () => { S.fillStyle = b.dataset.fstyle; renderBuyerFront(); };
+      });
+      const fEmail = view.querySelector('#fEmail');
+      if (fEmail) {
+        fEmail.oninput = (e) => { S.email = e.target.value; };
+        view.querySelector('#fPass').oninput = (e) => { S.pass = e.target.value; };
+        view.querySelector('#fExtra').oninput = (e) => {
+          S.extra = e.target.value;
+          const k = detectExtraKind(S.extra);
+          const h = view.querySelector('#extraHint');
+          h.className = 'cf-hint ' + (k.kind === 'bad6' ? 'bad' : k.kind !== 'none' ? 'ok' : '');
+          h.textContent = k.label;
+        };
+      }
+      const fPaste = view.querySelector('#fPaste');
+      if (fPaste) fPaste.oninput = (e) => { S.pasteLine = e.target.value; };
+
+      view.querySelector('#backRedeemBtn').onclick = () => { S.frontStep = 'redeem'; render(); };
+      view.querySelector('#submitRunBtn').onclick = startSimulation;
+      return;
+    }
+
+    // Step 3: 买家看到的圆环进度页（含手机点数字 [58] 实时弹窗联动！）
+    const E = S.engine;
+    const FRONT_NODES = [
+      ['send', '连接环境'],
+      ['user', '登录账号'],
+      ['sparkles', '配置日区资料与认证'],
+      ['card', '完成订阅支付'],
+      ['shield', '关闭续订并清理'],
+      ['check', '开通完成'],
+    ];
+    const curPhase = currentPlan && E.stepIndex >= 0 ? currentPlan.steps[E.stepIndex].phase : 0;
+    const curStepObj = currentPlan && E.stepIndex >= 0 ? currentPlan.steps[E.stepIndex] : null;
+
+    view.innerHTML = `<section class="page" style="padding-top:36px">
+      <div class="ph">
+        <div>
+          <div class="eyebrow">Step 3 / 4</div>
+          <h1 style="font-size:clamp(26px,3.4vw,42px)">${E.done ? 'Google AI Pro 开通成功' : E.failed ? '本次未能自动完成（兑换码已退回）' : E.waitingPhoneTap ? '请在手机上点击确认登录' : '正在全自动为你开通'}</h1>
+          <p>${E.done ? '已开通 JP¥720/月 Pro 会员，并已自动关闭下月续订、移除支付卡、销毁登录密码。' : E.failed ? '未产生任何扣款，兑换码已恢复可用。' : '全程自动处理旧资料、认证与支付，请稍候…'}</p>
+        </div>
+        <div class="big-no"><span class="status-mark ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">${E.done ? I('check', 22) : E.failed ? I('x', 22) : ''}</span></div>
+      </div>
+
+      ${E.waitingPhoneTap ? `
+        <div class="tap-prompt-banner">
+          <div class="tp-num">${esc(E.tapNumber)}</div>
+          <div class="tp-body">
+            <b>Google 正在向您的手机发送本人确认提示</b>
+            <p>请解锁手机，在弹出的 Google 提示中点击 <strong>「是」</strong>，并选择数字 <strong>${esc(E.tapNumber)}</strong>（无需开启 2FA 密钥）。</p>
+          </div>
+          <button type="button" class="primary sm" id="buyerTapBtn">${I('check', 15)} 我已在手机点「${esc(E.tapNumber)}」</button>
+        </div>
+      ` : ''}
+
+      <div class="two-col" style="margin-top:34px">
+        <div class="flow ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">
+          <div class="orb" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="orb-track" cx="60" cy="60" r="52"/>
+              <circle class="orb-bar" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - E.pct}"/>
+              <circle class="orb-spin" cx="60" cy="60" r="52" pathLength="100"/>
+            </svg>
+            <div class="orb-in">
+              <span class="orb-ic">${I(E.done ? 'check' : E.failed ? 'x' : FRONT_NODES[Math.min(5, curPhase)][0], 26)}</span>
+              <b>${E.pct}%</b>
+            </div>
+          </div>
+          <p class="flow-now">${esc(curStepObj ? curStepObj.frontDesc : '准备启动…')}</p>
+          <ol class="flow-steps">
+            ${FRONT_NODES.map(([ic, name], idx) => {
+              const st = E.done || idx < curPhase ? 'done' : idx === curPhase ? (E.failed ? 'fail' : 'cur') : 'todo';
+              const mark = st === 'done' ? I('check', 14) : st === 'fail' ? I('x', 14) : I(ic, 14);
+              return `<li class="${st}" style="--i:${idx}"><span class="fs-dot">${mark}</span><div><b>${esc(name)}</b><small>${st === 'done' ? '已完成' : st === 'fail' ? '在此步中断，兑换码已退回' : st === 'cur' ? '正在处理' : '等待中'}</small></div></li>`;
+            }).join('')}
+          </ol>
+        </div>
+
+        <div>
+          <div class="detail-card glass">
+            <h3>订单详情</h3>
+            <dl class="kvl">
+              <div><dt>当前状态</dt><dd><span class="tagx ${E.done ? 'ok' : E.failed ? 'bad' : 'run'}">${E.done ? '已开通' : E.failed ? '已退回兑换码' : E.waitingPhoneTap ? '等待手机点确认' : '自动处理中'}</span></dd></div>
+              <div><dt>开通账号</dt><dd>${esc(S.email)}</dd></div>
+              <div><dt>订单号</dt><dd class="mono">${esc(E.jobId)}</dd></div>
+              <div><dt>安全承诺</dt><dd>${E.done || E.failed ? '密码已销毁 · 无残留卡片' : '隔离运行中'}</dd></div>
+            </dl>
+
+            ${E.done ? `
+              <div class="claim-card">
+                <div class="claim-head">
+                  <span class="claim-ic">${I('check', 18)}</span>
+                  <div>
+                    <b>Google AI Pro 已生效，直接登录即可使用！</b>
+                    <p>已自动帮您关闭下月自动续费（满 30 天自动结束，不会扣款）。首次打开 Gemini 若提示满 18 岁验证，用手机扫脸 5 秒即可。</p>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${E.failed ? `
+              <div class="fail-guide-card">
+                <b>${I('alert', 16)} 未扣款原因：您原美区付款资料下仍有未到期的 YouTube 会员</b>
+                <p>Google 官方不允许关闭绑有活跃订阅的付款资料。您的兑换码已自动恢复可用，请先取消原有的 YouTube 订阅后再重新提交。</p>
+              </div>
+            ` : ''}
+
+            <div class="act-row" style="justify-content:flex-start;gap:12px;margin-top:16px">
+              <button class="ghost-btn" type="button" id="tryAnotherBtn">${I('back', 15)} 返回换个场景再试一次</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+    const tapBtn = view.querySelector('#buyerTapBtn');
+    if (tapBtn) tapBtn.onclick = confirmPhoneTap;
+    view.querySelector('#tryAnotherBtn').onclick = () => { S.frontStep = 'token'; render(); };
+  }
+
+  // ---------------- 渲染卖家后台配置页 ----------------
+  function renderSellerAdmin() {
+    const pane = document.getElementById('pane');
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === S.adminTab));
+
+    if (S.adminTab === 'config') {
+      pane.innerHTML = `
+        <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          <div class="card kpi"><span class="tile ok">${I('zap', 22)}</span><div><div class="label">日本代理出口</div><div class="value" style="font-size:20px">🇯🇵 日本M1</div><div class="delta"><b class="up">46ms 在线</b> · 3 节点互备</div></div></div>
+          <div class="card kpi"><span class="tile violet">${I('card', 22)}</span><div><div class="label">AiLink 卡池 (537872)</div><div class="value">$245.80</div><div class="delta">仅见 JP¥720 才开卡</div></div></div>
+          <div class="card kpi"><span class="tile orange">${I('sparkles', 22)}</span><div><div class="label">哈基米认证余量</div><div class="value">142<small>次</small></div><div class="delta">未过认证号自动内部调用</div></div></div>
+          <div class="card kpi"><span class="tile ok">${I('shield', 22)}</span><div><div class="label">卡片残留 / 拒付率</div><div class="value">0.0<small>%</small></div><div class="delta"><b class="up">订完秒关续订并删卡</b></div></div></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>日本订阅链接（整条粘贴，自动筛日本节点）</h2>
+            <div class="row mt" style="gap:8px">
+              <input type="text" class="mono" style="flex:1" value="https://sub.example.com/s/1190••••••••••••4613">
+              <button class="btn" type="button" onclick="alert('已解析出 3 个日本 mieru 节点并完成测速')">解析测速</button>
+            </div>
+            <div class="node-pills mt">
+              ${S.nodes.map((n) => `<button type="button" class="node-pill ${S.activeNode === n.id ? 'on' : ''}" data-pick-node="${n.id}"><b>${esc(n.name)}</b><span class="ms-tag">${n.ms} ms ${S.activeNode === n.id ? '· 当前主用' : '· 自动备用'}</span></button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>后台自动化执行规则（全权替客户处理，免教程）</h2>
+            <div class="policy-list mt">
+              <div class="pol-item"><span><b>1. 登录策略</b>：优先用辅助邮箱/2FA；若无则抓屏幕数字推送前台让客户点手机（不动客户 2FA 开关）</span><span class="tag ok">免教程</span></div>
+              <div class="pol-item"><span><b>2. 资料清理</b>：后台自动删旧 Google One、自动关非日本旧资料、新建日本资料</span><span class="tag ok">全自动</span></div>
+              <div class="pol-item"><span><b>3. 开卡铁律</b>：确认页面刷出 <code>JP¥720/月</code> 才调 AiLink 开 537872 卡（$5.15）</span><span class="tag ok">0 废卡</span></div>
+              <div class="pol-item"><span><b>4. 零拒付收尾</b>：订完立刻关 Google Play 自动续订 + 从钱包删卡 + AiLink 抽空销卡</span><span class="tag ok">0% 拒付</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row between"><h2 style="margin:0">刚才模拟执行过的订单记录</h2><button class="btn sm" type="button" id="goSplitFromAdmin">切回「左右同屏实况」跑一单看看 →</button></div>
+          <div class="tablewrap mt">
+            <table>
+              <thead><tr><th>单号</th><th>客户邮箱</th><th>专卡状态</th><th>结果</th><th>收尾详情</th></tr></thead>
+              <tbody>
+                ${S.history.length ? S.history.map((h) => `<tr><td class="mono">${esc(h.id)}</td><td class="mono">${esc(h.email)}</td><td class="mono">${esc(h.card)}</td><td>${h.status === 'succeeded' ? '<span class="tag ok">成功</span>' : '<span class="tag warn">无损退码</span>'}</td><td>${esc(h.note)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">去「左右同屏实况」点一次开始自动开通，这里就会记录结果</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      pane.querySelectorAll('[data-pick-node]').forEach((b) => {
+        b.onclick = () => { S.activeNode = b.dataset.pickNode; renderSellerAdmin(); };
+      });
+      pane.querySelector('#goSplitFromAdmin').onclick = () => { S.viewMode = 'split'; S.frontStep = 'token'; render(); };
+      return;
+    }
+
+    // 卡网成本同步页
+    pane.innerHTML = `
+      <div class="card">
+        <h2>卡网（shop.leyra.cn）自动成本与库存同步</h2>
+        <div class="tablewrap mt">
+          <table>
+            <thead><tr><th>上架</th><th>商品名称</th><th>自动核算成本</th><th>成本明细</th><th>建议零售价</th><th>单笔净利</th><th>可开库存</th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox" checked></td><td><b>Gemini日区Pro全包（含首月720日元）</b></td><td><b>¥41.10</b></td><td class="small muted">哈基米 ¥4 + 开卡 $0.3 + 720日元($4.8)</td><td>¥59.90</td><td><b style="color:var(--ok)">+¥18.80</b></td><td><span class="tag ok">47 单</span></td></tr>
+              <tr><td><input type="checkbox" checked></td><td><b>Gemini学生认证（纯链接自助）</b></td><td><b>¥4.00</b></td><td class="small muted">哈基米单次成本</td><td>¥15.00</td><td><b style="color:var(--ok)">+¥11.00</b></td><td><span class="tag ok">142 单</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  // ---------------- 主渲染调度 ----------------
+  function render() {
+    const frontRoot = document.getElementById('frontRoot');
+    const adminRoot = document.getElementById('adminRoot');
+    const splitWrap = document.getElementById('splitWrap');
+    const monitorHost = document.getElementById('monitorHost');
+    const frontStyle = document.getElementById('frontStyle');
+
+    document.querySelectorAll('#demoDock button[data-vmode]').forEach((b) => b.classList.toggle('on', b.dataset.vmode === S.viewMode));
+
+    if (S.viewMode === 'admin') {
+      document.documentElement.dataset.theme = 'light';
+      frontStyle.disabled = true;
+      splitWrap.hidden = true;
+      adminRoot.hidden = false;
+      renderSellerAdmin();
+      return;
+    }
+
+    document.documentElement.dataset.theme = S.theme;
+    frontStyle.disabled = false;
+    adminRoot.hidden = true;
+    splitWrap.hidden = false;
+    splitWrap.className = S.viewMode === 'split' ? 'split-layout on' : 'split-layout';
+    monitorHost.hidden = S.viewMode !== 'split';
+
+    const d = S.theme === 'dark';
+    document.getElementById('themeBtn').innerHTML = I(d ? 'moon' : 'sun', 16) + (d ? '深色' : '浅色');
+
+    renderBuyerFront();
+    if (S.viewMode === 'split') {
+      monitorHost.innerHTML = renderBackendMonitorHtml();
+      const ap = monitorHost.querySelector('#autoPlayChk');
+      if (ap) {
+        ap.onchange = () => {
+          S.autoPlay = ap.checked;
+          render();
+          if (S.autoPlay) scheduleNextStep(400);
+        };
+      }
+      const nb = monitorHost.querySelector('#nextStepBtn');
+      if (nb) nb.onclick = stepForward;
+      const hbTap = monitorHost.querySelector('#hbSimTapBtn');
+      if (hbTap) hbTap.onclick = confirmPhoneTap;
+    }
+  }
+
+  // 初始化固定图标与顶栏事件
+  document.querySelectorAll('[data-ic]').forEach((el) => {
+    el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, el.classList.contains('brand-mark') ? 20 : 16));
+  });
+  document.querySelectorAll('[data-dock-ic]').forEach((el) => {
+    el.innerHTML = I(el.dataset.dockIc, 14);
+  });
+  document.getElementById('themeBtn').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; render(); };
+  document.getElementById('nav').onclick = (e) => {
+    const b = e.target.closest('button[data-t]');
+    if (b) { S.adminTab = b.dataset.t; renderSellerAdmin(); }
+  };
+  document.getElementById('openFrontBtn').onclick = (e) => {
+    e.preventDefault();
+    S.viewMode = 'split';
+    render();
+  };
+  document.getElementById('demoDock').onclick = (e) => {
+    const b = e.target.closest('button[data-vmode]');
+    if (!b) return;
+    S.viewMode = b.dataset.vmode;
+    render();
+  };
+
+  const qMode = new URLSearchParams(location.search).get('mode');
+  if (qMode && ['split', 'front', 'admin'].includes(qMode)) S.viewMode = qMode;
+  render();
+})();
+
+</script>
+</body>
+</html>
