@@ -1,80 +1,93 @@
-// 全套双系统（卡网前台 + 充值站前台 + 充值站后台 + 卡网后台 + 装机软件）实时配色与共享数据总线
+// 全套双系统（卡网前台 + 充值站前台 + 充值站后台 + 卡网后台 + 装机与纯换皮台）实时成套皮肤与共享数据总线
 (() => {
-  const DB_KEY = 'SUITE_V2_DB';
+  const DB_KEY = 'SUITE_V3_DB';
 
+  // 4 套高定衍生商业皮肤（均基于原版卡网与原版充值站 UI 骨架 + Demo 金属纹章卡片效果打造，与自用站彻底去重且互不撞脸）
   const PALETTES = {
     emerald: {
       id: 'emerald',
-      name: '植物祖母绿 · Botanical Emerald',
+      short: '翡翠鎏金',
+      name: '翡翠鎏金 · Emerald Foil',
+      navVariant: 'top-capsule',
+      navLabel: '悬浮胶囊顶栏 + 祖母绿鎏金纹章卡',
       badge: '#116A50',
-      light: { bg: '#F8F6F1', surface: '#FFFFFF', subtle: '#F1EEE7', line: '#E2DED4', primary: '#116A50', hover: '#0B5640', soft: '#E3F3ED', shadow: 'rgba(17, 106, 80, 0.20)' },
-      dark:  { bg: '#0F1210', surface: '#171B19', subtle: '#202522', line: '#2C332F', primary: '#2FBBA0', hover: '#39CFAC', soft: 'rgba(47, 187, 160, 0.15)', shadow: 'rgba(47, 187, 160, 0.22)' }
+      foilGrad: 'linear-gradient(135deg, #103B2F 0%, #17634C 52%, #0B2920 100%)',
+      light: {
+        bg: '#F6F5F0', surface: 'rgba(255, 255, 255, 0.84)', solid: '#FFFFFF', subtle: '#ECEAE2', line: '#DFDDD3',
+        primary: '#116A50', hover: '#0C543F', soft: 'rgba(17, 106, 80, 0.11)',
+        glow1: 'rgba(17, 106, 80, 0.14)', glow2: 'rgba(212, 180, 120, 0.18)', shadow: 'rgba(17, 106, 80, 0.20)'
+      },
+      dark: {
+        bg: '#0E1210', surface: 'rgba(24, 30, 27, 0.84)', solid: '#171D1A', subtle: '#202824', line: '#2C3631',
+        primary: '#34C79B', hover: '#4AD6AC', soft: 'rgba(52, 199, 155, 0.15)',
+        glow1: 'rgba(52, 199, 155, 0.12)', glow2: 'rgba(212, 180, 120, 0.08)', shadow: 'rgba(52, 199, 155, 0.22)'
+      }
     },
     cobalt: {
       id: 'cobalt',
-      name: '深海皇家蓝 · Glacier Cobalt',
+      short: '冰川曜石',
+      name: '冰川曜石 · Cobalt Titanium',
+      navVariant: 'right-dock',
+      navLabel: '右侧灵动工具坞 + 皇家蓝钛金纹章卡',
       badge: '#1D4ED8',
-      light: { bg: '#F4F7FB', surface: '#FFFFFF', subtle: '#EDF2F9', line: '#DCE4F0', primary: '#1D4ED8', hover: '#1E40AF', soft: '#E8F0FE', shadow: 'rgba(29, 78, 216, 0.20)' },
-      dark:  { bg: '#0B0F17', surface: '#131924', subtle: '#1B2332', line: '#283348', primary: '#60A5FA', hover: '#93C5FD', soft: 'rgba(96, 165, 250, 0.15)', shadow: 'rgba(96, 165, 250, 0.22)' }
+      foilGrad: 'linear-gradient(135deg, #0F2557 0%, #1D4ED8 54%, #0B193B 100%)',
+      light: {
+        bg: '#F3F6FB', surface: 'rgba(255, 255, 255, 0.86)', solid: '#FFFFFF', subtle: '#E8EEF7', line: '#D8E1EE',
+        primary: '#1D4ED8', hover: '#1E40AF', soft: 'rgba(29, 78, 216, 0.10)',
+        glow1: 'rgba(29, 78, 216, 0.14)', glow2: 'rgba(56, 189, 248, 0.15)', shadow: 'rgba(29, 78, 216, 0.20)'
+      },
+      dark: {
+        bg: '#0B0F17', surface: 'rgba(19, 26, 38, 0.84)', solid: '#131A26', subtle: '#1C2536', line: '#29354B',
+        primary: '#60A5FA', hover: '#93C5FD', soft: 'rgba(96, 165, 250, 0.15)',
+        glow1: 'rgba(96, 165, 250, 0.13)', glow2: 'rgba(56, 189, 248, 0.08)', shadow: 'rgba(96, 165, 250, 0.22)'
+      }
     },
     celadon: {
       id: 'celadon',
-      name: '秘色青瓷绿 · Celadon Teal',
+      short: '青瓷云母',
+      name: '青瓷云母 · Celadon Mica',
+      navVariant: 'split-bar',
+      navLabel: '双层云母玻璃栏 + 秘色青瓷银纹卡',
       badge: '#0F766E',
-      light: { bg: '#F2F7F6', surface: '#FFFFFF', subtle: '#E7F1EF', line: '#D4E4E0', primary: '#0F766E', hover: '#115E59', soft: '#E0F5F2', shadow: 'rgba(15, 118, 110, 0.20)' },
-      dark:  { bg: '#0B1312', surface: '#131E1D', subtle: '#1B2A28', line: '#283D3A', primary: '#2DD4BF', hover: '#5EEAD4', soft: 'rgba(45, 212, 191, 0.15)', shadow: 'rgba(45, 212, 191, 0.22)' }
+      foilGrad: 'linear-gradient(135deg, #113C3B 0%, #0F766E 54%, #0A2827 100%)',
+      light: {
+        bg: '#F1F6F5', surface: 'rgba(255, 255, 255, 0.85)', solid: '#FFFFFF', subtle: '#E5EFED', line: '#D2E2DF',
+        primary: '#0F766E', hover: '#115E59', soft: 'rgba(15, 118, 110, 0.11)',
+        glow1: 'rgba(15, 118, 110, 0.14)', glow2: 'rgba(148, 197, 188, 0.22)', shadow: 'rgba(15, 118, 110, 0.20)'
+      },
+      dark: {
+        bg: '#0B1212', surface: 'rgba(19, 30, 29, 0.84)', solid: '#131E1D', subtle: '#1B2B29', line: '#283E3B',
+        primary: '#2DD4BF', hover: '#5EEAD4', soft: 'rgba(45, 212, 191, 0.15)',
+        glow1: 'rgba(45, 212, 191, 0.12)', glow2: 'rgba(45, 212, 191, 0.06)', shadow: 'rgba(45, 212, 191, 0.22)'
+      }
     },
     bronze: {
       id: 'bronze',
-      name: '摩卡胡桃铜 · Walnut Bronze',
+      short: '黑金香槟',
+      name: '黑金香槟 · Obsidian Gold',
+      navVariant: 'pill-header',
+      navLabel: '轻奢圆角浮岛栏 + 黑曜石香槟金卡',
       badge: '#854D0E',
-      light: { bg: '#F8F6F2', surface: '#FFFFFF', subtle: '#F2EDE4', line: '#E4DDD0', primary: '#854D0E', hover: '#713F12', soft: '#FEF3C7', shadow: 'rgba(133, 77, 14, 0.20)' },
-      dark:  { bg: '#12100E', surface: '#1B1815', subtle: '#25211C', line: '#38312A', primary: '#F59E0B', hover: '#FBBF24', soft: 'rgba(245, 158, 11, 0.15)', shadow: 'rgba(245, 158, 11, 0.22)' }
-    }
-  };
-
-  const SKINS = {
-    atelier: {
-      id: 'atelier',
-      short: '高定橱窗',
-      name: '高定橱窗 · Atelier Studio',
-      tag: '默认推荐 · 3D抽牌立体风',
-      shopDesc: '柔和圆角杂志排版 + 3D 金属折射抽牌橱窗 + 悬浮收银坞',
-      redeemDesc: '现代 SaaS 分栏卡片工作台 + 胶囊分段导航 + 实时权益回执'
-    },
-    matrix: {
-      id: 'matrix',
-      short: '极客矩阵',
-      name: '极客矩阵 · Cyber Matrix',
-      tag: '开发者最爱 · 工业终端风',
-      shopDesc: '科技点阵网格底纹 + 6px 硬朗切角 + 等宽仪表数字与霓虹微光边框',
-      redeemDesc: 'CLI 极客控制台质感 + 方框精密管线 + 高对比代码输入舱'
-    },
-    bento: {
-      id: 'bento',
-      short: '流光玻璃',
-      name: '流光玻璃 · Frost Bento',
-      tag: '果味灵动 · 极光毛玻璃风',
-      shopDesc: '弥散极光渐变背景 + 28px 高透磨砂玻璃便当盒 + 全胶囊灵动按钮',
-      redeemDesc: '通透悬浮毛玻璃工作舱 + 灵动岛式圆润交互，年轻化高颜值'
-    },
-    swiss: {
-      id: 'swiss',
-      short: '瑞士极简',
-      name: '瑞士极简 · Editorial Grid',
-      tag: '商业旗舰 · 结构线框风',
-      shopDesc: '纯粹实线建筑感边框 + 硬边立体投影 + 高信息密度效率货架',
-      redeemDesc: '严整商务票据线框排版 + 零冗余视觉干扰，适合企业与批发站'
+      foilGrad: 'linear-gradient(135deg, #24211D 0%, #4A3B28 52%, #151310 100%)',
+      light: {
+        bg: '#F7F5F0', surface: 'rgba(255, 255, 255, 0.85)', solid: '#FFFFFF', subtle: '#EFEBE2', line: '#E2DBD0',
+        primary: '#854D0E', hover: '#713F12', soft: 'rgba(133, 77, 14, 0.11)',
+        glow1: 'rgba(180, 140, 80, 0.18)', glow2: 'rgba(214, 196, 162, 0.24)', shadow: 'rgba(133, 77, 14, 0.20)'
+      },
+      dark: {
+        bg: '#11100E', surface: 'rgba(26, 24, 21, 0.85)', solid: '#1A1815', subtle: '#24211C', line: '#36312A',
+        primary: '#F59E0B', hover: '#FBBF24', soft: 'rgba(245, 158, 11, 0.15)',
+        glow1: 'rgba(245, 158, 11, 0.12)', glow2: 'rgba(180, 140, 80, 0.08)', shadow: 'rgba(245, 158, 11, 0.22)'
+      }
     }
   };
 
   const DEFAULT_DB = {
-    skin: 'atelier',
     palette: 'emerald',
     theme: 'light',
-    shopName: 'D&J Studio',
+    shopName: 'NovaPass 数字商店',
     shopDomain: 'shop.atelierhub.io',
-    redeemName: '自助充值工坊',
+    redeemName: 'NovaPass 自助充值台',
     redeemDomain: 'vip.atelierhub.io',
     adminPath: '/adm-8x4k9m',
     shopAdminPath: '/dj-adm-5p2w',
@@ -121,7 +134,7 @@
       ]}
     ],
     vault: [
-      { id: 'v_muse', name: 'Muse 10亿词元算力包 / 成品号', category: 'other', desc: 'AES-256 加密存储于充值站本地仓库', on: true, price_mode: 'cost', price: 20, effective_price: 12.5, remaining: 34, sold: 16, product_id: 201, sku_id: 2011, batches: [
+      { id: 'v_muse', name: 'Codex 5x 算力补充包 / 独享成品号', category: 'other', desc: 'AES-256 加密存储于充值站本地仓库', on: true, price_mode: 'cost', price: 20, effective_price: 12.5, remaining: 34, sold: 16, product_id: 201, sku_id: 2011, batches: [
         { id: 'VB-1127A', at: Date.now() - 86400e3, count: 50, left: 34, cost: 12.5, note: '首批算力卡密入库' }
       ]}
     ],
@@ -131,7 +144,7 @@
     ],
     cards: [
       { id: 1082, card_number: '4859 •••• •••• 7721', expire: '09/29', cvv: '***', product_code: 'VCC-US-01', network: 'VISA', available_amount: 18.40, status: 'ACTIVE', first_name: 'Alex', last_name: 'Morgan', user_name: 'Alex Morgan', created_at: Date.now() - 172800e3, card_address: { line1: '1209 Orange St', city: 'Wilmington', state: 'DE', country: 'US' } },
-      { id: 1081, card_number: '5329 •••• •••• 3019', expire: '08/29', cvv: '***', product_code: 'VCC-HK-02', network: 'MASTERCARD', available_amount: 4.15, status: 'ACTIVE', first_name: ' John', last_name: 'Doe', user_name: 'John Doe', created_at: Date.now() - 345600e3, card_address: { line1: '8 Finance St', city: 'Central', country: 'HK' } }
+      { id: 1081, card_number: '5329 •••• •••• 3019', expire: '08/29', cvv: '***', product_code: 'VCC-HK-02', network: 'MASTERCARD', available_amount: 4.15, status: 'ACTIVE', first_name: 'John', last_name: 'Doe', user_name: 'John Doe', created_at: Date.now() - 345600e3, card_address: { line1: '8 Finance St', city: 'Central', country: 'HK' } }
     ]
   };
 
@@ -171,13 +184,12 @@
   function applyPaletteToDoc(doc = document) {
     const db = loadDB();
     const pal = PALETTES[db.palette] || PALETTES.emerald;
-    const skin = SKINS[db.skin] || SKINS.atelier;
     const isDark = db.theme === 'dark';
     const c = isDark ? pal.dark : pal.light;
 
     doc.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     doc.documentElement.setAttribute('data-palette', pal.id);
-    doc.documentElement.setAttribute('data-skin', skin.id);
+    doc.documentElement.setAttribute('data-nav-variant', pal.navVariant);
     try { localStorage.setItem('nc_demo_theme', isDark ? 'dark' : 'light'); } catch {}
 
     let st = doc.getElementById('suite-palette-override');
@@ -186,105 +198,45 @@
       st.id = 'suite-palette-override';
       doc.head.appendChild(st);
     }
-
-    let skinCss = '';
-    if (skin.id === 'matrix') {
-      skinCss = `
-        body:not(:has(.dj-layout)):not(:has(.admin-shell)):not(:has(.master-shell)) {
-          background-image: radial-gradient(${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,20,0.09)'} 1px, transparent 1px) !important;
-          background-size: 20px 20px !important;
-        }
-        html[data-skin="matrix"] body:not(:has(.dj-layout)):not(:has(.admin-shell)) {
-          --radius-sm: 4px !important; --radius-md: 6px !important; --radius-lg: 8px !important; --radius-xl: 10px !important;
-        }
-        html[data-skin="matrix"] :is(.surface-card, .hero-editorial, .hero-showcase-deck, .guide-strip, .fusion-showcase, .fusion-sku-card, .dj-list-sheet, .wb-card, .receipt-panel, .faq-item, .wb-step, .fusion-floating-dock) {
-          border-radius: 8px !important;
-          border: 1px solid color-mix(in srgb, ${c.primary} 36%, ${c.line}) !important;
-          box-shadow: 0 0 0 1px color-mix(in srgb, ${c.primary} 10%, transparent), 0 10px 26px rgba(0,0,0,${isDark ? '0.45' : '0.06'}) !important;
-        }
-        html[data-skin="matrix"] :is(.btn, .btn-pri, .btn-sec, .wb-seg, .wb-seg button, .cdk-box input, .input-field) {
-          border-radius: 5px !important;
-          font-family: "JetBrains Mono", "Noto Sans SC", monospace !important;
-        }
-        html[data-skin="matrix"] .fusion-3d-card { border-radius: 10px !important; }
-      `;
-    } else if (skin.id === 'bento') {
-      skinCss = `
-        body:not(:has(.dj-layout)):not(:has(.admin-shell)):not(:has(.master-shell)) {
-          background-image:
-            radial-gradient(680px 380px at 12% 6%, color-mix(in srgb, ${c.primary} 22%, transparent), transparent 68%),
-            radial-gradient(640px 380px at 88% 14%, color-mix(in srgb, #38bdf8 18%, transparent), transparent 68%),
-            radial-gradient(700px 420px at 50% 96%, color-mix(in srgb, ${c.primary} 14%, transparent), transparent 70%) !important;
-          background-attachment: fixed !important;
-        }
-        html[data-skin="bento"] :is(.surface-card, .hero-editorial, .hero-showcase-deck, .guide-strip, .fusion-showcase, .fusion-sku-card, .dj-list-sheet, .wb-card, .receipt-panel, .faq-item) {
-          border-radius: 28px !important;
-          background: color-mix(in srgb, ${c.surface} 74%, transparent) !important;
-          backdrop-filter: blur(26px) saturate(160%) !important;
-          -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
-          border: 1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.85)'} !important;
-          box-shadow: 0 18px 42px rgba(15, 23, 20, ${isDark ? '0.42' : '0.07'}) !important;
-        }
-        html[data-skin="bento"] :is(.btn, .btn-pri, .btn-sec, .wb-seg, .wb-seg button, .wb-step) {
-          border-radius: 999px !important;
-        }
-      `;
-    } else if (skin.id === 'swiss') {
-      const strongBorder = isDark ? '#E4E4E7' : '#18181B';
-      skinCss = `
-        html[data-skin="swiss"] :is(.surface-card, .hero-editorial, .hero-showcase-deck, .guide-strip, .fusion-showcase, .fusion-sku-card, .dj-list-sheet, .wb-card, .receipt-panel, .faq-item, .wb-step, .fusion-floating-dock) {
-          border-radius: 2px !important;
-          border: 1.5px solid ${strongBorder} !important;
-          box-shadow: 4px 4px 0px ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(24,24,27,0.12)'} !important;
-        }
-        html[data-skin="swiss"] :is(.btn, .btn-pri, .btn-sec, .pill-btn, .wb-seg, .wb-seg button, .cdk-box input, .input-field, .paste) {
-          border-radius: 2px !important;
-        }
-        html[data-skin="swiss"] :is(.btn-primary, .btn-pri) {
-          border: 1.5px solid ${strongBorder} !important;
-          box-shadow: 3px 3px 0px ${strongBorder} !important;
-        }
-        html[data-skin="swiss"] .fusion-3d-card { border-radius: 6px !important; }
-      `;
-    }
-
-    // 同时覆盖 NodeClub 商城变量 (--accent / --bg-canvas) 与 充值站原版前后台变量 (--primary / --bg) + 所选 UI 架构风格皮肤
     st.textContent = `
       :root, [data-theme="light"], [data-theme="dark"] {
         --accent: ${c.primary} !important;
         --accent-hover: ${c.hover} !important;
         --accent-soft: ${c.soft} !important;
         --bg-canvas: ${c.bg} !important;
-        --bg-surface: ${c.surface} !important;
+        --bg-surface: ${c.solid} !important;
         --bg-subtle: ${c.subtle} !important;
 
         --bg: ${c.bg} !important;
-        --glass: ${isDark ? 'rgba(23, 27, 25, 0.86)' : 'rgba(255, 255, 255, 0.86)'} !important;
-        --glass-strong: ${c.surface} !important;
-        --glass-line: ${c.line} !important;
+        --glass: ${c.surface} !important;
+        --glass-strong: ${c.solid} !important;
+        --glass-line: ${isDark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.78)'} !important;
         --line: ${c.line} !important;
-        --line-soft: ${c.line} !important;
-        --text: ${isDark ? '#F3F0EA' : '#131B17'} !important;
-        --text-2: ${isDark ? '#B7B4AC' : '#4A544E'} !important;
-        --muted: ${isDark ? '#85827A' : '#76817B'} !important;
+        --line-soft: ${c.subtle} !important;
+        --text: ${isDark ? '#F2F0EA' : '#181B19'} !important;
+        --text-2: ${isDark ? '#B7B4AC' : '#4E5651'} !important;
+        --muted: ${isDark ? '#85827A' : '#7C857F'} !important;
         --primary: ${c.primary} !important;
         --primary-2: ${c.hover} !important;
         --primary-soft: ${c.soft} !important;
-        --shadow: 0 12px 32px rgba(15, 23, 20, ${isDark ? '0.45' : '0.06'}), 0 1px 2px rgba(15, 23, 20, 0.04) !important;
+        --glow-1: ${c.glow1} !important;
+        --glow-2: ${c.glow2} !important;
+        --foil-grad: ${pal.foilGrad} !important;
+        --shadow: 0 16px 38px rgba(15, 23, 20, ${isDark ? '0.45' : '0.07'}), 0 1px 2px rgba(15, 23, 20, 0.04) !important;
       }
-      body {
-        background: ${c.bg} !important;
-        color: ${isDark ? '#F3F0EA' : '#131B17'} !important;
-      }
-      .btn:not(.sec):not(.link):not(.danger):not(.btn-secondary):not(.btn-ghost):not(.btn-ink) {
-        box-shadow: 0 6px 16px ${c.shadow};
+      body:not(:has(.dj-layout)):not(:has(.master-shell)) {
+        background:
+          radial-gradient(840px 520px at 8% -6%, ${c.glow1} 0%, transparent 62%),
+          radial-gradient(760px 500px at 98% 8%, ${c.glow2} 0%, transparent 60%),
+          ${c.bg} !important;
+        background-attachment: fixed !important;
+        color: ${isDark ? '#F2F0EA' : '#181B19'} !important;
       }
       .brand-mark {
         background: ${c.primary} !important;
         color: ${isDark ? '#0D1310' : '#FFFFFF'} !important;
         box-shadow: 0 6px 14px ${c.shadow} !important;
       }
-      ${skinCss}
     `;
   }
 
@@ -304,7 +256,6 @@
 
   window.SUITE = {
     PALETTES,
-    SKINS,
     loadDB,
     saveDB,
     applyPaletteToDoc,

@@ -182,54 +182,68 @@
     }
 
     function renderSkinAndPaletteStudio(db) {
-      const curSkin = db.skin || 'atelier';
+      const EDITIONS_META = {
+        emerald: {
+          tag: '旗舰首推 · 温润翠金',
+          shopDesc: '原版卡网布局 + 胶囊顶栏 + 3D 抽牌 + 祖母绿鎏金防伪纹章卡',
+          redeemDesc: '原版充值站毛玻璃骨架 + 悬浮胶囊导航坞 + 3D 翠金纹章凭证卡'
+        },
+        cobalt: {
+          tag: '科技冷冽 · 反向导航',
+          shopDesc: '原版卡网布局 + 右置粘性分类轨 + 3D 抽牌 + 皇家蓝钛金纹章卡',
+          redeemDesc: '原版充值站毛玻璃骨架 + 右侧悬浮灵动工具坞 + 3D 蓝钛纹章卡'
+        },
+        celadon: {
+          tag: '东方雅致 · 云母双栏',
+          shopDesc: '原版卡网布局 + 青瓷强调底线顶栏 + 3D 抽牌 + 秘色青瓷银纹卡',
+          redeemDesc: '原版充值站毛玻璃骨架 + 双层云母通栏 + 圆角框输入 + 青瓷卡'
+        },
+        bronze: {
+          tag: '黑金尊享 · 悬浮圆岛',
+          shopDesc: '原版卡网布局 + 悬浮圆角岛顶栏 + 3D 抽牌 + 黑曜石香槟金纹章卡',
+          redeemDesc: '原版充值站毛玻璃骨架 + 轻奢圆角浮岛顶栏 + 黑曜石香槟金卡'
+        }
+      };
+
       return `
-        <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">
-          选择成套 UI 架构风格模板（4 套完全不同风格的卡网 + 充值站皮肤 · 点击即刻实时生效，可点右下按钮直接跳转预览！）
-        </label>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <label style="font-size:0.82rem;font-weight:700;color:var(--ink-muted);">
+            选择高定衍生 UI 皮肤版本（均基于原版卡网 + 原版充值站高定 UI 融合 Demo 金属纹章卡片打造 · 互不撞脸 · 点击即刻生效）
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="SUITE.saveDB({theme: SUITE.loadDB().theme==='dark'?'light':'dark'});render()">
+            ${db.theme === 'dark' ? '☀️ 切换默认浅色交付' : '🌙 切换默认深色交付'}
+          </button>
+        </div>
         <div class="skin-grid">
-          ${Object.values(SUITE.SKINS).map((sk) => `
-            <div class="choice-card ${curSkin === sk.id ? 'on' : ''}" onclick="SUITE.saveDB({skin:'${sk.id}'});render();toast('已切换全站 UI 风格模板：${sk.name}')">
-              <div class="skin-mini-wire w-${sk.id}">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span style="display:inline-flex;gap:4px;"><i style="width:18px;height:6px;border-radius:3px;background:var(--accent);display:inline-block;"></i><i style="width:28px;height:6px;border-radius:3px;background:currentColor;opacity:0.25;display:inline-block;"></i></span>
-                  <span class="mono" style="font-size:10px;opacity:0.7;">${esc(sk.id.toUpperCase())}</span>
+          ${Object.values(SUITE.PALETTES).map((p) => {
+            const m = EDITIONS_META[p.id] || EDITIONS_META.emerald;
+            return `
+            <div class="choice-card ${db.palette === p.id ? 'on' : ''}" onclick="SUITE.saveDB({palette:'${p.id}'});render();toast('已切换成套高定皮肤：${p.name}')">
+              <div style="height:74px;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:${p.foilGrad};color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22);">
+                <div style="position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%;border:1px solid rgba(255,255,255,0.18);box-shadow:inset 0 0 0 14px rgba(255,255,255,0.04);"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+                  <span style="width:22px;height:15px;border-radius:3px;background:linear-gradient(135deg,#F3DFAA,#C9A458);display:inline-block;"></span>
+                  <span class="mono" style="opacity:0.85;">${esc(p.navVariant.toUpperCase())}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;">
-                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};background:var(--accent);opacity:0.85;"></div>
-                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};border:1px solid currentColor;opacity:0.22;"></div>
-                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};border:1px solid currentColor;opacity:0.22;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,0.26);padding-top:5px;">
+                  <strong style="font-size:12.5px;">${esc(p.name)}</strong>
+                  <span class="mono" style="font-size:10.5px;opacity:0.8;">FOIL PASS UI</span>
                 </div>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-                <strong style="font-size:0.95rem;">${esc(sk.name)}</strong>
-                <span class="tag tag-emerald" style="font-size:0.68rem;">${esc(sk.tag)}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+                <strong style="font-size:0.95rem;">${esc(p.short)}版 · ${esc(p.navLabel.split(' + ')[0])}</strong>
+                <span class="tag tag-emerald" style="font-size:0.68rem;">${esc(m.tag)}</span>
               </div>
-              <div style="font-size:0.77rem;color:var(--ink-secondary);line-height:1.5;">
-                <div>• <strong>卡网风格：</strong>${esc(sk.shopDesc)}</div>
-                <div>• <strong>充值站风格：</strong>${esc(sk.redeemDesc)}</div>
+              <div style="font-size:0.77rem;color:var(--ink-secondary);line-height:1.55;">
+                <div>• <strong>卡网前台：</strong>${esc(m.shopDesc)}</div>
+                <div>• <strong>充值站前台：</strong>${esc(m.redeemDesc)}</div>
               </div>
               <div style="display:flex;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--border-default);" onclick="event.stopPropagation()">
-                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({skin:'${sk.id}'});SUITE.jumpTo('shop')">👀 预览此风格卡网 ↗</button>
-                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({skin:'${sk.id}'});SUITE.jumpTo('redeem')">👀 预览此风格充值站 ↗</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({palette:'${p.id}'});SUITE.jumpTo('shop')">👀 预览此套卡网 UI ↗</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({palette:'${p.id}'});SUITE.jumpTo('redeem')">👀 预览此套充值站 UI ↗</button>
               </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">
-          搭配品牌主色调（4 套商业色板 × 4 套风格架构 = 16 种不撞脸交付外观）
-        </label>
-        <div class="pal-grid">
-          ${Object.values(SUITE.PALETTES).map((p) => `
-            <div class="choice-card ${db.palette === p.id ? 'on' : ''}" onclick="SUITE.saveDB({palette:'${p.id}'});render();toast('已切换品牌配色：${p.name}')">
-              <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
-                <span style="width:14px;height:14px;border-radius:50%;background:${p.badge};display:inline-block;"></span>
-                <span>${esc(p.name.split(' · ')[0])}</span>
-              </div>
-              <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);margin-top:4px;">${esc(p.name.split(' · ')[1])}</div>
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>
       `;
     }
@@ -238,7 +252,6 @@
       const db = SUITE.loadDB();
       const curAtk = ATTACK_CASES.find((a) => a.id === W.activeAttack) || ATTACK_CASES[0];
       const isReskin = W.workMode === 'reskin';
-      const curSkinObj = SUITE.SKINS[db.skin || 'atelier'] || SUITE.SKINS.atelier;
       const curPalObj = SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald;
 
       document.getElementById('root').innerHTML = `
@@ -364,7 +377,7 @@
               <div style="font-weight:800;color:var(--accent);margin-bottom:4px;">✓ 存量站点只读扫描通过 · 纯换皮安全锁已激活：</div>
               <div>• 已定位独角数卡目录 <code class="mono">/opt/dujiao-next</code>：在售商品 <strong>18 款</strong>、历史订单 <strong>1,426 笔</strong>、易支付与上游配置正常（设为<strong>【只读跳过】</strong>）</div>
               <div>• 已定位自助充值站目录 <code class="mono">/opt/recharge-station</code>：<code class="mono">.env</code> 与 <code class="mono">data/db.json</code> 库存卡密 <strong>215 张</strong>完好（设为<strong>【只读跳过】</strong>）</div>
-              <div>• 本次操作仅编译并热替换前端 UI 静态视图层（<strong class="mono">${esc(curSkinObj.name)} · ${esc(curPalObj.name.split(' · ')[0])}</strong>），原有业务功能模块 100% 不变！</div>
+              <div>• 本次操作仅编译并热替换前端 UI 静态视图层（<strong class="mono">${esc(curPalObj.name)} · ${esc(curPalObj.navLabel)}</strong>），原有业务功能模块 100% 不变！</div>
             </div>
           ` : ''}
 
@@ -379,7 +392,7 @@
             <button class="btn btn-primary btn-lg" type="button" ${W.verified && (!W.simCnBlock || isReskin) && !W.running ? '' : 'disabled'} onclick="startAction()">
               <span>${W.running
                 ? (isReskin ? '正在无损热替换前端 UI 皮肤...' : '正在全自动部署四端与免 CDN 防护...')
-                : (isReskin ? `2. 一键无损纯换皮：「${curSkinObj.short} · ${curPalObj.name.split(' · ')[0]}」（自动备份原UI · 0停机） →` : '2. 一键全自动部署「四端系统 + 所选UI皮肤 + 免CDN四层护盾」 →')
+                : (isReskin ? `2. 一键无损纯换皮：「${curPalObj.short}版 · ${curPalObj.navLabel.split(' + ')[0]}」（自动备份原UI · 0停机） →` : '2. 一键全自动部署「四端系统 + 所选UI皮肤 + 免CDN四层护盾」 →')
               }</span>
             </button>
             ${W.done && isReskin ? `
@@ -397,18 +410,18 @@
                 <span class="tag tag-emerald" style="margin-bottom:5px;">✓ ${isReskin ? 'NON-DESTRUCTIVE UI HOT-SWAP COMPLETED' : 'ALL 4 PORTALS + CDN-FREE SHIELD DEPLOYED'}</span>
                 <h2 style="font-size:1.18rem;font-weight:800;">
                   ${isReskin
-                    ? `纯换皮交付完成：已套用「${esc(curSkinObj.name)} · ${esc(curPalObj.name.split(' · ')[0])}」（原数据库与功能 0 改动！）`
+                    ? `纯换皮交付完成：已套用「${esc(curPalObj.name)}」（原数据库与功能模块 0 改动！）`
                     : '双前台 + 双后台完整交付凭证单（装机脚本已自毁 · 点击右侧按钮跳转验收）'}
                 </h2>
               </div>
             </div>
             <div class="cdk-ticket-body" style="display:grid;gap:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>① 卡网商城前台：</strong>https://${esc(db.shopDomain)} （当前皮肤：${esc(curSkinObj.short)}）</div>
+                <div class="mono" style="font-size:0.85rem;"><strong>① 卡网商城前台：</strong>https://${esc(db.shopDomain)} （当前皮肤：${esc(curPalObj.short)}版）</div>
                 <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('shop')">去验收换皮后的卡网前台 ↗</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>② 自助充值站前台：</strong>https://${esc(db.redeemDomain)} （当前皮肤：${esc(curSkinObj.short)}）</div>
+                <div class="mono" style="font-size:0.85rem;"><strong>② 自助充值站前台：</strong>https://${esc(db.redeemDomain)} （当前皮肤：${esc(curPalObj.short)}版）</div>
                 <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('redeem')">去验收换皮后的充值站前台 ↗</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
@@ -462,7 +475,6 @@
 
     function startAction() {
       const db = SUITE.loadDB();
-      const curSkinObj = SUITE.SKINS[db.skin || 'atelier'] || SUITE.SKINS.atelier;
       const curPalObj = SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald;
       W.running = true; W.done = false; W.rolledBack = false; W.logs = []; render();
 
@@ -471,7 +483,7 @@
         ? [
             `[1/5] ✓ 免 Root 连接 ${W.sshUser}@${W.sshHost}，挂载只读保护锁（跳过 config.yml / .env / SQLite / PostgreSQL / db.json）`,
             `[2/5] ✓ 自动完整备份客户当前旧版前端资源至 /var/backups/ui-rollback-20261128.tar.gz（随时支持 3 秒回滚）`,
-            `[3/5] ✓ 编译所选风格皮肤：「${curSkinObj.name}」+ 配色「${curPalObj.name}」，适配客户原有 API 接口契约`,
+            `[3/5] ✓ 编译高定融合皮肤：「${curPalObj.name} · ${curPalObj.navLabel}」，无缝绑定客户原有 API 接口`,
             `[4/5] ✓ 原子级软链切换 ${scopeLabel} 静态资源层（0 秒停机，正在下单的买家不受任何影响）`,
             `[5/5] ✓ 执行 shred -u 销毁临时换皮脚本，客户原有商品、订单、支付渠道与后台功能 100% 原封不动！`
           ]
@@ -480,7 +492,7 @@
             `[2/7] ✓ 防火墙锁死仅开放 80/443/SSH，内部端口 3000/8080/6379 严格绑定 127.0.0.1，启动 Fail2Ban 防扫描`,
             `[3/7] ✓ 部署独角数卡 Dujiao-Next v1.5.4（原版全套 46 页后台 ${db.shopAdminPath} + 私有回调 ${db.payCallbackPath}）`,
             `[4/7] ✓ 部署自助充值站（隐藏后台 ${db.adminPath}），64 位 DATA_ENCRYPT_KEY 与 db.json 物理分离（0600 权限）`,
-            `[5/7] ✓ 注入所选成套 UI 皮肤：「${curSkinObj.name}」×「${curPalObj.name}」`,
+            `[5/7] ✓ 注入所选成套高定 UI 皮肤：「${curPalObj.name} · ${curPalObj.navLabel}」`,
             `[6/7] ✓ 本机 127.0.0.1 内网闭环打通供货密钥，Caddy 启用严格 SNI 域名护盾 + 易支付源 IP 白名单`,
             `[7/7] ✓ 执行 shred -u 阅后即焚销毁临时装机脚本，生产机 0 装机端口残留，四端安全上线！`
           ];
@@ -498,7 +510,7 @@
     }
 
     function rollbackSkin() {
-      SUITE.saveDB({ skin: 'atelier', palette: 'emerald' });
+      SUITE.saveDB({ palette: 'emerald' });
       W.logs.push('[回滚完成] ↺ 已从 /var/backups/ui-rollback-20261128.tar.gz 秒级恢复替换前的前端静态文件（耗时 0.4s）！');
       toast('↺ 已一键回滚恢复旧版前端快照！');
       render();
