@@ -300,17 +300,17 @@
               <div class="choice-card ${W.reskinScope === 'both' ? 'on' : ''}" onclick="W.reskinScope='both';render()">
                 <span class="tag tag-emerald" style="margin-bottom:5px;">成套统一视觉</span>
                 <div style="font-weight:700;font-size:0.9rem;">现有卡网 + 现有充值站双站换皮</div>
-                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">双站保持同风格同色系，保留各自原有后台与商品数据</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">双站统一同色系，原后台与订单零改动</div>
               </div>
               <div class="choice-card ${W.reskinScope === 'shop_only' ? 'on' : ''}" onclick="W.reskinScope='shop_only';render()">
                 <span class="tag tag-neutral" style="margin-bottom:5px;">单换商城</span>
                 <div style="font-weight:700;font-size:0.9rem;">仅给现有独角数卡 (Dujiao-Next) 换皮</div>
-                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换卡网前台 user 静态包，Dujiao-Next 后台与订单零改动</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换卡网前台静态包，后台与数据零改动</div>
               </div>
               <div class="choice-card ${W.reskinScope === 'redeem_only' ? 'on' : ''}" onclick="W.reskinScope='redeem_only';render()">
                 <span class="tag tag-neutral" style="margin-bottom:5px;">单换充值台</span>
                 <div style="font-weight:700;font-size:0.9rem;">仅给现有自助充值站换皮</div>
-                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换 public 前端界面层，卡台密钥、卡密仓与接口零改动</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换前端界面层，密钥与卡密仓零改动</div>
               </div>
             </div>
           ` : ''}

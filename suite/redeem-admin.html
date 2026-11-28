@@ -109,12 +109,12 @@
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
     .pill.mode-live { color: var(--ok); } .pill.mode-mock { color: var(--warn); }
 
-    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 18px; }
-    .kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
-    .kpi .label { font-size: 13px; color: var(--muted); }
-    .kpi .value { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi { display: flex; gap: 12px; align-items: center; padding: 16px 18px; }
+    .kpi .label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .kpi .value { font-size: 25px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .kpi .value small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
-    .kpi .delta { font-size: 12px; color: var(--muted); }
+    .kpi .delta { font-size: 12px; color: var(--muted); white-space: nowrap; }
     .kpi .delta .up { color: var(--ok); } .kpi .delta .down { color: var(--bad); }
     .dash { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
     .dash2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; margin-bottom: 18px; }
@@ -231,7 +231,8 @@
         { key: 'plus', label: 'ChatGPT Plus（1个月）', product: 'gpt', usd: 15.70, zovo_fee: 0.15 },
         { key: 'pro', label: 'ChatGPT Pro（1个月）', product: 'gpt', usd: 199.00, zovo_fee: 1.50 },
         { key: 'claude_pro', label: 'Claude Pro（1个月）', product: 'claude', usd: 20.00, zovo_fee: 2.00 },
-        { key: 'grok_premium_monthly', label: 'SuperGrok 会员（1个月）', product: 'grok', usd: 30.00, zovo_fee: 1.00 }
+        { key: 'grok_premium_monthly', label: 'SuperGrok 会员（1个月）', product: 'grok', usd: 30.00, zovo_fee: 1.00 },
+        { key: 'gemini_student', label: 'Gemini 学生优惠认证', product: 'gemini', usd: 0.80, zovo_fee: 0.00 }
       ];
       const PLANS = Object.fromEntries(CATALOG.map((c) => [c.key, c.label]));
       const ST = { unused: '未兑换', locked: '处理中', redeemed: '已兑换', disabled: '已停用', queued: '排队中', running: '升级中', succeeded: '成功', failed: '失败', manual_review: '待核查', ACTIVE: '正常', FROZEN: '已冻结' };
@@ -297,7 +298,7 @@
         pane.innerHTML = `
           ${db.mode !== 'live' ? `<div class="msg warn" style="margin:0 0 18px">${I('info', 16)}<span>当前是<b>演示模式</b>：买家提交后只会模拟成功，不扣卡台真实余额。到「系统设置」可切换为正式模式。</span></div>` : ''}
           <div class="kpis">
-            ${kpi('', 'wallet', '卡台可用余额', `<span class="num">$${db.zovoBalance.toFixed(2)}</span>`, '标准直充通道已就绪')}
+            ${kpi('', 'wallet', '卡台可用余额', `<span class="num">$${db.zovoBalance.toFixed(2)}</span>`, '直充通道已就绪')}
             ${kpi('violet', 'list', '今日订单', `31<small>单</small>`, '较昨日 <b class="up">↑ 3</b>')}
             ${kpi('ok', 'check', '今日成功率', `96.8<small>%</small>`, '成功 30 单')}
             ${kpi('orange', 'ticket', '可用兑换码', `${unusedTotal}<small>个</small>`, `${Object.keys(unusedMap).length} 个套餐有库存`)}

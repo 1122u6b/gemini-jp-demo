@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="shared.js"></script>
-  <script src="icons.js"></script>
   <style>
     :root {
       --bg: #F6F5F0;
@@ -48,7 +46,6 @@
       color: var(--text);
       font: 16px/1.65 var(--font);
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s, color 0.25s;
     }
     a { color: inherit; text-decoration: none; }
     [hidden] { display: none !important; }
@@ -67,75 +64,73 @@
       -webkit-backdrop-filter: blur(22px) saturate(1.3);
     }
 
-    /* ================= 外层画布与 4 套衍生导航变体（既保留原版比例，又与自用站彻底区分） ================= */
+    /* ================= 外层画布与 4 套衍生导航变体（单行零折行保护 + 充足呼吸间距） ================= */
     .shell {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 24px 68px;
       transition: padding 0.25s ease;
     }
 
-    /* 顶部栏默认结构（top-capsule：翡翠鎏金版 · 居中悬浮毛玻璃胶囊） */
     .head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 80px;
-      padding: 14px 0;
+      gap: 14px;
+      min-height: 76px;
+      padding: 12px 0;
       border-bottom: 1px solid var(--line);
     }
-    .head-left { display: flex; align-items: center; gap: 12px; }
-    .wm { display: inline-flex; align-items: center; gap: 11px; }
+    .head-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; white-space: nowrap; }
+    .wm { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; white-space: nowrap; }
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 11px;
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
       display: grid; place-items: center;
-      font: 800 13px/1 var(--font); letter-spacing: 0.03em;
+      font: 800 12.5px/1 var(--font); letter-spacing: 0.03em;
       background: var(--primary); color: #fff;
     }
-    .wm-title { display: flex; align-items: baseline; gap: 9px; }
+    .wm-title { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
     .wm-title b {
-      font: 800 21px/1.1 var(--font);
-      letter-spacing: -0.025em;
+      font: 800 19.5px/1 var(--font);
+      letter-spacing: -0.02em;
       color: var(--text);
+      white-space: nowrap;
     }
     .wm-title b i {
       display: inline-block; width: 6px; height: 6px; border-radius: 50%;
       background: var(--primary); margin-left: 3px; vertical-align: middle;
-    }
-    .wm-sub {
-      font-size: 13px; font-weight: 600; color: var(--muted);
-      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--glass);
     }
 
     /* 5 项服务导航胶囊组 */
     .tool-dock {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px;
+      gap: 3px;
+      padding: 4px;
       border-radius: 999px;
       background: var(--glass);
       border: 1px solid var(--line);
       box-shadow: 0 8px 24px rgba(15, 23, 20, 0.05);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .dock-item {
-      height: 36px;
-      padding: 0 13px;
+      height: 34px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 0;
       background: transparent;
       color: var(--text-2);
-      font: 600 14px/1 var(--font);
+      font: 600 13.5px/1 var(--font);
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.18s ease;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
     .dock-item:hover:not(.on) { color: var(--text); background: var(--line-soft); }
     .dock-item.on {
@@ -145,30 +140,32 @@
     }
     [data-theme="dark"] .dock-item.on { color: #0b1310; font-weight: 700; }
 
-    .head-right { display: flex; align-items: center; gap: 10px; }
+    .head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
     .sys-dot {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 13.5px; color: var(--text-2);
+      font-size: 13px; font-weight: 600; color: var(--text-2);
       padding: 0 11px; height: 34px; border-radius: 999px;
       border: 1px solid var(--line); background: var(--glass);
+      white-space: nowrap; flex-shrink: 0;
     }
-    .sys-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .sys-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
     .sys-dot.off i { background: var(--warn); }
     .theme-pill, .shop-back-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      height: 34px; padding: 0 13px; border-radius: 999px;
+      height: 34px; padding: 0 12px; border-radius: 999px;
       border: 1px solid var(--line); background: var(--glass-strong);
-      color: var(--text); font: 600 13.5px/1 var(--font); cursor: pointer;
+      color: var(--text); font: 600 13px/1 var(--font); cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
       transition: border-color 0.16s, color 0.16s;
     }
     .theme-pill:hover, .shop-back-pill:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* 衍生变体 2：冰川曜石 (right-dock) —— 工具坞悬浮在屏幕最右侧（与原版左侧栏反向区分！） */
-    @media (min-width: 1060px) {
-      [data-nav-variant="right-dock"] .shell { padding-right: 108px; }
+    /* 衍生变体 2：冰川曜石 (right-dock) —— 工具坞悬浮在屏幕最右侧 */
+    @media (min-width: 1080px) {
+      [data-nav-variant="right-dock"] .shell { padding-right: 158px; }
       [data-nav-variant="right-dock"] .tool-dock {
         position: fixed;
-        right: 22px;
+        right: 20px;
         top: 50%;
         transform: translateY(-50%);
         z-index: 45;
@@ -181,7 +178,7 @@
       }
       [data-nav-variant="right-dock"] .dock-item {
         border-radius: 14px;
-        height: 42px;
+        height: 40px;
         padding: 0 14px;
         justify-content: flex-start;
       }
@@ -206,8 +203,8 @@
     /* 衍生变体 4：黑金香槟 (pill-header) —— 轻奢圆角浮岛顶栏 */
     [data-nav-variant="pill-header"] .head {
       margin-top: 18px;
-      padding: 12px 20px;
-      min-height: 68px;
+      padding: 12px 18px;
+      min-height: 66px;
       border-radius: 22px;
       border: 1px solid var(--glass-line);
       background: var(--glass);
@@ -458,18 +455,19 @@
       padding: 4px 10px; border-radius: 999px;
       border: 1px dashed var(--line); background: var(--glass);
       color: var(--text-2); font: 600 12.5px/1.2 var(--font); cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
       transition: all 0.15s;
     }
     .q-chip:hover { border-style: solid; border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
 
-    .plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; margin-top: 20px; }
-    .plan-reveal { border-top: 1px solid var(--line); padding-top: 18px; }
+    .plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 18px; align-items: start; margin-top: 20px; }
+    .plan-reveal { border-top: 1px solid var(--line); padding-top: 18px; min-width: 0; }
     .plan-reveal span { font-size: 15px; color: var(--text-2); }
     .plan-reveal strong {
-      display: block; font-size: 25px; font-weight: 600; line-height: 1.45;
-      margin: 6px 0 2px; color: var(--text); text-wrap: balance;
+      display: block; font-size: 21.5px; font-weight: 600; line-height: 1.45;
+      margin: 6px 0 2px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .plan-reveal.bad strong { color: var(--bad); font-size: 21px; }
+    .plan-reveal.bad strong { color: var(--bad); font-size: 20px; }
     .plan-reveal .ok-tip { font-size: 15px; color: var(--ok); font-weight: 600; }
 
     .primary {
@@ -652,8 +650,8 @@
     }
     .key.big { font-size: 20px; padding: 7px 16px; border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
     .ill-dt { background: #202124; color: #bdc1c6; border: 1px solid #3c4043; }
-    .dt-tabs { display: flex; gap: 2px; padding: 0 4px; background: #292a2d; border-bottom: 1px solid #3c4043; overflow: hidden; }
-    .dt-tabs span { padding: 6px 6px; white-space: nowrap; }
+    .dt-tabs { display: flex; gap: 2px; padding: 0 3px; background: #292a2d; border-bottom: 1px solid #3c4043; overflow: hidden; font-size: 11.5px; }
+    .dt-tabs span { padding: 5px 5px; white-space: nowrap; }
     .dt-tabs span.hl { color: #fff; background: rgba(52, 199, 155, 0.25); box-shadow: inset 0 -2px 0 #34c79b; font-weight: 700; }
     .dt-side { display: grid; gap: 3px; padding: 8px 10px; }
     .dt-side .in { padding-left: 8px; }
@@ -904,9 +902,11 @@
     }
     @media (max-width: 600px) {
       .gsteps, .res-sum { grid-template-columns: 1fr; }
-      .wm-sub, .sys-dot { display: none; }
+      .sys-dot { display: none; }
     }
   </style>
+  <script src="shared.js"></script>
+  <script src="icons.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -916,7 +916,6 @@
           <span class="brand-mark">VIP</span>
           <span class="wm-title">
             <b id="wmName">NovaPass 自助充值台<i></i></b>
-            <span class="wm-sub">零密码自助升级</span>
           </span>
         </a>
       </div>
@@ -925,12 +924,12 @@
         <button class="dock-item on" data-go="redeem" type="button"><span data-ic="clipboard"></span><span>卡密兑换</span></button>
         <button class="dock-item" data-go="lookup" type="button"><span data-ic="search"></span><span>查询兑换码</span></button>
         <button class="dock-item" data-go="subscription" type="button"><span data-ic="badge"></span><span>订阅查询</span></button>
-        <button class="dock-item" data-go="half" type="button"><span data-ic="percent"></span><span>Plus 半价资格</span></button>
+        <button class="dock-item" data-go="half" type="button"><span data-ic="percent"></span><span>Plus 半价</span></button>
         <button class="dock-item" data-go="2fa" type="button"><span data-ic="key"></span><span>2FA 验证码</span></button>
       </nav>
 
       <div class="head-right">
-        <span class="sys-dot" id="sysDot"><i></i><span id="sysTxt">安全工作台</span></span>
+        <span class="sys-dot" id="sysDot"><i></i><span id="sysTxt">在线</span></span>
         <button class="shop-back-pill" type="button" onclick="SUITE.jumpTo('shop')">← 发卡商城</button>
         <button class="theme-pill" id="themeBtn" type="button"></button>
       </div>
@@ -1105,7 +1104,7 @@
         $('#maint').hidden = !maint.enabled;
         $('#maint').textContent = maint.message || '系统维护中，请稍后再试。';
         $('#sysDot').classList.toggle('off', !!maint.enabled);
-        $('#sysTxt').textContent = maint.enabled ? '维护暂停中' : '安全工作台';
+        $('#sysTxt').textContent = maint.enabled ? '维护中' : '在线';
       }
 
       $('#themeBtn').onclick = () => {
@@ -1227,7 +1226,7 @@
                 <button class="eye" id="eye" type="button" aria-label="显示或隐藏兑换码">${I(S.masked ? 'eyeOff' : 'eye', 17)}</button>
               </div>
               <div class="quick-cdks">
-                <span>演示测试码（点一下自动填入）：</span>
+                <span>测试码：</span>
                 ${unused.slice(0, 5).map((c) => {
                   const tag = c.plan.includes('claude') ? 'Claude教程码' : c.plan.includes('grok') ? 'Grok教程码' : c.plan.includes('gemini') ? 'Gemini学生码' : c.plan.includes('half') ? 'Plus半价码' : 'Plus全价码';
                   return `<button type="button" class="q-chip" data-fill="${esc(c.code)}">${tag}</button>`;
@@ -1235,7 +1234,7 @@
               </div>
 
               <div class="plan-row">
-                <div class="plan-reveal" id="planBox"><span>升级套餐</span><strong>输入兑换码后会自动识别升级套餐</strong></div>
+                <div class="plan-reveal" id="planBox"><span>升级套餐</span><strong>输入兑换码自动识别升级套餐</strong></div>
                 <button id="next" class="primary" type="button" disabled>继续，验证账号 ${I('arrow', 17)}</button>
               </div>
               <p class="under-note" id="underNote">下一步，获取并验证账号 Token。</p>
@@ -1246,7 +1245,7 @@
             <div class="side-note">
               <ul>
                 <li>订单会保留每个确认结果。遇到异常时，先查询原订单，再决定是否继续。</li>
-                <li>Plus 半价兑换码仅适用于有官方半价资格的账号，可先在上方「Plus 半价资格」免费只读查询。</li>
+                <li>Plus 半价兑换码仅适用于有官方半价资格的账号，可先在上方「Plus 半价」免费只读查询。</li>
                 <li>下一步内置<strong>「↗ 打开 Token 页面」一键跳转链接</strong>，Claude 与 Grok 提供 4 步一步一图引导。</li>
                 ${S.job ? '<li>你有一笔正在处理的订单记录，点击上方步骤条「升级处理中」可随时查看进度。</li>' : ''}
               </ul>
@@ -1263,7 +1262,7 @@
               <details><summary>需要我的账号密码吗？</summary><p>不需要。系统只使用你在当前账号 Token 页面复制的临时内容完成本次验证，不要求提供账号密码。</p></details>
               <details><summary>多久能看到处理结果？</summary><p>提交后页面会自动查询原订单状态。处理时间会受队列和上游响应影响，也可以随时使用兑换码查询进度。</p></details>
               <details><summary>失败了怎么办？</summary><p>先查询原订单，确认当前状态后再决定是否继续。明确失败时兑换码会自动退回；若提示 Token 过期或内容不完整，请重新打开 Token 页面并复制完整内容。</p></details>
-              <details><summary>半价兑换码怎么用？</summary><p>半价兑换码只适用于有官方 Plus 半价资格的账号。提交前可在「Plus 半价资格」页查询；没有资格的账号会在提交前被拦下，不会扣款。</p></details>
+              <details><summary>半价兑换码怎么用？</summary><p>半价兑换码只适用于有官方 Plus 半价资格的账号。提交前可在「Plus 半价」页查询；没有资格的账号会在提交前被拦下，不会扣款。</p></details>
               <details><summary>Claude / Grok 怎么获取登录凭证？</summary><p>输入 Claude 或 Grok 兑换码后，下一步页面有一步一图的教程：用电脑浏览器登录对应网站，按 F12，在 Application → Cookies 里复制 sessionKey（Claude）或 sso（Grok）的值即可。</p></details>
               <details><summary>Claude 账号被封了怎么办？</summary><p>Claude 只质保订阅开通成功，不保账号封禁。封号由 Anthropic 风控决定，与本站充值无关，封号后不退不换。充值前请确认账号已完成 KYC，并考虑清楚再下单。</p></details>
               <details><summary>Token 应该怎么保管？</summary><p>Token 只应在本人设备上使用，不要转发给他人。如果怀疑泄露，及时在 ChatGPT 账号设置中退出所有设备并重新登录。</p></details>
@@ -1278,7 +1277,7 @@
         const show = () => {
           const p = S.preview, box = $('#planBox'), isGem = p && p.product === 'gemini';
           box.className = 'plan-reveal' + (p ? (p.ok ? ' ready' : ' bad') : '');
-          box.innerHTML = `<span>${isGem ? '认证项目' : '升级套餐'}</span><strong>${esc(p ? (p.ok ? p.plan_label : '兑换码暂时不可用') : '输入兑换码后会自动识别升级套餐')}</strong>${p && p.ok ? '<small class="ok-tip">✓ 兑换码已确认可用</small>' : ''}`;
+          box.innerHTML = `<span>${isGem ? '认证项目' : '升级套餐'}</span><strong>${esc(p ? (p.ok ? p.plan_label : '兑换码暂时不可用') : '输入兑换码自动识别升级套餐')}</strong>${p && p.ok ? '<small class="ok-tip">✓ 兑换码已确认可用</small>' : ''}`;
           next.innerHTML = `${isGem ? '继续，粘贴认证链接' : '继续，验证账号'} ${I('arrow', 17)}`;
           const un = $('#underNote');
           if (un) un.textContent = isGem ? '下一步，复制并粘贴 SheerID 学生认证链接。' : '下一步，点击跳转链接获取并验证账号 Token。';
@@ -1355,7 +1354,7 @@
             <li class="gstep">
               <div class="gnum">2</div><h3>按键盘 F12</h3>
               <p>在 ${g.host} 页面上按 <b>F12</b>，页面右边或下面会弹出「开发者工具」。</p>
-              <div class="ill ill-keys"><span class="key big">F12</span><small>按不出来？试试</small><div><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">I</span></div><small>苹果电脑：<span class="key">⌥ Option</span>+<span class="key">⌘ Cmd</span>+<span class="key">I</span></small></div>
+              <div class="ill ill-keys"><span class="key big">F12</span><small>按不出来？试试</small><div><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">I</span></div><small>Mac：<span class="key">⌥Opt</span>+<span class="key">⌘Cmd</span>+<span class="key">I</span></small></div>
             </li>
             <li class="gstep">
               <div class="gnum">3</div><h3>点 Application → Cookies</h3>

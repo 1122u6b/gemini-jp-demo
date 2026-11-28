@@ -7,9 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="shared.js"></script>
-  <script src="icons.js"></script>
   <style>
+    :root {
+      --bg: #F6F5F0; --glass: rgba(255,255,255,0.84); --glass-strong: #FFFFFF; --glass-line: rgba(255,255,255,0.78);
+      --line: #DFDDD3; --line-soft: #ECEAE2; --text: #181B19; --text-2: #4E5651; --muted: #7C857F;
+      --primary: #116A50; --primary-soft: rgba(17,106,80,0.11); --ok: #159664;
+      --shadow: 0 16px 38px rgba(15,23,20,0.07), 0 1px 2px rgba(15,23,20,0.04);
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -36,29 +40,31 @@
       max-width: 1220px; margin: 0 auto; padding: 0 20px; height: 64px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .dj-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .dj-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; flex-shrink: 0; }
     .dj-logo-mark {
       width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+      display: grid; place-items: center; font-weight: 900; font-size: 13.5px; flex-shrink: 0;
       box-shadow: 0 6px 14px var(--primary-soft);
     }
     [data-theme="dark"] .dj-logo-mark { color: #0c1310; }
     .dj-logo i { color: var(--primary); font-style: normal; }
 
-    .dj-menu { display: flex; align-items: center; gap: 4px; }
+    .dj-menu { display: flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
     .dj-menu button {
       padding: 7px 13px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-2);
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s;
+      display: inline-flex; align-items: center; gap: 6px; transition: background-color 0.16s, color 0.16s;
+      white-space: nowrap; flex-shrink: 0;
     }
     .dj-menu button:hover { background: var(--line-soft); color: var(--text); }
     .dj-menu button.on { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
 
-    .dj-actions { display: flex; align-items: center; gap: 8px; }
+    .dj-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
     .act-pill {
       height: 36px; padding: 0 13px; border-radius: 999px;
       background: var(--glass-strong); border: 1px solid var(--line);
       font-size: 13px; font-weight: 600; color: var(--text-2);
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s; position: relative;
+      display: inline-flex; align-items: center; gap: 6px; transition: background-color 0.16s, border-color 0.16s, color 0.16s; position: relative;
+      white-space: nowrap; flex-shrink: 0;
     }
     .act-pill:hover { border-color: var(--primary); color: var(--text); }
     .act-pill.pri { background: var(--primary); color: #fff; border-color: transparent; font-weight: 700; }
@@ -113,12 +119,12 @@
       backdrop-filter: blur(6px);
     }
     .hb-kicker i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; }
-    .hero-banner h1 { font-size: clamp(24px, 3vw, 35px); font-weight: 800; line-height: 1.16; letter-spacing: -0.025em; max-width: 17em; }
-    .hero-banner p { margin-top: 8px; font-size: 14.5px; color: rgba(255,255,255,0.82); max-width: 42em; }
+    .hero-banner h1 { font-size: clamp(23px, 2.55vw, 31px); font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; }
+    .hero-banner p { margin-top: 8px; font-size: 14.5px; color: rgba(255,255,255,0.82); max-width: 44em; }
     .hb-btns { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
     .hb-btn-main {
       height: 38px; padding: 0 18px; border-radius: 999px; background: #fff; color: #111815;
-      font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .hb-btn-sub {
       height: 38px; padding: 0 15px; border-radius: 999px; background: rgba(255,255,255,0.14);
@@ -223,16 +229,16 @@
     }
     .pa-chip::after { content: ""; position: absolute; inset: 4px 6px; border: 1px solid rgba(100,70,15,0.35); border-radius: 2px; }
     .pa-wm { position: absolute; right: 12px; top: 34px; font-size: 64px; font-weight: 900; color: rgba(255,255,255,0.06); line-height: 1; pointer-events: none; }
-    .pa-mid { position: relative; z-index: 2; margin: 10px 0 8px; }
-    .pa-region { font-size: 10.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.72); text-transform: uppercase; }
-    .pa-title { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; line-height: 1.25; }
+    .pa-mid { position: relative; z-index: 2; margin: 10px 0 8px; min-width: 0; }
+    .pa-region { font-size: 10.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.72); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pa-title { font-size: 16px; font-weight: 800; color: #fff; margin-top: 3px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pa-bot {
       position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;
       padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.18); font-size: 11px; color: rgba(255,255,255,0.84);
     }
 
-    .pcard-body { padding: 12px 8px 6px; display: flex; flex-direction: column; flex: 1; }
-    .pcard-title { font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--text); }
+    .pcard-body { padding: 12px 8px 6px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .pcard-title { font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pcard-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--muted); }
     .pcard-foot { margin-top: auto; padding-top: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
     .pcard-price b { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: -0.02em; }
@@ -407,6 +413,8 @@
     }
     @media (max-width: 600px) { .pgrid { grid-template-columns: 1fr; } .prow { grid-template-columns: 1fr auto; } .prow .hide-m { display: none; } }
   </style>
+  <script src="shared.js"></script>
+  <script src="icons.js"></script>
 </head>
 <body>
   <!-- 1:1 Dujiao-Next Storefront Top Navbar -->
@@ -431,7 +439,6 @@
         <button type="button" class="act-pill" data-nav="cart">
           <span data-ic="card"></span><span>购物车</span><span class="cart-cnt" id="cartCnt">1</span>
         </button>
-        <button type="button" class="act-pill" data-nav="guest">查订单</button>
         <button type="button" class="act-pill" data-nav="auth">登录</button>
         <button type="button" class="act-pill" id="themeBtn" title="切换浅色/深色">☀️</button>
       </div>
@@ -494,8 +501,8 @@
       document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, 15)));
 
       const BANNERS = [
-        { kicker: '实时库存联动 · 付款即发卡密', title: 'ChatGPT / Gemini / Claude 官方会员直充与自动发卡中心', sub: '免注册填邮箱秒收 CDK 凭证，配套零密码自助充值台 60 秒无损开通', btn: '立即选购 Plus 半价卡 →', target: 'gpt-plus' },
-        { kicker: '学生优惠核验 · 失败自动退码', title: 'Google Gemini Advanced 官方学生优惠 SheerID 一键核验', sub: '无需提供谷歌密码，粘贴认证链接自动过审，不通过 100% 退回兑换码', btn: '查看 Gemini 学生认证 →', target: 'gemini-stu' }
+        { kicker: '实时库存联动 · 付款即发卡密', title: 'ChatGPT / Gemini / Claude 官方会员自动发卡中心', sub: '免注册填邮箱秒收 CDK 凭证，配套零密码自助充值台 60 秒无损开通', btn: '立即选购 Plus 半价卡 →', target: 'gpt-plus' },
+        { kicker: '学生优惠核验 · 失败自动退码', title: 'Google Gemini 学生优惠 SheerID 一键自动核验', sub: '无需提供谷歌密码，粘贴认证链接自动过审，不通过 100% 退回兑换码', btn: '查看 Gemini 学生认证 →', target: 'gemini-stu' }
       ];
 
       const CATEGORIES = [
@@ -510,18 +517,20 @@
         {
           slug: 'gpt-plus', cat: 'openai', catName: 'OpenAI 专区', wm: 'GPT+', foil: 'foil-emerald',
           serial: 'PASS · GPT-PLUS', region: 'PH 半价 / US 全价多规格', flag: '🔥 镇店爆款',
+          cardTitle: 'ChatGPT Plus 直充通行证',
           title: 'ChatGPT Plus 官方会员直充卡密',
           desc: '支持老号无损续费与新号首月半价开通，官方正规订阅通道，对话记录 100% 保留。',
           skus: [
             { name: '菲律宾区 · 首月半价 CDK', badge: '🔥 5折爆款', desc: '需账号具备官方首月 50% 资格（可先免费预检）', price: 120.00, orig: 168.00, stock: 96, foil: 'foil-emerald', tag: 'PLUS 半价' },
             { name: '美区官方 · 标准月卡直充', badge: '不限资格通用', desc: '老号续费或无半价资格账号通用，30天正规账单', price: 138.00, orig: 168.00, stock: 88, foil: 'foil-cobalt', tag: 'PLUS 月卡' },
-            { name: '美区 Plus · 独享成品号', badge: '到手即登', desc: '含全新独立邮箱与已开通 Plus 账号，支持改密绑 2FA', price: 149.00, orig: 188.00, stock: 34, foil: 'foil-obsidian', tag: 'PRO 独享号' }
+            { name: '美区 Plus · 独享成品号', badge: '到手即登', desc: '全新独立邮箱已开 Plus，支持改密与 2FA', price: 149.00, orig: 188.00, stock: 34, foil: 'foil-obsidian', tag: 'PRO 独享号' }
           ]
         },
         {
           slug: 'codex-pack', cat: 'openai', catName: 'OpenAI 专区', wm: '5X', foil: 'foil-obsidian',
           serial: 'TOKEN · CODEX-5X', region: 'DEV · 高频研发扩容', flag: '⚡ 自动秒发',
-          title: 'ChatGPT Team 协作席位 / Codex 5x 扩容包',
+          cardTitle: 'ChatGPT Team 协作席位',
+          title: 'ChatGPT Team 席位 / Codex 扩容包',
           desc: '正规企业工作区受邀加入，数据默认不用于训练，享有更高 o3 与 Codex 并发上限。',
           skus: [
             { name: 'Team 独立席位 · 30天', badge: '满5人封车', desc: '填入自有邮箱秒收官方工作区邀请', price: 88.00, orig: 128.00, stock: 24, foil: 'foil-obsidian', tag: 'TEAM 席位' },
@@ -531,7 +540,8 @@
         {
           slug: 'gemini-stu', cat: 'gemini', catName: 'Gemini 专区', wm: 'PRO', foil: 'foil-cobalt',
           serial: 'VERIFY · GEMINI-AI', region: 'US · 官方学生优惠核验', flag: '现货秒发',
-          title: 'Gemini Advanced 学生优惠 SheerID 自动认证卡密',
+          cardTitle: 'Gemini 学生资格核验码',
+          title: 'Gemini Advanced 学生优惠自动认证',
           desc: '一键完成 Google Gemini 官方学生资格核验，仅需粘贴 SheerID 链接，零密码接触，不过自动退码。',
           skus: [
             { name: 'Gemini 学生认证核验码（单次包过）', badge: '现货秒发', desc: '单规格自动隐藏多余选项，付款即发核验 CDK', price: 19.90, orig: 39.00, stock: 999, foil: 'foil-cobalt', tag: '学生认证' }
@@ -540,7 +550,8 @@
         {
           slug: 'claude-pro', cat: 'claude', catName: 'Claude 订阅', wm: '3.7', foil: 'foil-amber',
           serial: 'PASS · CLAUDE-PRO', region: 'US · 原生纯净住宅账单', flag: '30天质保',
-          title: 'Claude 3.7 Pro 个人号无损直充 / 独享成品号',
+          cardTitle: 'Claude 3.7 Pro 订阅卡',
+          title: 'Claude 3.7 Pro 无损直充 / 成品号',
           desc: '支持 Sonnet 深度推理与 Claude Code 终端编程，配套充值台自带 4 步 F12 获取凭证图文引导。',
           skus: [
             { name: 'Claude Pro 自有号直充 CDK · 30天', badge: '老号无损', desc: '按 4 步图示复制 sessionKey 自助秒充', price: 168.00, orig: 188.00, stock: 18, foil: 'foil-amber', tag: 'CLAUDE 直充' },
@@ -550,7 +561,8 @@
         {
           slug: 'super-grok', cat: 'grok', catName: 'Grok 会员', wm: 'X', foil: 'foil-teal',
           serial: 'PASS · SUPER-GROK', region: 'US · 官方正规卡台结算', flag: '自动发卡',
-          title: 'SuperGrok 官方个人会员月卡兑换码',
+          cardTitle: 'SuperGrok 官方会员卡',
+          title: 'SuperGrok 官方个人会员月卡',
           desc: '解锁 Grok 深度搜索与高配推理配额，支持自有账号自助提取 sso 凭证一键升级。',
           skus: [
             { name: 'SuperGrok 标准月卡 CDK · 30天', badge: '现货秒发', desc: '付款秒出 CDK，跳转充值台自助激活', price: 228.00, orig: 258.00, stock: 26, foil: 'foil-teal', tag: 'GROK 月卡' }
@@ -559,7 +571,7 @@
       ];
 
       const POSTS = [
-        { slug: 'ph-half', type: '专栏', date: '2026-11-28', title: '菲律宾区 ChatGPT Plus 首月 50% 半价资格自检与防坑指南', summary: '手把手教你在购买半价卡前 5 秒无损确认账号是否命中官方半价活动，避免买错规格。', body: '登录目标 ChatGPT 网页版后，打开 https://chatgpt.com/api/auth/session 复制全部内容粘贴到本站预检弹窗或充值站「Plus 半价资格」页即可只读确认是否具备 491.07 PHP 首月半价资格。' },
+        { slug: 'ph-half', type: '专栏', date: '2026-11-28', title: '菲律宾区 ChatGPT Plus 半价资格自检指南', summary: '手把手教你在购买半价卡前 5 秒无损确认账号是否命中官方半价活动，避免买错规格。', body: '登录目标 ChatGPT 网页版后，打开 https://chatgpt.com/api/auth/session 复制全部内容粘贴到本站预检弹窗或充值站「Plus 半价」页即可只读确认是否具备 491.07 PHP 首月半价资格。' },
         { slug: '2fa-guide', type: '教程', date: '2026-11-26', title: '成品号谷歌两步验证 (2FA) 密钥使用与动态验证码生成教程', summary: '拿到「邮箱----密码----32位密钥」后无需下载 App，直接在配套充值站 2FA 工具秒算 6 位验证码。', body: '复制卡密中的整串字符粘贴到配套充值站顶部「2FA 验证码」页面，浏览器本地自动提取 32 位 Base32 密钥并每 30 秒算出最新 6 位数字验证码。' },
         { slug: 'gemini-sheerid', type: '教程', date: '2026-11-25', title: 'Google Gemini 学生优惠 SheerID 链接获取三步实操图解', summary: '切记跳转到 services.sheerid.com 后不要手动点提交，直接复制地址栏整条链接去充值站过审。', body: '打开 one.google.com/ai-student 点击验证资格，跳转到 SheerID 初始填表页时复制地址栏完整网址粘贴到充值站即可全自动过审。' },
         { slug: 'stock-sync', type: '公告', date: '2026-11-28', title: '全站已接入自助充值站 2 分钟级动态库存同步，拍下即发无需问客服', summary: '所有显示有货的规格均为实时可开库存，付款后 5 秒内自动弹出齿孔卡密凭条。', body: '商城与底层直充引擎每 2 分钟自动校对卡台可用额度与仓库余量，付款回调确认后秒级签发兑换码。' }
@@ -606,7 +618,7 @@
             </div>
             <div class="pa-mid">
               <div class="pa-region mono">${esc(p.region)}</div>
-              <div class="pa-title">${esc(skuOverride ? sku.name : p.title)}</div>
+              <div class="pa-title">${esc(skuOverride ? sku.name : (p.cardTitle || p.title))}</div>
             </div>
             <div class="pa-bot mono">
               <span>⚡ ${esc(sku.tag)}</span>
@@ -1211,7 +1223,8 @@
 
       window.__onSuiteSync = (db) => {
         const nm = db.shopName || 'NovaPass 数字商店';
-        $('#brandMark').textContent = nm.slice(0, 2).toUpperCase();
+        const caps = (nm.match(/[A-Z]/g) || []).join('');
+        $('#brandMark').textContent = (caps.length >= 2 ? caps.slice(0, 2) : nm.slice(0, 2)).toUpperCase();
         $('#brandText').textContent = nm;
         $('#themeBtn').textContent = db.theme === 'dark' ? '🌙' : '☀️';
         render();
