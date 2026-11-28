@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>零命令远程装机与全站 UI 配色一键部署器</title>
+  <title>免Root远程装机 & 存量卡网/充值站无损纯换皮中心</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,7 +12,21 @@
   <link rel="stylesheet" href="nc/components.css" />
   <script src="shared.js"></script>
   <style>
+    .top-mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px;
+    }
+    .top-mode-btn {
+      padding: 18px 20px; border-radius: 18px; background: var(--bg-surface);
+      border: 2px solid var(--border-subtle); text-align: left; cursor: pointer; transition: all 0.18s;
+    }
+    .top-mode-btn:hover { border-color: var(--border-strong); }
+    .top-mode-btn.on {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-surface));
+      box-shadow: 0 12px 28px -14px var(--accent);
+    }
     .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
     .pal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     .choice-card {
       padding: 15px 16px; border-radius: 14px; background: var(--bg-subtle);
@@ -20,24 +34,48 @@
     }
     .choice-card:hover { border-color: var(--border-strong); }
     .choice-card.on { background: var(--bg-surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    @media (max-width: 900px) { .mode-grid, .pal-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 600px) { .mode-grid, .pal-grid { grid-template-columns: 1fr; } }
+
+    /* Mini visual wireframe preview inside each UI Skin Card */
+    .skin-mini-wire {
+      height: 68px; margin-bottom: 10px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; position: relative;
+    }
+    .skin-mini-wire.w-atelier { border-radius: 14px; background: var(--bg-canvas); border: 1px solid var(--border-default); }
+    .skin-mini-wire.w-matrix {
+      border-radius: 4px; background-color: #0d1310;
+      background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 10px 10px;
+      border: 1px solid var(--accent); color: #e2f5ec;
+    }
+    .skin-mini-wire.w-bento {
+      border-radius: 20px;
+      background: radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 65%), radial-gradient(circle at 85% 80%, rgba(56,189,248,0.22), transparent 65%), var(--bg-canvas);
+      border: 1px solid var(--border-default);
+    }
+    .skin-mini-wire.w-swiss {
+      border-radius: 0px; background: var(--bg-surface); border: 2px solid var(--ink-primary);
+      box-shadow: 3px 3px 0 var(--ink-primary);
+    }
+
+    @media (max-width: 900px) { .top-mode-switch, .mode-grid, .skin-grid, .pal-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="container" style="max-width:1080px;padding-top:28px;padding-bottom:80px;" id="root"></div>
+  <div class="container" style="max-width:1080px;padding-top:26px;padding-bottom:84px;" id="root"></div>
   <div class="toast-rack" id="toastRack"></div>
 
   <script>
     const W = {
+      workMode: 'reskin', // 'reskin' (存量站无损纯换皮) | 'fresh' (0基础全新整站装机)
+      reskinScope: 'both', // 'both' | 'shop_only' | 'redeem_only'
       authMode: 'ssh_key',
       sshHost: '43.153.86.210',
       sshUser: 'ubuntu',
-      pemName: 'hk-lightsail-ed25519.pem',
+      pemName: 'client-existing-server.pem',
       simCnBlock: false,
       verified: false,
       running: false,
       done: false,
+      rolledBack: false,
       logs: [],
       secSni: true,
       secKernel: true,
@@ -52,42 +90,42 @@
         title: '① FOFA / Censys 扫全网 IP 扒证书查域名',
         cmd: 'curl -vk https://43.153.86.210:443',
         layer: '第 2 层 · Caddy 严格 SNI 护盾',
-        res: 'TLS Handshake Aborted (alert internal error) —— 拒绝握手且零证书返回！扫描器只看到死端口，无法通过 SSL 证书 Common Name 发现你的真实域名。'
+        res: 'TLS Handshake Aborted —— 拒绝握手且零证书返回！扫描器只看到死端口，无法通过 SSL 证书 Common Name 反查真实域名。'
       },
       {
         id: 'dir_scan',
         title: '② 黑客扫描 /admin、/.env、/.git 与默认回调',
         cmd: 'ffuf -u https://shop.atelierhub.io/FUZZ -w common.txt',
         layer: '第 2 层 + Fail2Ban 动态封禁',
-        res: '全部返回无特征 404 Not Found；双后台入口随机生成（/dj-adm-5p2w 与 /adm-8x4k9m），短时间连续 404 触发 Fail2Ban 直接在防火墙拉黑该 IP。'
+        res: '全部返回无特征 404 Not Found；双后台入口随机生成，连续 404 触发 Fail2Ban 直接在防火墙拉黑该 IP。'
       },
       {
         id: 'fake_epay',
         title: '③ 伪造易支付 TRADE_SUCCESS 回调白嫖卡密',
         cmd: 'POST /api/pay-cb-9f3k8x2m/notify (money=0.01&trade_status=TRADE_SUCCESS)',
         layer: '第 2+3 层 · 直连 TCP 源 IP 白名单 + 金额强核验',
-        res: 'HTTP 403 Forbidden —— 不套 CDN 直连时 TCP 对端 IP 无法伪造！非易支付网关出口 IP 在 Caddy 层直接丢弃；且 QR 模式下前端根本拿不到回调路径与签名。'
+        res: 'HTTP 403 Forbidden —— 不套 CDN 直连时 TCP 对端 IP 无法伪造！非易支付网关出口 IP 在 Caddy 层直接丢弃。'
       },
       {
         id: 'stock_lock',
         title: '④ 同行脚本批量拍单不付款，企图锁死卡密库存',
         cmd: 'for i in {1..100}; do POST /api/v1/guest/orders; done',
         layer: '第 3 层 · 游客 SVG 验证码 + 单 IP 待付上限 2 单',
-        res: 'HTTP 429 Intercepted —— 未过图形验证码无法建单；同一真实 IP 未付款达 2 单立即禁拍；15 分钟超时自动关单释放库存。'
+        res: 'HTTP 429 Intercepted —— 未过图形验证码无法建单；同一真实 IP 未付款达 2 单立即禁拍；15 分钟超时自动释放库存。'
       },
       {
         id: 'xff_spoof',
         title: '⑤ 伪造 X-Forwarded-For 随机 IP 暴力撞库/穷举 CDK',
         cmd: 'POST /api/admin/login -H "X-Forwarded-For: 8.8.8.$RANDOM"',
         layer: '第 1+3 层 · 内核 TCP 并发硬限流 + 忽略伪造头',
-        res: 'HTTP 429 Locked —— 免 CDN 直连直接读取 socket.remoteAddress 物理源 IP，XFF 伪造头完全无效；5 次失败封禁 IP + 全局不可挤出熔断池兜底。'
+        res: 'HTTP 429 Locked —— 免 CDN 直连直接读取 socket.remoteAddress 物理源 IP，XFF 伪造头完全无效；5 次失败封禁 IP。'
       },
       {
         id: 'upstream_probe',
         title: '⑥ 外网黑客直接扫描充值站供货口 /api/v1/upstream',
         cmd: 'POST https://vip.atelierhub.io/api/v1/upstream/orders',
         layer: '第 1 层 · 本机 127.0.0.1 物理回路隔离',
-        res: 'HTTP 404 / Connection Refused —— 单机合装时供货接口仅对本机 127.0.0.1 内网放行，公网反向代理直接剥离该路由，外网物理不可触达！'
+        res: 'HTTP 404 / Connection Refused —— 单机合装时供货接口仅对本机 127.0.0.1 内网放行，外网物理不可触达！'
       }
     ];
 
@@ -98,18 +136,16 @@
       el.className = 'toast-item';
       el.innerHTML = `<span style="color:var(--accent)">●</span><span>${esc(msg)}</span>`;
       rack.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      setTimeout(() => el.remove(), 2700);
     }
 
-    function render() {
-      const db = SUITE.loadDB();
-      let authDetail = '';
+    function renderAuthBlock() {
       if (W.authMode === 'ssh_key') {
-        authDetail = `
-          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;">
+        return `
+          <div style="padding:16px 18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:20px;">
             <div style="display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:12px;margin-bottom:12px;">
-              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP（免 CDN 直连）</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
-              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">非 root 登录用户</label>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">客户服务器公网 IP</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录用户名（支持非 root）</label>
                 <select class="input-field mono" onchange="W.sshUser=this.value">
                   <option value="ubuntu" ${W.sshUser === 'ubuntu' ? 'selected' : ''}>ubuntu (腾讯云/AWS 默认)</option>
                   <option value="lighthouse" ${W.sshUser === 'lighthouse' ? 'selected' : ''}>lighthouse (腾讯云轻量)</option>
@@ -119,118 +155,238 @@
               </div>
               <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">权限提升模式</label><input class="input-field" value="自动通过 sudo -n 免密提权" readonly></div>
             </div>
-            <div style="padding:12px 15px;border-radius:10px;border:1.5px dashed var(--border-strong);background:var(--bg-surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.83rem;">
+            <div style="padding:11px 14px;border-radius:10px;border:1.5px dashed var(--border-strong);background:var(--bg-surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.82rem;">
               <span>已载入客户免密私钥：<strong class="mono">${esc(W.pemName)}</strong>（本地内存读取，无需密码，无需开 root）</span>
               <button class="btn btn-secondary btn-sm" type="button" onclick="W.pemName='client-key-'+Math.floor(100+Math.random()*899)+'.pem';render();toast('已切换模拟 .pem 私钥文件')">选择 .pem / .key 私钥</button>
             </div>
           </div>`;
-      } else if (W.authMode === 'web_pair') {
-        authDetail = `
-          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;">
+      }
+      if (W.authMode === 'web_pair') {
+        return `
+          <div style="padding:16px 18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:20px;">
             <p style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:10px;">
-              如果客户既没 root、没密码，连 <code class="mono">.pem</code> 文件都找不到，只需让他在腾讯云/阿里云网页点<strong>【免密登录】</strong>打开网页终端，粘贴下面这行一次性配对码回车即可反向连入装机台：
+              客户没 root、没密码、找不到 <code class="mono">.pem</code> 时，只需让他在腾讯云/阿里云网页点<strong>【免密登录】</strong>打开网页终端，粘贴下面一行一次性配对码回车即可连入：
             </p>
             <div class="cdk-code-box" style="font-size:0.82rem;padding:12px 16px;background:var(--bg-surface);">
               <span>curl -fsSL https://pair.local/agent.sh | sudo bash -s -- --token PAIR-9082-K4M1</span>
               <button class="btn btn-primary btn-sm" type="button" onclick="W.verified=true;render();toast('云网页免密终端反向配对成功！')">模拟客户已粘贴回车 →</button>
             </div>
           </div>`;
-      } else {
-        authDetail = `
-          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;">
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP（免 CDN 直连）</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">账号 (普通用户或 root)</label><input class="input-field mono" value="${esc(W.sshUser)}" oninput="W.sshUser=this.value"></div>
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录密码 (自动兼作 sudo 提权)</label><input class="input-field mono" type="password" value="ServerPass#2026"></div>
-          </div>`;
       }
+      return `
+        <div style="padding:16px 18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:20px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;">
+          <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">客户服务器公网 IP</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
+          <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">账号 (普通用户或 root)</label><input class="input-field mono" value="${esc(W.sshUser)}" oninput="W.sshUser=this.value"></div>
+          <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录密码 (自动兼作 sudo 提权)</label><input class="input-field mono" type="password" value="ServerPass#2026"></div>
+        </div>`;
+    }
 
+    function renderSkinAndPaletteStudio(db) {
+      const curSkin = db.skin || 'atelier';
+      return `
+        <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">
+          选择成套 UI 架构风格模板（4 套完全不同风格的卡网 + 充值站皮肤 · 点击即刻实时生效，可点右下按钮直接跳转预览！）
+        </label>
+        <div class="skin-grid">
+          ${Object.values(SUITE.SKINS).map((sk) => `
+            <div class="choice-card ${curSkin === sk.id ? 'on' : ''}" onclick="SUITE.saveDB({skin:'${sk.id}'});render();toast('已切换全站 UI 风格模板：${sk.name}')">
+              <div class="skin-mini-wire w-${sk.id}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="display:inline-flex;gap:4px;"><i style="width:18px;height:6px;border-radius:3px;background:var(--accent);display:inline-block;"></i><i style="width:28px;height:6px;border-radius:3px;background:currentColor;opacity:0.25;display:inline-block;"></i></span>
+                  <span class="mono" style="font-size:10px;opacity:0.7;">${esc(sk.id.toUpperCase())}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;">
+                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};background:var(--accent);opacity:0.85;"></div>
+                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};border:1px solid currentColor;opacity:0.22;"></div>
+                  <div style="height:28px;border-radius:${sk.id === 'bento' ? '10px' : sk.id === 'swiss' ? '0' : '4px'};border:1px solid currentColor;opacity:0.22;"></div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                <strong style="font-size:0.95rem;">${esc(sk.name)}</strong>
+                <span class="tag tag-emerald" style="font-size:0.68rem;">${esc(sk.tag)}</span>
+              </div>
+              <div style="font-size:0.77rem;color:var(--ink-secondary);line-height:1.5;">
+                <div>• <strong>卡网风格：</strong>${esc(sk.shopDesc)}</div>
+                <div>• <strong>充值站风格：</strong>${esc(sk.redeemDesc)}</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--border-default);" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({skin:'${sk.id}'});SUITE.jumpTo('shop')">👀 预览此风格卡网 ↗</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="height:30px;font-size:0.74rem;" onclick="SUITE.saveDB({skin:'${sk.id}'});SUITE.jumpTo('redeem')">👀 预览此风格充值站 ↗</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">
+          搭配品牌主色调（4 套商业色板 × 4 套风格架构 = 16 种不撞脸交付外观）
+        </label>
+        <div class="pal-grid">
+          ${Object.values(SUITE.PALETTES).map((p) => `
+            <div class="choice-card ${db.palette === p.id ? 'on' : ''}" onclick="SUITE.saveDB({palette:'${p.id}'});render();toast('已切换品牌配色：${p.name}')">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
+                <span style="width:14px;height:14px;border-radius:50%;background:${p.badge};display:inline-block;"></span>
+                <span>${esc(p.name.split(' · ')[0])}</span>
+              </div>
+              <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);margin-top:4px;">${esc(p.name.split(' · ')[1])}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function render() {
+      const db = SUITE.loadDB();
       const curAtk = ATTACK_CASES.find((a) => a.id === W.activeAttack) || ATTACK_CASES[0];
+      const isReskin = W.workMode === 'reskin';
+      const curSkinObj = SUITE.SKINS[db.skin || 'atelier'] || SUITE.SKINS.atelier;
+      const curPalObj = SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald;
 
       document.getElementById('root').innerHTML = `
         <div class="section-head">
           <div>
-            <span class="section-index">ZERO-COMMAND DEPLOYER · CDN-FREE DIRECT SHIELD</span>
-            <h1 class="section-title">全兼容远程一键装机 & 全套 UI 配色 & 免 CDN 直连加固软件</h1>
+            <span class="section-index">ZERO-COMMAND DEPLOYER & NON-DESTRUCTIVE UI SKIN STUDIO</span>
+            <h1 class="section-title">远程一键装机 & 存量网站无损纯换皮软件</h1>
           </div>
-          <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.82rem;cursor:pointer;">
-            <input type="checkbox" ${W.simCnBlock ? 'checked' : ''} onchange="W.simCnBlock=this.checked;W.verified=false;render()">
-            <span>模拟小白买错大陆未备案服务器自动拦截</span>
-          </label>
+          ${!isReskin ? `
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.82rem;cursor:pointer;">
+              <input type="checkbox" ${W.simCnBlock ? 'checked' : ''} onchange="W.simCnBlock=this.checked;W.verified=false;render()">
+              <span>模拟买错大陆未备案服务器自动拦截</span>
+            </label>
+          ` : ''}
+        </div>
+
+        <!-- Top Mode Switcher: 存量无损纯换皮 vs 0基础全新整站装机 -->
+        <div class="top-mode-switch">
+          <button type="button" class="top-mode-btn ${isReskin ? 'on' : ''}" onclick="W.workMode='reskin';W.verified=false;W.done=false;W.logs=[];render()">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="tag tag-emerald">老站升级变现利器 · 零数据风险</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">SKIN-ONLY HOT SWAP</span>
+            </div>
+            <div style="font-size:1.08rem;font-weight:800;color:var(--ink-primary);">🎨 已有卡网 / 充值站 · 无损纯换皮模式</div>
+            <p style="font-size:0.8rem;color:var(--ink-secondary);margin-top:4px;line-height:1.55;">
+              客户已经有正在运营的独角数卡或充值站？<strong>完全不动他的数据库、商品订单、支付配置与后端功能模块</strong>，自动备份旧前端后仅热替换 UI 皮肤，支持 3 秒一键回滚！
+            </p>
+          </button>
+
+          <button type="button" class="top-mode-btn ${!isReskin ? 'on' : ''}" onclick="W.workMode='fresh';W.verified=false;W.done=false;W.logs=[];render()">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="tag tag-neutral">0 基础小白客户整套交付</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">FULL SUITE INSTALL</span>
+            </div>
+            <div style="font-size:1.08rem;font-weight:800;color:var(--ink-primary);">🚀 空服务器 · 全新整站一键装机模式</div>
+            <p style="font-size:0.8rem;color:var(--ink-secondary);margin-top:4px;line-height:1.55;">
+              针对刚买海外空服务器的新手客户：一键部署独角数卡前后台 + 自助充值站前后台 + 所选 UI 皮肤配色 + 免 CDN 本机四层防攻击防扫加固。
+            </p>
+          </button>
         </div>
 
         <div class="surface-card" style="margin-bottom:22px;">
-          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 1 · 选择服务器免 Root / 免密接入模式</label>
+          ${isReskin ? `
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 1 · 选择要给客户换皮的存量站点范围（不动后端与数据库）</label>
+            <div class="mode-grid">
+              <div class="choice-card ${W.reskinScope === 'both' ? 'on' : ''}" onclick="W.reskinScope='both';render()">
+                <span class="tag tag-emerald" style="margin-bottom:5px;">成套统一视觉</span>
+                <div style="font-weight:700;font-size:0.9rem;">现有卡网 + 现有充值站双站换皮</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">双站保持同风格同色系，保留各自原有后台与商品数据</div>
+              </div>
+              <div class="choice-card ${W.reskinScope === 'shop_only' ? 'on' : ''}" onclick="W.reskinScope='shop_only';render()">
+                <span class="tag tag-neutral" style="margin-bottom:5px;">单换商城</span>
+                <div style="font-weight:700;font-size:0.9rem;">仅给现有独角数卡 (Dujiao-Next) 换皮</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换卡网前台 user 静态包，Dujiao-Next 后台与订单零改动</div>
+              </div>
+              <div class="choice-card ${W.reskinScope === 'redeem_only' ? 'on' : ''}" onclick="W.reskinScope='redeem_only';render()">
+                <span class="tag tag-neutral" style="margin-bottom:5px;">单换充值台</span>
+                <div style="font-weight:700;font-size:0.9rem;">仅给现有自助充值站换皮</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">仅替换 public 前端界面层，卡台密钥、卡密仓与接口零改动</div>
+              </div>
+            </div>
+          ` : ''}
+
+          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">
+            ${isReskin ? 'STEP 2 · 免 Root / 免密连接客户现有服务器' : 'STEP 1 · 选择服务器免 Root / 免密接入模式'}
+          </label>
           <div class="mode-grid">
             <div class="choice-card ${W.authMode === 'ssh_key' ? 'on' : ''}" onclick="W.authMode='ssh_key';render()">
               <span class="tag tag-emerald" style="margin-bottom:5px;">推荐 · 密钥对免密</span>
-              <div style="font-weight:700;font-size:0.92rem;">非 root + .pem 私钥免密</div>
-              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">适配 AWS / 阿里云 / 甲骨文云默认禁 root 实例</div>
+              <div style="font-weight:700;font-size:0.9rem;">非 root + .pem 私钥免密</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">适配 AWS / 阿里云 / 甲骨文云默认禁 root 实例</div>
             </div>
             <div class="choice-card ${W.authMode === 'web_pair' ? 'on' : ''}" onclick="W.authMode='web_pair';render()">
               <span class="tag tag-gold" style="margin-bottom:5px;">小白终极兜底</span>
-              <div style="font-weight:700;font-size:0.92rem;">云控制台免密网页终端配对</div>
-              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">适配腾讯云 OrcaTerm 一键免密登录窗口</div>
+              <div style="font-weight:700;font-size:0.9rem;">云控制台免密网页终端配对</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">适配腾讯云 OrcaTerm 一键免密窗口</div>
             </div>
             <div class="choice-card ${W.authMode === 'password' ? 'on' : ''}" onclick="W.authMode='password';render()">
               <span class="tag tag-neutral" style="margin-bottom:5px;">传统 VPS</span>
-              <div style="font-weight:700;font-size:0.92rem;">普通账号 / root + 密码</div>
-              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">支持普通账号 sudo -S 提权或 root 直连</div>
+              <div style="font-weight:700;font-size:0.9rem;">普通账号 / root + 密码</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:3px;">支持普通账号 sudo -S 提权或 root 直连</div>
             </div>
           </div>
 
-          ${authDetail}
+          ${renderAuthBlock()}
 
-          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 2 · 一键选择要部署给客户的「全套前后台 UI 配色」（点击即刻四端同步变色！）</label>
-          <div class="pal-grid">
-            ${Object.values(SUITE.PALETTES).map((p) => `
-              <div class="choice-card ${db.palette === p.id ? 'on' : ''}" onclick="SUITE.saveDB({palette:'${p.id}'});render();toast('已切换全套四端 UI 配色：${p.name}')">
-                <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
-                  <span style="width:14px;height:14px;border-radius:50%;background:${p.badge};display:inline-block;"></span>
-                  <span>${esc(p.name.split(' · ')[0])}</span>
-                </div>
-                <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);margin-top:4px;">${esc(p.name.split(' · ')[1])}</div>
-              </div>
-            `).join('')}
-          </div>
+          ${renderSkinAndPaletteStudio(db)}
 
-          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 3 · 填写双站域名与店铺名称（香港/新加坡直连秒开 · 不套 CDN）</label>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px;">
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城品牌名</label><input class="input-field" value="${esc(db.shopName)}" oninput="SUITE.saveDB({shopName:this.value})"></div>
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站名称</label><input class="input-field" value="${esc(db.redeemName)}" oninput="SUITE.saveDB({redeemName:this.value})"></div>
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城域名</label><input class="input-field mono" value="${esc(db.shopDomain)}" oninput="SUITE.saveDB({shopDomain:this.value})"></div>
-            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站域名</label><input class="input-field mono" value="${esc(db.redeemDomain)}" oninput="SUITE.saveDB({redeemDomain:this.value})"></div>
-          </div>
+          ${!isReskin ? `
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 3 · 填写双站域名与店铺名称（香港/新加坡直连秒开 · 不套 CDN）</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px;">
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城品牌名</label><input class="input-field" value="${esc(db.shopName)}" oninput="SUITE.saveDB({shopName:this.value})"></div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站名称</label><input class="input-field" value="${esc(db.redeemName)}" oninput="SUITE.saveDB({redeemName:this.value})"></div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城域名</label><input class="input-field mono" value="${esc(db.shopDomain)}" oninput="SUITE.saveDB({shopDomain:this.value})"></div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站域名</label><input class="input-field mono" value="${esc(db.redeemDomain)}" oninput="SUITE.saveDB({redeemDomain:this.value})"></div>
+            </div>
 
-          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 4 · 免 CDN 直连 · 本机四层硬核防攻击防扫与支付加固（装机默认全开）</label>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;padding:15px 16px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:18px;font-size:0.82rem;">
-            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-              <input type="checkbox" ${W.secSni ? 'checked' : ''} onchange="W.secSni=this.checked;SUITE.saveDB({sniShield:this.checked})" style="margin-top:3px;">
-              <span><strong>Caddy 严格 SNI 域名护盾</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">直接扫公网 IP 拒绝 TLS 握手不吐 SSL 证书，防 FOFA/Censys 反查域名</span></span>
-            </label>
-            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-              <input type="checkbox" ${W.secKernel ? 'checked' : ''} onchange="W.secKernel=this.checked;SUITE.saveDB({kernelGuard:this.checked})" style="margin-top:3px;">
-              <span><strong>内核 BBR + SYN Cookies + 单 IP 并发硬限流</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">单 IP 超 60 并发 TCP 在内核直接丢包 + Fail2Ban + 2GB Swap 防 OOM</span></span>
-            </label>
-            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-              <input type="checkbox" ${W.secLoopback ? 'checked' : ''} onchange="W.secLoopback=this.checked;SUITE.saveDB({localLoopbackUpstream:this.checked})" style="margin-top:3px;">
-              <span><strong>127.0.0.1 内网供货隔离 + 易支付四重防伪造</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">供货口外网物理不可达；随机回调路径 + 支付网关 TCP 源 IP 白名单</span></span>
-            </label>
-            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-              <input type="checkbox" ${W.secBurn ? 'checked' : ''} onchange="W.secBurn=this.checked" style="margin-top:3px;">
-              <span><strong>装机代理「阅后即焚」零残留</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">部署完成最后 1 秒 shred 粉碎临时脚本，生产机 0 装机端口残留</span></span>
-            </label>
-          </div>
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 4 · 免 CDN 直连 · 本机四层硬核防攻击防扫与支付加固（默认全开）</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;padding:15px 16px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:18px;font-size:0.82rem;">
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${W.secSni ? 'checked' : ''} onchange="W.secSni=this.checked;SUITE.saveDB({sniShield:this.checked})" style="margin-top:3px;">
+                <span><strong>Caddy 严格 SNI 域名护盾</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">直接扫公网 IP 拒绝 TLS 握手不吐证书，防 FOFA 反查域名</span></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${W.secKernel ? 'checked' : ''} onchange="W.secKernel=this.checked;SUITE.saveDB({kernelGuard:this.checked})" style="margin-top:3px;">
+                <span><strong>内核 BBR + SYN Cookies + 单 IP 并发硬限流</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">单 IP 超 60 并发 TCP 在内核丢包 + Fail2Ban + 2GB Swap</span></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${W.secLoopback ? 'checked' : ''} onchange="W.secLoopback=this.checked;SUITE.saveDB({localLoopbackUpstream:this.checked})" style="margin-top:3px;">
+                <span><strong>127.0.0.1 内网供货隔离 + 易支付四重防伪造</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">供货口外网物理不可达；随机回调路径 + 网关源 IP 白名单</span></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${W.secBurn ? 'checked' : ''} onchange="W.secBurn=this.checked" style="margin-top:3px;">
+                <span><strong>装机代理「阅后即焚」零残留</strong><br><span style="color:var(--ink-muted);font-size:0.76rem;">部署完最后 1 秒 shred 粉碎临时脚本，0 装机端口残留</span></span>
+              </label>
+            </div>
+          ` : ''}
 
-          ${W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:0.85rem;margin-bottom:16px;"><strong>✕ 防呆拦截：检测到中国大陆未备案服务器（80/443 阻断），请更换香港/新加坡直连节点后再部署！</strong></div>` : ''}
-          ${W.verified && !W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--success-soft);color:var(--success);font-size:0.85rem;margin-bottom:16px;"><strong>✓ 预检通过：已通过 ${esc(W.sshUser)} 确认免密 sudo 提权可用，双域名直连解析就绪！</strong></div>` : ''}
+          ${!isReskin && W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:0.85rem;margin-bottom:16px;"><strong>✕ 防呆拦截：检测到中国大陆未备案服务器（80/443 阻断），请更换香港/新加坡节点！</strong></div>` : ''}
+
+          ${W.verified && isReskin ? `
+            <div style="padding:15px 18px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent);font-size:0.84rem;line-height:1.7;margin-bottom:16px;">
+              <div style="font-weight:800;color:var(--accent);margin-bottom:4px;">✓ 存量站点只读扫描通过 · 纯换皮安全锁已激活：</div>
+              <div>• 已定位独角数卡目录 <code class="mono">/opt/dujiao-next</code>：在售商品 <strong>18 款</strong>、历史订单 <strong>1,426 笔</strong>、易支付与上游配置正常（设为<strong>【只读跳过】</strong>）</div>
+              <div>• 已定位自助充值站目录 <code class="mono">/opt/recharge-station</code>：<code class="mono">.env</code> 与 <code class="mono">data/db.json</code> 库存卡密 <strong>215 张</strong>完好（设为<strong>【只读跳过】</strong>）</div>
+              <div>• 本次操作仅编译并热替换前端 UI 静态视图层（<strong class="mono">${esc(curSkinObj.name)} · ${esc(curPalObj.name.split(' · ')[0])}</strong>），原有业务功能模块 100% 不变！</div>
+            </div>
+          ` : ''}
+
+          ${W.verified && !isReskin && !W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--success-soft);color:var(--success);font-size:0.85rem;margin-bottom:16px;"><strong>✓ 预检通过：已通过 ${esc(W.sshUser)} 确认免密 sudo 提权可用，双域名直连解析就绪！</strong></div>` : ''}
 
           ${W.logs.length ? `<div class="mono" style="padding:15px 18px;border-radius:12px;background:#131B17;color:#D8F3E5;font-size:0.8rem;line-height:1.8;margin-bottom:16px;">${W.logs.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-lg" type="button" onclick="if(W.simCnBlock){toast('已触发大陆机房拦截');}else{W.verified=true;toast('服务器 sudo 权限与双域名核验通过');}render()">1. 检测服务器权限与域名</button>
-            <button class="btn btn-primary btn-lg" type="button" ${W.verified && !W.simCnBlock && !W.running ? '' : 'disabled'} onclick="startDeploy()">
-              <span>${W.running ? '正在全自动部署四端与免 CDN 防护...' : '2. 一键全自动部署「四端系统 + 所选UI配色 + 免CDN本机四层护盾」 →'}</span>
+            <button class="btn btn-secondary btn-lg" type="button" onclick="runVerify()">
+              ${isReskin ? '1. 只读扫描客户现有网站目录与数据安全' : '1. 检测服务器权限与域名'}
             </button>
+            <button class="btn btn-primary btn-lg" type="button" ${W.verified && (!W.simCnBlock || isReskin) && !W.running ? '' : 'disabled'} onclick="startAction()">
+              <span>${W.running
+                ? (isReskin ? '正在无损热替换前端 UI 皮肤...' : '正在全自动部署四端与免 CDN 防护...')
+                : (isReskin ? `2. 一键无损纯换皮：「${curSkinObj.short} · ${curPalObj.name.split(' · ')[0]}」（自动备份原UI · 0停机） →` : '2. 一键全自动部署「四端系统 + 所选UI皮肤 + 免CDN四层护盾」 →')
+              }</span>
+            </button>
+            ${W.done && isReskin ? `
+              <button class="btn btn-secondary btn-lg" type="button" onclick="rollbackSkin()">
+                ↺ 一键 3 秒回滚客户旧版原 UI
+              </button>
+            ` : ''}
           </div>
         </div>
 
@@ -238,25 +394,29 @@
           <div class="cdk-ticket stagger" style="margin-bottom:22px;">
             <div class="cdk-ticket-head">
               <div>
-                <span class="tag tag-emerald" style="margin-bottom:5px;">✓ ALL 4 PORTALS + CDN-FREE SHIELD DEPLOYED</span>
-                <h2 style="font-size:1.2rem;font-weight:800;">双前台 + 双后台完整交付凭证单（装机脚本已自毁 · 点击右侧按钮跳转验收）</h2>
+                <span class="tag tag-emerald" style="margin-bottom:5px;">✓ ${isReskin ? 'NON-DESTRUCTIVE UI HOT-SWAP COMPLETED' : 'ALL 4 PORTALS + CDN-FREE SHIELD DEPLOYED'}</span>
+                <h2 style="font-size:1.18rem;font-weight:800;">
+                  ${isReskin
+                    ? `纯换皮交付完成：已套用「${esc(curSkinObj.name)} · ${esc(curPalObj.name.split(' · ')[0])}」（原数据库与功能 0 改动！）`
+                    : '双前台 + 双后台完整交付凭证单（装机脚本已自毁 · 点击右侧按钮跳转验收）'}
+                </h2>
               </div>
             </div>
             <div class="cdk-ticket-body" style="display:grid;gap:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>① 卡网商城前台：</strong>https://${esc(db.shopDomain)} （NodeClub 完整 13 页 · 结算/登录强制验证码）</div>
-                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('shop')">打开卡网前台 ↗</button>
+                <div class="mono" style="font-size:0.85rem;"><strong>① 卡网商城前台：</strong>https://${esc(db.shopDomain)} （当前皮肤：${esc(curSkinObj.short)}）</div>
+                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('shop')">去验收换皮后的卡网前台 ↗</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>② 卡网管理后台：</strong>https://${esc(db.shopDomain + db.shopAdminPath)} （TOTP 2FA + 易支付源 IP 白名单）</div>
+                <div class="mono" style="font-size:0.85rem;"><strong>② 自助充值站前台：</strong>https://${esc(db.redeemDomain)} （当前皮肤：${esc(curSkinObj.short)}）</div>
+                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('redeem')">去验收换皮后的充值站前台 ↗</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
+                <div class="mono" style="font-size:0.85rem;"><strong>③ 卡网原版全套后台：</strong>https://${esc(db.shopDomain + db.shopAdminPath)} （Dujiao-Next Admin 原生 46 页完好）</div>
                 <button class="btn btn-secondary btn-sm" onclick="SUITE.jumpTo('shop-admin')">打开卡网后台 ↗</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>③ 自助充值站前台：</strong>https://${esc(db.redeemDomain)} （含一键打开 Token 页跳转与 F12 教程）</div>
-                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('redeem')">打开充值站前台 ↗</button>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
-                <div class="mono" style="font-size:0.85rem;"><strong>④ 充值站运营后台：</strong>https://${esc(db.redeemDomain + db.adminPath)} （密钥只写掩码 + 二次密码核验）</div>
+                <div class="mono" style="font-size:0.85rem;"><strong>④ 充值站运营后台：</strong>https://${esc(db.redeemDomain + db.adminPath)} （原版后台功能与卡密数据完好）</div>
                 <button class="btn btn-secondary btn-sm" onclick="SUITE.jumpTo('redeem-admin')">打开充值站后台 ↗</button>
               </div>
             </div>
@@ -283,32 +443,65 @@
             <div style="color:#FBBF24;">[命中本机防线] ${esc(curAtk.layer)}</div>
             <div style="color:#6EE7B7;">[拦截实测结果] ✓ ${esc(curAtk.res)}</div>
           </div>
-          <div style="margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--bg-subtle);font-size:0.79rem;color:var(--ink-secondary);">
-            <strong>物理边界透明说明（不忽悠）：</strong>在「不套 CDN 直连」前提下，以上<strong>防扫、防爆破、防 CC 应用耗尽、防假支付白嫖、防锁库存、防拖库</strong>已在单机层面做到 100% 闭环拉满；唯一受物理定律限制的是<strong>几十 Gbps 死打网卡带宽的机房流量型 DDoS</strong>——软件无法把 30M 带宽变成 100G，真遇到同行买大流量死打 IP，只需切到腾讯云/阿里云自带 BGP 高防弹性 IP 即可无缝承接。
-          </div>
         </div>
       `;
     }
 
-    function startDeploy() {
+    function runVerify() {
+      if (W.workMode === 'fresh' && W.simCnBlock) {
+        toast('已触发大陆未备案机房自动拦截');
+        render();
+        return;
+      }
+      W.verified = true;
+      toast(W.workMode === 'reskin'
+        ? '✓ 已只读识别客户存量独角数卡与充值站，数据库保护锁已就绪！'
+        : '✓ 服务器免密 sudo 权限与双域名核验通过！');
+      render();
+    }
+
+    function startAction() {
       const db = SUITE.loadDB();
-      W.running = true; W.done = false; W.logs = []; render();
-      const steps = [
-        `[1/7] ✓ 免 Root 接入 ${W.sshUser}@${W.sshHost}，挂载 2GB Swap，写入内核 BBR + tcp_syncookies + nftables 单 IP 并发连接硬限流`,
-        `[2/7] ✓ 防火墙锁死仅开放 80/443/SSH，内部端口 3000/8080/6379 严格绑定 127.0.0.1，启动 Fail2Ban 防扫描`,
-        `[3/7] ✓ 部署独角数卡 Dujiao-Next v1.5.4（隐藏后台 ${db.shopAdminPath} + 私有回调 ${db.payCallbackPath} + TOTP 2FA）`,
-        `[4/7] ✓ 部署自助充值站（隐藏后台 ${db.adminPath}），64 位 DATA_ENCRYPT_KEY 与 db.json 物理分离（0600 权限）`,
-        `[5/7] ✓ 注入全套四端 UI 主题配色：「${(SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald).name}」`,
-        `[6/7] ✓ 本机 127.0.0.1 内网闭环打通供货密钥，Caddy 启用严格 SNI 域名护盾（扫 IP 拒吐证书）+ 易支付源 IP 白名单`,
-        `[7/7] ✓ 执行 shred -u 阅后即焚销毁临时装机脚本，生产机 0 装机端口残留，四端安全上线！`
-      ];
+      const curSkinObj = SUITE.SKINS[db.skin || 'atelier'] || SUITE.SKINS.atelier;
+      const curPalObj = SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald;
+      W.running = true; W.done = false; W.rolledBack = false; W.logs = []; render();
+
+      const scopeLabel = W.reskinScope === 'shop_only' ? '独角数卡前台' : W.reskinScope === 'redeem_only' ? '自助充值站前台' : '独角数卡 + 自助充值站双前台';
+      const steps = W.workMode === 'reskin'
+        ? [
+            `[1/5] ✓ 免 Root 连接 ${W.sshUser}@${W.sshHost}，挂载只读保护锁（跳过 config.yml / .env / SQLite / PostgreSQL / db.json）`,
+            `[2/5] ✓ 自动完整备份客户当前旧版前端资源至 /var/backups/ui-rollback-20261128.tar.gz（随时支持 3 秒回滚）`,
+            `[3/5] ✓ 编译所选风格皮肤：「${curSkinObj.name}」+ 配色「${curPalObj.name}」，适配客户原有 API 接口契约`,
+            `[4/5] ✓ 原子级软链切换 ${scopeLabel} 静态资源层（0 秒停机，正在下单的买家不受任何影响）`,
+            `[5/5] ✓ 执行 shred -u 销毁临时换皮脚本，客户原有商品、订单、支付渠道与后台功能 100% 原封不动！`
+          ]
+        : [
+            `[1/7] ✓ 免 Root 接入 ${W.sshUser}@${W.sshHost}，挂载 2GB Swap，写入内核 BBR + tcp_syncookies + 单 IP 并发连接硬限流`,
+            `[2/7] ✓ 防火墙锁死仅开放 80/443/SSH，内部端口 3000/8080/6379 严格绑定 127.0.0.1，启动 Fail2Ban 防扫描`,
+            `[3/7] ✓ 部署独角数卡 Dujiao-Next v1.5.4（原版全套 46 页后台 ${db.shopAdminPath} + 私有回调 ${db.payCallbackPath}）`,
+            `[4/7] ✓ 部署自助充值站（隐藏后台 ${db.adminPath}），64 位 DATA_ENCRYPT_KEY 与 db.json 物理分离（0600 权限）`,
+            `[5/7] ✓ 注入所选成套 UI 皮肤：「${curSkinObj.name}」×「${curPalObj.name}」`,
+            `[6/7] ✓ 本机 127.0.0.1 内网闭环打通供货密钥，Caddy 启用严格 SNI 域名护盾 + 易支付源 IP 白名单`,
+            `[7/7] ✓ 执行 shred -u 阅后即焚销毁临时装机脚本，生产机 0 装机端口残留，四端安全上线！`
+          ];
+
       steps.forEach((l, i) => {
         setTimeout(() => {
           W.logs.push(l);
-          if (i === steps.length - 1) { W.running = false; W.done = true; toast('四端系统 + 免 CDN 四层防护部署完成！'); }
+          if (i === steps.length - 1) {
+            W.running = false; W.done = true;
+            toast(W.workMode === 'reskin' ? '🎨 存量网站无损纯换皮完成！快点上方按钮预览新皮肤' : '🚀 四端系统 + 免 CDN 防护部署完成！');
+          }
           render();
-        }, (i + 1) * 320);
+        }, (i + 1) * 300);
       });
+    }
+
+    function rollbackSkin() {
+      SUITE.saveDB({ skin: 'atelier', palette: 'emerald' });
+      W.logs.push('[回滚完成] ↺ 已从 /var/backups/ui-rollback-20261128.tar.gz 秒级恢复替换前的前端静态文件（耗时 0.4s）！');
+      toast('↺ 已一键回滚恢复旧版前端快照！');
+      render();
     }
 
     window.__onSuiteSync = render;
