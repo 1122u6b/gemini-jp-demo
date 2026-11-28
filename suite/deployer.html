@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零命令远程装机与全站 UI 配色一键部署器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nc/tokens.css" />
+  <link rel="stylesheet" href="nc/animations.css" />
+  <link rel="stylesheet" href="nc/components.css" />
+  <script src="shared.js"></script>
+  <style>
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .pal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .choice-card {
+      padding: 15px 16px; border-radius: 14px; background: var(--bg-subtle);
+      border: 1.5px solid var(--border-subtle); cursor: pointer; transition: all 0.18s; text-align: left;
+    }
+    .choice-card:hover { border-color: var(--border-strong); }
+    .choice-card.on { background: var(--bg-surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    @media (max-width: 900px) { .mode-grid, .pal-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .mode-grid, .pal-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container" style="max-width:1080px;padding-top:28px;padding-bottom:80px;" id="root"></div>
+  <div class="toast-rack" id="toastRack"></div>
+
+  <script>
+    const W = {
+      authMode: 'ssh_key',
+      sshHost: '43.153.86.210',
+      sshUser: 'ubuntu',
+      pemName: 'hk-lightsail-ed25519.pem',
+      simCnBlock: false,
+      verified: false,
+      running: false,
+      done: false,
+      logs: []
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function toast(msg) {
+      const rack = document.getElementById('toastRack');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<span style="color:var(--accent)">●</span><span>${esc(msg)}</span>`;
+      rack.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function render() {
+      const db = SUITE.loadDB();
+      let authDetail = '';
+      if (W.authMode === 'ssh_key') {
+        authDetail = `
+          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;">
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:12px;margin-bottom:12px;">
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">非 root 登录用户</label>
+                <select class="input-field mono" onchange="W.sshUser=this.value">
+                  <option value="ubuntu" ${W.sshUser === 'ubuntu' ? 'selected' : ''}>ubuntu (腾讯云/AWS 默认)</option>
+                  <option value="lighthouse" ${W.sshUser === 'lighthouse' ? 'selected' : ''}>lighthouse (腾讯云轻量)</option>
+                  <option value="ec2-user" ${W.sshUser === 'ec2-user' ? 'selected' : ''}>ec2-user / debian</option>
+                  <option value="root" ${W.sshUser === 'root' ? 'selected' : ''}>root</option>
+                </select>
+              </div>
+              <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">权限提升模式</label><input class="input-field" value="自动通过 sudo -n 免密提权" readonly></div>
+            </div>
+            <div style="padding:12px 15px;border-radius:10px;border:1.5px dashed var(--border-strong);background:var(--bg-surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.83rem;">
+              <span>已载入客户免密私钥：<strong class="mono">${esc(W.pemName)}</strong>（本地内存读取，无需密码，无需开 root）</span>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="W.pemName='client-key-'+Math.floor(100+Math.random()*899)+'.pem';render();toast('已切换模拟 .pem 私钥文件')">选择 .pem / .key 私钥</button>
+            </div>
+          </div>`;
+      } else if (W.authMode === 'web_pair') {
+        authDetail = `
+          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;">
+            <p style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:10px;">
+              如果客户既没 root、没密码，连 <code class="mono">.pem</code> 文件都找不到，只需让他在腾讯云/阿里云网页点<strong>【免密登录】</strong>打开网页终端，粘贴下面这行配对码回车即可反向连入装机台：
+            </p>
+            <div class="cdk-code-box" style="font-size:0.82rem;padding:12px 16px;background:var(--bg-surface);">
+              <span>curl -fsSL https://pair.local/agent.sh | sudo bash -s -- --token PAIR-9082-K4M1</span>
+              <button class="btn btn-primary btn-sm" type="button" onclick="W.verified=true;render();toast('云网页免密终端反向配对成功！')">模拟客户已粘贴回车 →</button>
+            </div>
+          </div>`;
+      } else {
+        authDetail = `
+          <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:22px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;">
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP</label><input class="input-field mono" value="${esc(W.sshHost)}" oninput="W.sshHost=this.value"></div>
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">账号 (普通用户或 root)</label><input class="input-field mono" value="${esc(W.sshUser)}" oninput="W.sshUser=this.value"></div>
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录密码 (自动兼作 sudo 提权)</label><input class="input-field mono" type="password" value="ServerPass#2026"></div>
+          </div>`;
+      }
+
+      document.getElementById('root').innerHTML = `
+        <div class="section-head">
+          <div>
+            <span class="section-index">ZERO-COMMAND DEPLOYER & UI THEME STUDIO</span>
+            <h1 class="section-title">全兼容远程一键装机 & 全套前后台 UI 配色部署软件</h1>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.82rem;cursor:pointer;">
+            <input type="checkbox" ${W.simCnBlock ? 'checked' : ''} onchange="W.simCnBlock=this.checked;W.verified=false;render()">
+            <span>模拟小白买错大陆未备案服务器自动拦截</span>
+          </label>
+        </div>
+
+        <div class="surface-card" style="margin-bottom:22px;">
+          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 1 · 选择服务器免 Root / 免密接入模式</label>
+          <div class="mode-grid">
+            <div class="choice-card ${W.authMode === 'ssh_key' ? 'on' : ''}" onclick="W.authMode='ssh_key';render()">
+              <span class="tag tag-emerald" style="margin-bottom:5px;">推荐 · 密钥对免密</span>
+              <div style="font-weight:700;font-size:0.92rem;">非 root + .pem 私钥免密</div>
+              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">适配 AWS / 阿里云 / 甲骨文云默认禁 root 实例</div>
+            </div>
+            <div class="choice-card ${W.authMode === 'web_pair' ? 'on' : ''}" onclick="W.authMode='web_pair';render()">
+              <span class="tag tag-gold" style="margin-bottom:5px;">小白终极兜底</span>
+              <div style="font-weight:700;font-size:0.92rem;">云控制台免密网页终端配对</div>
+              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">适配腾讯云 OrcaTerm 一键免密登录窗口</div>
+            </div>
+            <div class="choice-card ${W.authMode === 'password' ? 'on' : ''}" onclick="W.authMode='password';render()">
+              <span class="tag tag-neutral" style="margin-bottom:5px;">传统 VPS</span>
+              <div style="font-weight:700;font-size:0.92rem;">普通账号 / root + 密码</div>
+              <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:3px;">支持普通账号 sudo -S 提权或 root 直连</div>
+            </div>
+          </div>
+
+          ${authDetail}
+
+          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 2 · 一键选择要部署给客户的「全套前后台 UI 配色」（点击即刻四端同步变色！）</label>
+          <div class="pal-grid">
+            ${Object.values(SUITE.PALETTES).map((p) => `
+              <div class="choice-card ${db.palette === p.id ? 'on' : ''}" onclick="SUITE.saveDB({palette:'${p.id}'});render();toast('已切换全套四端 UI 配色：${p.name}')">
+                <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
+                  <span style="width:14px;height:14px;border-radius:50%;background:${p.badge};display:inline-block;"></span>
+                  <span>${esc(p.name.split(' · ')[0])}</span>
+                </div>
+                <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);margin-top:4px;">${esc(p.name.split(' · ')[1])}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">STEP 3 · 填写双站域名与店铺名称（1 台服务器同时装好卡网 + 充值站 + 两个独立后台）</label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px;">
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城品牌名</label><input class="input-field" value="${esc(db.shopName)}" oninput="SUITE.saveDB({shopName:this.value})"></div>
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站名称</label><input class="input-field" value="${esc(db.redeemName)}" oninput="SUITE.saveDB({redeemName:this.value})"></div>
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">卡网商城域名</label><input class="input-field mono" value="${esc(db.shopDomain)}" oninput="SUITE.saveDB({shopDomain:this.value})"></div>
+            <div><label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助充值站域名</label><input class="input-field mono" value="${esc(db.redeemDomain)}" oninput="SUITE.saveDB({redeemDomain:this.value})"></div>
+          </div>
+
+          ${W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:0.85rem;margin-bottom:16px;"><strong>✕ 防呆拦截：检测到中国大陆未备案服务器（80/443 阻断），请更换香港/新加坡节点后再部署！</strong></div>` : ''}
+          ${W.verified && !W.simCnBlock ? `<div style="padding:14px 16px;border-radius:12px;background:var(--success-soft);color:var(--success);font-size:0.85rem;margin-bottom:16px;"><strong>✓ 预检通过：已通过 ${esc(W.sshUser)} 确认免密 sudo 提权可用，双域名 DNS 解析就绪！</strong></div>` : ''}
+
+          ${W.logs.length ? `<div class="mono" style="padding:15px 18px;border-radius:12px;background:#131B17;color:#D8F3E5;font-size:0.8rem;line-height:1.8;margin-bottom:16px;">${W.logs.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-lg" type="button" onclick="if(W.simCnBlock){toast('已触发大陆机房拦截');}else{W.verified=true;toast('服务器 sudo 权限与双域名核验通过');}render()">1. 检测服务器权限与域名</button>
+            <button class="btn btn-primary btn-lg" type="button" ${W.verified && !W.simCnBlock && !W.running ? '' : 'disabled'} onclick="startDeploy()">
+              <span>${W.running ? '正在全自动部署四端系统...' : '2. 一键全自动部署「双前台 + 双独立后台 + 所选UI配色」 →'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${W.done ? `
+          <div class="cdk-ticket stagger">
+            <div class="cdk-ticket-head">
+              <div>
+                <span class="tag tag-emerald" style="margin-bottom:5px;">✓ ALL 4 PORTALS DEPLOYED SUCCESSFULLY</span>
+                <h2 style="font-size:1.2rem;font-weight:800;">双前台 + 双后台完整交付凭证单（点击右侧按钮可直接跳转验收）</h2>
+              </div>
+            </div>
+            <div class="cdk-ticket-body" style="display:grid;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
+                <div class="mono" style="font-size:0.85rem;"><strong>① 卡网商城前台：</strong>https://${esc(db.shopDomain)} （NodeClub 完整 13 页皮肤）</div>
+                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('shop')">打开卡网前台 ↗</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
+                <div class="mono" style="font-size:0.85rem;"><strong>② 卡网管理后台：</strong>https://${esc(db.shopDomain + db.shopAdminPath)} （独角数卡 Dujiao-Next 后台）</div>
+                <button class="btn btn-secondary btn-sm" onclick="SUITE.jumpTo('shop-admin')">打开卡网后台 ↗</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
+                <div class="mono" style="font-size:0.85rem;"><strong>③ 自助充值站前台：</strong>https://${esc(db.redeemDomain)} （含一键打开 Token 页跳转与 F12 教程）</div>
+                <button class="btn btn-primary btn-sm" onclick="SUITE.jumpTo('redeem')">打开充值站前台 ↗</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg-subtle);flex-wrap:wrap;gap:10px;">
+                <div class="mono" style="font-size:0.85rem;"><strong>④ 充值站运营后台：</strong>https://${esc(db.redeemDomain + db.adminPath)} （原版后台 UI · 已换色去私密）</div>
+                <button class="btn btn-secondary btn-sm" onclick="SUITE.jumpTo('redeem-admin')">打开充值站后台 ↗</button>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function startDeploy() {
+      const db = SUITE.loadDB();
+      W.running = true; W.done = false; W.logs = []; render();
+      const steps = [
+        `[1/6] ✓ 免 Root 接入 ${W.sshUser}@${W.sshHost}，自动通过 sudo -n 挂载 2GB Swap、开启 NTP 对时`,
+        `[2/6] ✓ 部署独角数卡 Dujiao-Next v1.5.4（卡网后台 ${db.shopAdminPath}）并编译注入 NodeClub 13 页商城前台`,
+        `[3/6] ✓ 部署自助充值站服务（隐藏后台 ${db.adminPath}），生成 64 位独立加密主密钥`,
+        `[4/6] ✓ 统一写入所选前后台 UI 主题配色：「${(SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald).name}」`,
+        `[5/6] ✓ 本机内网自动把充值站供货密钥注入独角数卡「上游对接」，完成初始商品映射`,
+        `[6/6] ✓ Caddy 自动签发双域名 HTTPS 证书，四端全部上线就绪！`
+      ];
+      steps.forEach((l, i) => {
+        setTimeout(() => {
+          W.logs.push(l);
+          if (i === steps.length - 1) { W.running = false; W.done = true; toast('双前台 + 双后台部署完成！'); }
+          render();
+        }, (i + 1) * 350);
+      });
+    }
+
+    window.__onSuiteSync = render;
+    render();
+  </script>
+</body>
+</html>

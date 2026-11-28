@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卡网后台（独角数卡 Dujiao-Next 管理后台 · 零售定价/上游映射/支付配置）</title>
+  <script src="shared.js"></script>
+  <script src="icons.js"></script>
+  <style>
+    :root {
+      --ok: #17935f; --ok-soft: rgba(23, 147, 95, 0.12);
+      --warn: #b7791f; --warn-soft: rgba(183, 121, 31, 0.14);
+      --bad: #d93c40; --bad-soft: rgba(217, 60, 64, 0.12);
+      --radius: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { min-height: 100vh; color: var(--text); font: 15px/1.65 var(--font); background: var(--bg); }
+    [hidden] { display: none !important; }
+    .ic { flex: none; vertical-align: middle; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .muted { color: var(--muted); } .small { font-size: 13px; }
+    .mt { margin-top: 16px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row.between { justify-content: space-between; }
+
+    .card {
+      background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px; backdrop-filter: blur(18px);
+    }
+    .card + .card { margin-top: 18px; }
+    h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+    label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 7px; font-weight: 500; }
+    input[type=text], input[type=password], input[type=number], select, textarea {
+      width: 100%; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 14px; font: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
+      padding: 10px 18px; font: 600 14px/1.2 var(--font); cursor: pointer; color: #fff; background: var(--primary);
+    }
+    [data-theme="dark"] .btn:not(.sec) { color: #0d1411; }
+    .btn.sec { background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); box-shadow: none !important; font-weight: 500; }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--glass-strong); border: 1px solid var(--line); }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 500; background: var(--glass-strong); }
+
+    .admin-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 100vh; max-width: 1560px; margin: 0 auto; }
+    .side { position: sticky; top: 22px; height: calc(100vh - 44px); display: flex; flex-direction: column; padding: 20px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; padding: 4px 8px 20px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-family: ui-monospace, monospace; font-size: 13px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 12px; border: 0; background: none; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; text-align: left; }
+    .nav button:hover { background: var(--primary-soft); color: var(--text); }
+    .nav button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+    .side-foot { margin-top: auto; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12px; color: var(--muted); }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .page-head h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
+    .kpi .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+    .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; z-index: 50; }
+    @media (max-width: 900px) {
+      .admin-shell { grid-template-columns: 1fr; padding: 14px; }
+      .side { position: static; height: auto; } .side .brand, .side-foot { display: none; }
+      .nav { flex-direction: row; flex-wrap: wrap; } .kpis { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="card side">
+      <div class="brand"><span class="brand-mark">DJ</span><span id="djSiteName">卡网管理后台</span></div>
+      <nav class="nav" id="nav">
+        <button data-t="dash" data-ic="home" class="on">商城仪表盘</button>
+        <button data-t="products" data-ic="layers">商品管理与零售定价</button>
+        <button data-t="upstream" data-ic="external">上游对接 · 商品映射</button>
+        <button data-t="orders" data-ic="list">商城订单与发卡记录</button>
+        <button data-t="payments" data-ic="card">支付渠道 (防伪造)</button>
+        <button data-t="content" data-ic="clipboard">专栏文章与系统公告</button>
+        <button data-t="security" data-ic="settings">商城设置与防刷保护</button>
+      </nav>
+      <div class="side-foot">
+        <div>Dujiao-Next 安全加固版</div>
+        <b style="display:block;font-size:14px;color:var(--ok);margin:3px 0">v1.5.4 · Release</b>
+        <span class="mono" id="djAdminUrl"></span>
+      </div>
+    </aside>
+
+    <section style="min-width:0">
+      <div class="page-head">
+        <div><h1 id="pTitle">商城仪表盘</h1><p id="pSub">独角数卡（Dujiao-Next）独立管理端 · 负责零售收款、零售定价与上游进货映射</p></div>
+        <div class="row">
+          <button class="pill" type="button" onclick="SUITE.jumpTo('shop')"><span data-ic="external"></span>打开卡网商城前台</button>
+          <button class="pill" type="button" onclick="SUITE.jumpTo('redeem-admin')"><span data-ic="shield"></span>← 切去充值站后台</button>
+        </div>
+      </div>
+      <div id="pane"></div>
+    </section>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    (() => {
+      const $ = (s, r = document) => r.querySelector(s);
+      const I = window.icon;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800); }
+      document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, 17)));
+
+      let shopSkus = [
+        { id: 9001, title: 'ChatGPT 生态订阅 (多规格)', spec: '菲律宾区 · 首月半价 CDK', cost: 69.00, retail: 120.00, stock: '动态同步 (充足)', on: true },
+        { id: 9001, title: 'ChatGPT 生态订阅 (多规格)', spec: '美区官方 · 全价通用直充', cost: 126.00, retail: 145.00, stock: '动态同步 (充足)', on: true },
+        { id: 9003, title: 'Claude 原生订阅', spec: 'Claude Pro 个人号直充 (1个月)', cost: 160.00, retail: 179.00, stock: '动态同步 (12件)', on: true },
+        { id: 201, title: 'Muse 算力包｜10亿词元池', spec: '充值站加密卡密仓直发', cost: 12.50, retail: 20.00, stock: '仓库余量 34 张', on: true }
+      ];
+
+      function dash(pane) {
+        pane.innerHTML = `
+          <div class="kpis">
+            <div class="card kpi"><span class="tile">${I('wallet', 22)}</span><div><div class="small muted">今日商城成交额</div><div class="value">¥3,860.00</div><div class="small" style="color:var(--ok)">预估毛利 ¥1,142.00</div></div></div>
+            <div class="card kpi"><span class="tile">${I('list', 22)}</span><div><div class="small muted">今日已支付订单</div><div class="value">34 单</div><div class="small muted">自动发货率 100%</div></div></div>
+            <div class="card kpi"><span class="tile">${I('external', 22)}</span><div><div class="small muted">上游充值站连接</div><div class="value" style="color:var(--ok)">在线</div><div class="small muted">每 2 分钟自动同步库存</div></div></div>
+            <div class="card kpi"><span class="tile">${I('user', 22)}</span><div><div class="small muted">注册会员 / 分销商</div><div class="value">128 / 6</div><div class="small muted">支持 B2B 等级批发价</div></div></div>
+          </div>
+          <div class="card"><h2>双后台分工一目了然（为什么必须是两个独立后台）</h2>
+            <div class="tablewrap"><table><thead><tr><th>系统后台</th><th>核心职责</th><th>资金与卡密存储</th></tr></thead><tbody>
+              <tr><td><b>① 卡网后台（当前 · Dujiao-Next）</b></td><td>装修商城前台、设零售价、收买家的支付宝/微信/U、管理会员/分销/博客文章</td><td><b>不存底库卡密</b>（防拖库），收到款后向充值站发起实时采购</td></tr>
+              <tr><td><b>② 充值站后台（Node.js 直充引擎）</b></td><td>连接 ZovoCard 卡台、管加密卡密仓、自动算美元换汇成本、执行买家 Token 直充</td><td>卡台密钥与加密卡密只存在充值站服务器</td></tr>
+            </tbody></table></div>
+          </div>`;
+      }
+
+      function products(pane) {
+        pane.innerHTML = `<div class="card"><div class="row between"><h2>商城在售商品与零售定价（成本来自充值站供货价，此处定零售价赚差价）</h2><button class="btn sm" id="saveRetailBtn">保存全部零售价</button></div>
+          <div class="tablewrap mt"><table><thead><tr><th>商品编号</th><th>商城商品名称</th><th>规格 (SKU)</th><th>充值站供货成本</th><th>商城零售价 (可改)</th><th>单笔毛利</th><th>库存同步状态</th></tr></thead><tbody>
+            ${shopSkus.map((s, i) => `<tr><td class="mono">#${s.id}</td><td><b>${esc(s.title)}</b></td><td>${esc(s.spec)}</td><td class="mono muted">¥${s.cost.toFixed(2)}</td>
+              <td><input type="number" step="1" data-idx="${i}" value="${s.retail}" style="width:105px"></td>
+              <td class="mono" style="color:var(--ok);font-weight:700">+¥${(s.retail - s.cost).toFixed(2)}</td>
+              <td><span class="tag ok">${esc(s.stock)}</span></td></tr>`).join('')}
+          </tbody></table></div></div>`;
+        $('#saveRetailBtn').onclick = () => {
+          pane.querySelectorAll('input[data-idx]').forEach((inp) => { shopSkus[+inp.dataset.idx].retail = Number(inp.value) || 0; });
+          toast('零售定价已保存！单笔毛利已重新计算'); products(pane);
+        };
+      }
+
+      function upstream(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><h2>上游站点连接（自动对接配套自助充值站）</h2>
+            <p class="small muted">装机软件在部署时已自动把充值站的 <code>BASE URL</code> 和 <code>api_key / api_secret</code> 填入此处，无需人工手抄。</p>
+            <div class="form mt">
+              <div style="grid-column:span 2"><label>上游接口地址 (BASE URL，不带尾巴路径)</label><input type="text" class="mono" value="https://${esc(db.redeemDomain)}"></div>
+              <div><label>api_key</label><input type="text" class="mono" value="${esc(db.upstreamKey)}"></div>
+              <div><label>api_secret</label><input type="password" class="mono" value="${esc(db.upstreamSecret)}"></div>
+              <div><button class="btn" id="pingUpBtn">测试连接 (HMAC验签)</button></div>
+            </div>
+          </div>
+          <div class="card"><div class="row between"><h2>商品映射 · 从上游充值站导入商品</h2><button class="btn" id="syncUpBtn">🔄 立即从充值站同步最新商品与库存</button></div>
+            <p class="small muted">当你在「充值站后台 → 卡网对接」新勾选了套餐或新建了卡密仓库商品，点右侧按钮即可一键拉取到商城。</p>
+            <div class="tablewrap mt"><table><thead><tr><th>上游商品ID</th><th>上游推送模式</th><th>本地映射商品</th><th>最新同步库存</th><th>同步状态</th></tr></thead><tbody>
+              <tr><td class="mono">9001 (多规格)</td><td>${esc(db.upstreamMode)}</td><td>ChatGPT 生态订阅 (含半价/全价规格)</td><td>有货 (9999)</td><td><span class="tag ok">自动同步开启</span></td></tr>
+              <tr><td class="mono">9003</td><td>${esc(db.upstreamMode)}</td><td>Claude Pro 原生订阅</td><td>有货 (12)</td><td><span class="tag ok">自动同步开启</span></td></tr>
+              <tr><td class="mono">201 (卡密仓)</td><td>独立仓库商品</td><td>Muse 算力包｜10亿词元池</td><td>剩余 ${db.vault[0].remaining} 张</td><td><span class="tag ok">自动同步开启</span></td></tr>
+            </tbody></table></div>
+          </div>`;
+        $('#pingUpBtn').onclick = () => toast('✅ 连接充值站成功！HMAC-SHA256 验签通过，延迟 4ms');
+        $('#syncUpBtn').onclick = () => { toast('✅ 已从充值站同步全部在售商品、最新成本供货价与实时库存！'); upstream(pane); };
+      }
+
+      function orders(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `<div class="card"><h2>商城零售订单与自动发卡记录</h2>
+          <div class="tablewrap mt"><table><thead><tr><th>卡网订单号</th><th>买家邮箱</th><th>购买商品</th><th>实付零售额</th><th>支付通道</th><th>发货卡密 (由充值站回调签发)</th><th>状态</th></tr></thead><tbody>
+            <tr><td class="mono">NC20261128190844</td><td class="mono">buyer.demo@gmail.com</td><td>ChatGPT Plus 半价 CDK</td><td class="mono"><b>¥120.00</b></td><td>支付宝扫码 (QR)</td><td class="mono">NC-PHP50-9K4M-7X2P-88Q1</td><td><span class="tag ok">已自动发货</span></td></tr>
+            <tr><td class="mono">NC20261127221509</td><td class="mono">c***n@gmail.com</td><td>ChatGPT Plus 标准月卡</td><td class="mono"><b>¥145.00</b></td><td>微信当面付</td><td class="mono">CDK-PLUS-1094-M2X8</td><td><span class="tag ok">已自动发货</span></td></tr>
+          </tbody></table></div></div>`;
+      }
+
+      function payments(pane) {
+        pane.innerHTML = `<div class="card"><h2>商城收款通道配置（内置第三方易支付防伪造加固）</h2>
+          <p class="small muted">支持官方支付宝当面付、微信 Native、EPUSDT 及易支付。装机时已自动锁定私有回调路由，杜绝假回调白嫖卡密。</p>
+          <div class="tablewrap mt"><table><thead><tr><th>通道名称</th><th>交互模式</th><th>防伪造安全策略</th><th>状态</th><th>操作</th></tr></thead><tbody>
+            <tr><td><b>支付宝当面付 / 易支付 QR</b></td><td>本页二维码 (QR)</td><td><span class="tag ok">隐藏 notify_url 与签名参数</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('支持在网页直接填入商户ID与32位高熵密钥')">配置密钥</button></td></tr>
+            <tr><td><b>微信 Native 扫码</b></td><td>本页二维码 (QR)</td><td><span class="tag ok">RSA / 私有随机回调路径</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('支持配置微信商户证书或聚合网关')">配置密钥</button></td></tr>
+            <tr><td><b>USDT-TRC20 / BSC</b></td><td>链上金额匹配</td><td><span class="tag ok">区块确认自动回调</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('填写收款钱包地址即可启用')">配置钱包</button></td></tr>
+          </tbody></table></div></div>`;
+      }
+
+      function content(pane) {
+        pane.innerHTML = `<div class="card"><div class="row between"><h2>专栏文章与系统公告管理（对应商城前台 08 博客文章 / 09 系统公告）</h2><button class="btn sm" onclick="SUITE.jumpTo('shop')">去商城前台查看专栏 ↗</button></div>
+          <div class="tablewrap mt"><table><thead><tr><th>类型</th><th>标题</th><th>发布日期</th><th>状态</th></tr></thead><tbody>
+            <tr><td><span class="tag ok">专栏教程</span></td><td><b>菲律宾区 Plus 50% 首期资格自检与防坑完整手册</b></td><td>2026-11-26</td><td>已发布</td></tr>
+            <tr><td><span class="tag ok">专栏教程</span></td><td><b>如何获取 ChatGPT Session JSON 完成 60 秒无损直充</b></td><td>2026-11-24</td><td>已发布</td></tr>
+            <tr><td><span class="tag warn">系统公告</span></td><td><b>全站现已接入充值站实时库存联动，拍下秒发无需询问客服</b></td><td>2026-11-28</td><td>置顶展示</td></tr>
+          </tbody></table></div></div>`;
+      }
+
+      function security(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `<div class="card"><h2>商城基础设置与防恶意锁库存保护</h2>
+          <div class="form">
+            <div><label>商城前台品牌名称</label><input id="djNameInp" type="text" value="${esc(db.shopName)}"></div>
+            <div><label>私有支付回调路由（防伪造）</label><input type="text" class="mono" value="/api/v1/pay-cb-9f3k8x2m" readonly></div>
+            <div><button class="btn" id="saveDjSet">保存设置</button></div>
+          </div>
+          <div class="mt small">
+            <p>✓ <b>游客下单图形验证码（guest_create_order: true）</b>：已强制开启，防止黑客用脚本批量拍单不付款锁死卡密仓库库存。</p>
+            <p>✓ <b>全站配色联动</b>：当前与充值站共享「${esc((SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald).name)}」主题。</p>
+          </div></div>`;
+        $('#saveDjSet').onclick = () => { SUITE.saveDB({ shopName: $('#djNameInp').value.trim() }); toast('商城名称已同步至卡网前台 13 个页面！'); };
+      }
+
+      const TABS = { dash, products, upstream, orders, payments, content, security };
+      const HEADS = {
+        dash: ['商城仪表盘', '独角数卡（Dujiao-Next）独立管理端 · 负责零售收款、零售定价与上游进货映射'],
+        products: ['商品管理与零售定价', '基于充值站自动推过来的供货成本价，自由设置商城零售价与多规格'],
+        upstream: ['上游对接 · 商品映射', '连接配套自助充值站，一键导入/同步现开直充商品与加密仓卡密'],
+        orders: ['商城订单与发卡记录', '查看买家付款流水与充值站自动回调签发的 CDK 凭证'],
+        payments: ['支付渠道配置', '配置支付宝/微信/USDT/第三方易支付（默认开启防伪造二维码模式）'],
+        content: ['专栏文章与系统公告', '管理卡网前台展示的新手图文指南与置顶公告'],
+        security: ['商城设置与防刷保护', '修改卡网店名、核查私有回调路由与防锁库存图形验证码']
+      };
+      let cur = 'dash';
+      function show(t) {
+        cur = t;
+        document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+        $('#pTitle').textContent = HEADS[t][0]; $('#pSub').textContent = HEADS[t][1];
+        TABS[t]($('#pane'));
+      }
+      $('#nav').onclick = (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
+      window.__onSuiteSync = (db) => {
+        $('#djSiteName').textContent = (db.shopName || 'D&J Studio') + ' · 卡网后台';
+        $('#djAdminUrl').textContent = db.shopDomain + db.shopAdminPath;
+        show(cur);
+      };
+      window.__onSuiteSync(SUITE.loadDB());
+    })();
+  </script>
+</body>
+</html>

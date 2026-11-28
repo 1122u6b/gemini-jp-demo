@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双前台 + 双独立后台 + 一键配色装机 · 全套商业交付演示</title>
+  <script src="shared.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .master-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+    .master-bar {
+      height: 48px; flex-shrink: 0; padding: 0 14px;
+      background: #131B17; color: #F3F0EA;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .master-bar::-webkit-scrollbar { display: none; }
+    .m-tabs { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .m-tab {
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #C5C2BA;
+      height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
+    }
+    .m-tab:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+    .m-tab.on { background: var(--primary, #116A50); border-color: transparent; color: #FFFFFF; }
+
+    .m-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .m-label { font-size: 12px; color: #99A29D; white-space: nowrap; }
+    .pal-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22);
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s; padding: 0;
+    }
+    .pal-dot:hover { transform: scale(1.12); }
+    .pal-dot.on { border-color: #FFFFFF; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); transform: scale(1.1); }
+    .mini-btn {
+      height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07); color: #F3F0EA; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+
+    .frame-stage { flex: 1; position: relative; width: 100%; height: 100%; background: var(--bg, #F8F6F1); }
+    .frame-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+    .frame-stage iframe.active { display: block; }
+
+    .restore-pill {
+      position: fixed; top: 12px; right: 14px; z-index: 999;
+      height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
+      background: #131B17; color: #FFFFFF; font-size: 12px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25); display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="master-shell">
+    <div class="master-bar" id="masterBar">
+      <div class="m-tabs">
+        <button class="m-tab on" data-tab="shop">① 卡网前台 (NodeClub全套13页)</button>
+        <button class="m-tab" data-tab="redeem">② 自助充值站前台 (带跳转取Token)</button>
+        <button class="m-tab" data-tab="redeem-admin">③ 充值站后台 (你的原版UI·去私密)</button>
+        <button class="m-tab" data-tab="shop-admin">④ 卡网后台 (独角数卡管理端)</button>
+        <button class="m-tab" data-tab="deployer">⑤ 免Root装机 & 一键配色器</button>
+      </div>
+
+      <div class="m-right">
+        <span class="m-label">四端同步换色：</span>
+        <button class="pal-dot" data-pal="emerald" style="background:#116A50" title="植物祖母绿"></button>
+        <button class="pal-dot" data-pal="cobalt" style="background:#1D4ED8" title="深海皇家蓝"></button>
+        <button class="pal-dot" data-pal="celadon" style="background:#0F766E" title="秘色青瓷绿"></button>
+        <button class="pal-dot" data-pal="bronze" style="background:#854D0E" title="摩卡胡桃铜"></button>
+        <button class="mini-btn" id="darkSwitchBtn">🌙 深色</button>
+        <button class="mini-btn" id="hideBarBtn" title="隐藏顶部切换栏看纯享页面">收起顶栏</button>
+      </div>
+    </div>
+
+    <div class="frame-stage">
+      <iframe id="fr-shop" src="shop.html" class="active" title="卡网商城前台"></iframe>
+      <iframe id="fr-redeem" src="redeem.html" title="自助充值站前台"></iframe>
+      <iframe id="fr-redeem-admin" src="redeem-admin.html" title="充值站运营后台"></iframe>
+      <iframe id="fr-shop-admin" src="shop-admin.html" title="独角数卡管理后台"></iframe>
+      <iframe id="fr-deployer" src="deployer.html" title="免Root装机与配色软件"></iframe>
+    </div>
+  </div>
+  <button class="restore-pill" id="restoreBarBtn">展开五端切换栏</button>
+
+  <script>
+    const tabs = ['shop', 'redeem', 'redeem-admin', 'shop-admin', 'deployer'];
+    function activateTab(tab, extra = {}) {
+      if (!tabs.includes(tab)) return;
+      document.querySelectorAll('.m-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+      tabs.forEach((k) => {
+        const f = document.getElementById('fr-' + k);
+        f.classList.toggle('active', k === tab);
+      });
+      if (tab === 'redeem' && extra.redeemCode) {
+        const rf = document.getElementById('fr-redeem');
+        try { rf.contentWindow.postMessage({ type: 'PREFILL_CDK', code: extra.redeemCode }, '*'); } catch {}
+      }
+    }
+
+    document.querySelectorAll('.m-tab').forEach((b) => (b.onclick = () => activateTab(b.dataset.tab)));
+
+    function syncBarUI() {
+      const db = SUITE.loadDB();
+      document.querySelectorAll('.pal-dot').forEach((d) => d.classList.toggle('on', d.dataset.pal === db.palette));
+      document.getElementById('darkSwitchBtn').textContent = db.theme === 'dark' ? '☀️ 浅色' : '🌙 深色';
+    }
+
+    document.querySelectorAll('.pal-dot').forEach((d) => (d.onclick = () => {
+      SUITE.saveDB({ palette: d.dataset.pal });
+      syncBarUI();
+    }));
+
+    document.getElementById('darkSwitchBtn').onclick = () => {
+      const cur = SUITE.loadDB().theme;
+      SUITE.saveDB({ theme: cur === 'dark' ? 'light' : 'dark' });
+      syncBarUI();
+    };
+
+    document.getElementById('hideBarBtn').onclick = () => {
+      document.getElementById('masterBar').style.display = 'none';
+      document.getElementById('restoreBarBtn').style.display = 'block';
+    };
+    document.getElementById('restoreBarBtn').onclick = () => {
+      document.getElementById('masterBar').style.display = 'flex';
+      document.getElementById('restoreBarBtn').style.display = 'none';
+    };
+
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (e.data.type === 'SUITE_NAV') {
+        activateTab(e.data.tab, e.data);
+      } else if (e.data.type === 'SUITE_SYNC') {
+        syncBarUI();
+        document.querySelectorAll('iframe').forEach((f) => {
+          try { f.contentWindow.postMessage({ type: 'SUITE_SYNC' }, '*'); } catch {}
+        });
+      }
+    });
+
+    window.__onSuiteSync = syncBarUI;
+    syncBarUI();
+  </script>
+</body>
+</html>

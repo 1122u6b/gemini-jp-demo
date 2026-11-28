@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卡网商城前台（独角数卡 Dujiao-Next · NodeClub 全套 13 页皮肤）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nc/tokens.css" />
+  <link rel="stylesheet" href="nc/animations.css" />
+  <link rel="stylesheet" href="nc/components.css" />
+  <script src="shared.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-lockup" data-nav="home" id="header-brand-link">
+        <span class="brand-mark" id="ncBrandMark">D&amp;J</span>
+        <span id="ncBrandText">D&amp;J Studio</span>
+        <span class="brand-sub">ATELIER</span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-link active" data-nav="home" id="nav-home">首页</button>
+        <button type="button" class="nav-link" data-nav="products" id="nav-products">资源大厅</button>
+        <button type="button" class="nav-link" data-nav="guest-orders" id="nav-guest">游客查单</button>
+        <button type="button" class="nav-link" data-nav="blog" id="nav-blog">专栏指南</button>
+        <button type="button" class="nav-link" data-nav="notice" id="nav-notice">系统公告</button>
+        <button type="button" class="nav-link" data-nav="about" id="nav-about">关于</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm btn-pill" onclick="SUITE.jumpTo('redeem')" title="跳转到配套自助充值站兑卡">
+          ⚡ 去自助充值站兑卡 →
+        </button>
+
+        <button type="button" class="cmd-trigger" id="header-cmd-btn" aria-label="全局检索">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>检索商品或跳页</span>
+          <span class="kbd-chip">⌘K</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="切换深浅主题" aria-label="切换主题"></button>
+
+        <button type="button" class="icon-btn" id="header-cart-btn" title="打开购物袋" aria-label="购物袋">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="badge-count" id="header-cart-badge">2</span>
+        </button>
+
+        <button type="button" class="btn btn-ink btn-sm btn-pill" data-nav="auth" id="header-login-btn">
+          通行证 / 中心
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" id="app-stage"></main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:10px;">
+            <span class="brand-mark" id="ncFootMark">D&amp;J</span>
+            <span id="ncFootBrand">D&amp;J Studio</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--ink-muted);max-width:34ch;line-height:1.68;">
+            基于独角数卡（Dujiao-Next）底层构建的高标准自动发卡商城，与自助充值站实时联动现开 CDK 发货。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>核心货架</h4>
+          <div class="footer-links">
+            <button type="button" data-nav="products">资源大厅（全部现货）</button>
+            <button type="button" data-nav="product-detail">ChatGPT Plus 半价 CDK</button>
+            <button type="button" data-nav="reseller">B2B 分销商控制台</button>
+            <button type="button" data-nav="me">会员钱包与订单</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>服务与工具</h4>
+          <div class="footer-links">
+            <button type="button" onclick="SUITE.jumpTo('redeem')">前往自助充值站兑换升级</button>
+            <button type="button" data-nav="guest-orders">游客订单与卡密提取</button>
+            <button type="button" data-nav="notice">系统运行状态与公告</button>
+            <button type="button" data-nav="blog">专栏实操教程</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>合规与条款</h4>
+          <div class="footer-links">
+            <button type="button" data-nav="about">关于平台与 SLA 标准</button>
+            <button type="button" data-nav="about">服务条款与退款红线</button>
+            <button type="button" data-nav="about">隐私保护声明</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:22px;font-size:0.78rem;color:var(--ink-muted);">
+        <span id="ncFootCopy">© 2026 D&amp;J Studio · 独角数卡 (Dujiao-Next) 前端高定商城</span>
+        <span class="mono">简体中文 · 繁體中文 · English</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="backdrop" id="global-backdrop"></div>
+
+  <aside class="drawer-panel" id="cart-drawer" aria-label="购物袋抽屉">
+    <div style="padding:20px 22px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+      <strong style="font-size:1.02rem;">购物袋预览</strong>
+      <button type="button" class="icon-btn" data-close-overlay aria-label="关闭">✕</button>
+    </div>
+    <div id="cart-drawer-body" style="flex:1;overflow-y:auto;padding:8px 22px;"></div>
+    <div id="cart-drawer-foot" style="padding:18px 22px;border-top:1px solid var(--border-subtle);background:var(--bg-subtle);"></div>
+  </aside>
+
+  <div class="modal-dialog" id="cmd-modal" role="dialog" aria-label="全局快速检索">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="cmd-search-input" style="flex:1;border:none;background:transparent;outline:none;font-size:0.94rem;" placeholder="输入关键词搜索商品，或直接点击下方全部 13 个界面..." />
+      <button type="button" class="kbd-chip" data-close-overlay>ESC</button>
+    </div>
+    <div id="cmd-results" style="max-height:380px;overflow-y:auto;padding:10px;"></div>
+  </div>
+
+  <div class="modal-dialog" id="precheck-modal" role="dialog" aria-label="半价资格核验">
+    <div style="padding:22px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <span class="mono" style="font-size:0.72rem;color:var(--accent);font-weight:700;">ELIGIBILITY PRE-CHECK</span>
+        <h3 style="font-size:1.1rem;font-weight:800;">菲律宾区 Plus 50% 首期资格预检台</h3>
+      </div>
+      <button type="button" class="icon-btn" data-close-overlay>✕</button>
+    </div>
+    <div style="padding:22px 24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+        <p style="font-size:0.84rem;color:var(--ink-secondary);line-height:1.6;">
+          先登录目标 ChatGPT 网页版，点击右侧按钮一键打开 Session 页面全选复制粘贴：
+        </p>
+        <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          ↗ 打开 Token 页面
+        </a>
+      </div>
+      <textarea class="input-field mono" style="height:96px;padding:12px;font-size:0.78rem;resize:none;">{"user":{"email":"demo.user@gmail.com","plan":"free","promo_ph_50_eligible":true}}</textarea>
+      <div id="precheck-result-box" style="display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button type="button" class="btn btn-secondary" data-close-overlay>取消</button>
+        <button type="button" class="btn btn-primary" id="run-precheck-btn">立即检测账号资格</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-dialog" id="audit-modal" style="width:min(680px,94vw);" role="dialog" aria-label="原站问题与改版方案对照">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <span class="mono" style="font-size:0.72rem;color:var(--gold);font-weight:700;">DUJIAO-NEXT STOREFRONT</span>
+        <h3 style="font-size:1.1rem;font-weight:800;">卡网商城前端设计亮点说明</h3>
+      </div>
+      <button type="button" class="icon-btn" data-close-overlay>✕</button>
+    </div>
+    <div id="audit-modal-list" style="padding:20px 24px;display:grid;gap:12px;max-height:66vh;overflow-y:auto;"></div>
+  </div>
+
+  <div class="toast-rack" id="toast-rack"></div>
+
+  <!-- 保留完整的独角数卡 13 个商城界面底部快速切换器 -->
+  <div class="demo-dock" aria-label="卡网商城全 13 页快速预览切换栏">
+    <span class="dock-chip" style="background:var(--accent-soft);color:var(--accent);cursor:default;">卡网 13 页切换：</span>
+    <div class="dock-scroll" id="dock-screens-scroll"></div>
+  </div>
+
+  <script defer src="nc/mock-data.js"></script>
+  <script defer src="nc/app.js"></script>
+  <script>
+    // 拦截卡密凭条上的「前往自助兑换核验台 →」，直接带码跳进配套的自助充值站前台！
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#open-precheck-from-ticket');
+      if (btn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        SUITE.jumpTo('redeem', { redeemCode: 'NC-PHP50-9K4M-7X2P-88Q1' });
+      }
+      const themeBtn = e.target.closest('#theme-toggle-btn');
+      if (themeBtn) {
+        setTimeout(() => {
+          const cur = document.documentElement.getAttribute('data-theme') || 'light';
+          SUITE.saveDB({ theme: cur });
+        }, 20);
+      }
+    }, true);
+
+    window.__onSuiteSync = (db) => {
+      const name = db.shopName || 'D&J Studio';
+      const mark = name.slice(0, 3).toUpperCase();
+      if (window.NODECLUB_DATA && window.NODECLUB_DATA.brand) {
+        window.NODECLUB_DATA.brand.name = name;
+        window.NODECLUB_DATA.brand.domain = db.shopDomain || 'shop.atelierhub.io';
+      }
+      document.getElementById('ncBrandMark').textContent = mark;
+      document.getElementById('ncBrandText').textContent = name;
+      document.getElementById('ncFootMark').textContent = mark;
+      document.getElementById('ncFootBrand').textContent = name;
+      document.getElementById('ncFootCopy').textContent = `© 2026 ${name} (${db.shopDomain}) · 独角数卡 (Dujiao-Next) 前端高定商城`;
+    };
+    document.addEventListener('DOMContentLoaded', () => window.__onSuiteSync(SUITE.loadDB()));
+  </script>
+</body>
+</html>

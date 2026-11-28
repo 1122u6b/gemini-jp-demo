@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>充值站运营后台（原版后台 UI 骨架 · 已去私密模块并支持一键换配色）</title>
+  <script src="shared.js"></script>
+  <script src="icons.js"></script>
+  <style>
+    /* ===== 原版充值站后台 UI 骨架（已去除珊瑚红与暖米黄，由 shared.js 全局配色实时驱动） ===== */
+    :root {
+      --ok: #17935f;     --ok-soft: rgba(23, 147, 95, 0.12);
+      --warn: #b7791f;   --warn-soft: rgba(183, 121, 31, 0.14);
+      --bad: #d93c40;    --bad-soft: rgba(217, 60, 64, 0.12);
+      --violet: #2563eb; --violet-soft: rgba(37, 99, 235, 0.11);
+      --orange: #d97706; --orange-soft: rgba(217, 119, 6, 0.12);
+      --radius: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { min-height: 100vh; color: var(--text); font: 15px/1.65 var(--font); background: var(--bg); }
+    a { color: inherit; text-decoration: none; }
+    [hidden] { display: none !important; }
+    .ic { flex: none; vertical-align: middle; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); } .small { font-size: 13px; }
+    .mt { margin-top: 16px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row.between { justify-content: space-between; }
+
+    .card {
+      background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px;
+      backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    }
+    .card + .card { margin-top: 18px; }
+    .card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+    .card-title small { font-weight: 400; color: var(--muted); font-size: 13px; }
+    h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+
+    .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--primary-soft); color: var(--primary); }
+    .tile.ok { background: var(--ok-soft); color: var(--ok); }
+    .tile.warn { background: var(--warn-soft); color: var(--warn); }
+    .tile.bad { background: var(--bad-soft); color: var(--bad); }
+    .tile.violet { background: var(--violet-soft); color: var(--violet); }
+    .tile.orange { background: var(--orange-soft); color: var(--orange); }
+    .tile.sm { width: 34px; height: 34px; border-radius: 11px; }
+
+    label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+    input[type=text], input[type=password], input[type=number], input:not([type]), textarea, select {
+      width: 100%; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 14px; font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    td input[type=text], td input[type=number], td input:not([type]) { padding: 7px 10px; border-radius: 10px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+    textarea { min-height: 110px; resize: vertical; font: 13px/1.6 ui-monospace, Menlo, monospace; }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--text); font-size: 14px; cursor: pointer; }
+    .check input { margin-top: 4px; accent-color: var(--primary); width: auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
+      padding: 11px 20px; font: 600 14px/1.2 var(--font); cursor: pointer; color: #fff; white-space: nowrap;
+      background: var(--primary); transition: transform .12s, opacity .12s;
+    }
+    [data-theme="dark"] .btn:not(.sec):not(.danger) { color: #0d1411; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--primary-2); }
+    .btn.sec { background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); box-shadow: none !important; font-weight: 500; }
+    .btn.sec:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; gap: 5px; }
+
+    .msg { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 11px 14px; margin-top: 14px; font-size: 14px; background: var(--glass-strong); border: 1px solid var(--line); color: var(--text-2); }
+    .msg.err { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+    .msg.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .msg.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--glass-strong); border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .tag.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 500; background: var(--glass-strong); }
+    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 10px 12px; font-size: 14px; margin: 0; }
+    .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
+
+    .admin-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 100vh; max-width: 1560px; margin: 0 auto; }
+    .side { position: sticky; top: 22px; height: calc(100vh - 44px); display: flex; flex-direction: column; padding: 20px 14px; }
+    .side .brand { padding: 4px 8px 22px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; border: 0; background: none; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; text-align: left; }
+    .nav button:hover { background: var(--primary-soft); color: var(--text); }
+    .nav button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+    .side-foot { margin-top: auto; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12px; color: var(--muted); }
+    .side-foot b { display: block; font-size: 15px; margin: 2px 0 4px; }
+    .side-foot b.ok { color: var(--ok); } .side-foot b.warn { color: var(--warn); }
+
+    .main-col { min-width: 0; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .page-head h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .head-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
+    .pill.mode-live { color: var(--ok); } .pill.mode-mock { color: var(--warn); }
+
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 18px; }
+    .kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
+    .kpi .label { font-size: 13px; color: var(--muted); }
+    .kpi .value { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpi .value small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+    .kpi .delta { font-size: 12px; color: var(--muted); }
+    .kpi .delta .up { color: var(--ok); } .kpi .delta .down { color: var(--bad); }
+    .dash { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .dash2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; margin-bottom: 18px; }
+    .dash .card + .card, .dash2 .card + .card, .kpis .card + .card { margin-top: 0; }
+    .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); }
+    .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .chart { position: relative; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .chart .grid line { stroke: var(--line); }
+    .chart .axis text { fill: var(--muted); font-size: 13px; }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .donut-legend { flex: 1; min-width: 130px; display: grid; gap: 10px; font-size: 13px; }
+    .donut-legend div { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; }
+    .donut-legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+    .bars { display: grid; gap: 12px; }
+    .bars .bl { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bars .track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+    .bars .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+    .alerts { display: grid; gap: 10px; }
+    .alert-item { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); }
+    .alert-item .t { flex: 1; min-width: 0; }
+    .alert-item .t b { display: block; font-size: 14px; }
+    .alert-item .t span { font-size: 12px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; }
+    .flow { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; overflow-x: auto; }
+    .flow .stepc { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 84px; font-size: 13px; color: var(--text-2); text-align: center; }
+    .flow .stepc .tile { width: 52px; height: 52px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
+    .flow .stepc b { font-size: 18px; color: var(--text); }
+    .flow .stepc.hl { color: var(--primary); font-weight: 600; }
+    .flow .stepc.hl .tile { background: var(--primary-soft); border-color: var(--primary); }
+    .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    pre.out { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13px; white-space: pre-wrap; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; z-index: 50; }
+
+    @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, 1fr); } .dash { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .admin-shell { grid-template-columns: 1fr; padding: 14px; }
+      .side { position: static; height: auto; padding: 12px; }
+      .side .brand, .side-foot { display: none; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .kpis { grid-template-columns: 1fr 1fr; } .dash2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="admin-shell">
+    <aside class="card side">
+      <div class="brand"><span class="brand-mark" data-ic="shield"></span><span id="siteName">充值站运营后台</span></div>
+      <!-- 标准商业版 8 大管理菜单 -->
+      <nav class="nav" id="nav">
+        <button data-t="home" data-ic="home" class="on">运营总览</button>
+        <button data-t="cdk" data-ic="ticket">兑换码管理</button>
+        <button data-t="jobs" data-ic="list">订单管理</button>
+        <button data-t="cards" data-ic="card">卡台 · 卡片</button>
+        <button data-t="funds" data-ic="wallet">卡台 · 资金</button>
+        <button data-t="cost" data-ic="percent">成本计算</button>
+        <button data-t="shop" data-ic="external">卡网对接</button>
+        <button data-t="set" data-ic="settings">系统设置</button>
+      </nav>
+      <div class="side-foot">
+        <span class="row" style="gap:6px"><span data-ic="shield"></span>系统运行状态</span>
+        <b id="sideState" class="warn">演示模式</b>
+        <span id="sideTime">隐藏路径已启用</span>
+      </div>
+    </aside>
+
+    <section class="main-col">
+      <div class="page-head">
+        <div><h1 id="pageTitle">运营总览</h1><p id="pageSub">数据驱动 · 透明运营 · 自动处理</p></div>
+        <div class="head-tools">
+          <span class="pill" id="clock"></span>
+          <span class="pill" id="modeTag"></span>
+          <button class="pill" type="button" onclick="SUITE.jumpTo('redeem')"><span data-ic="external"></span>打开充值站前台</button>
+          <button class="pill" type="button" onclick="SUITE.jumpTo('shop-admin')"><span data-ic="layers"></span>切去卡网后台 →</button>
+        </div>
+      </div>
+      <div id="pane"></div>
+    </section>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    (() => {
+      const $ = (s, r = document) => r.querySelector(s);
+      const I = window.icon;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmt = (t) => (t ? new Date(t).toLocaleString('zh-CN', { hour12: false }) : '-');
+      const money = (n) => (n == null ? '-' : '$' + Number(n).toFixed(2));
+      function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800); }
+
+      document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, el.classList.contains('brand-mark') ? 20 : 17)));
+      function tickClock() { $('#clock').innerHTML = I('calendar', 16) + new Date().toLocaleString('zh-CN', { hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+      tickClock(); setInterval(tickClock, 30e3);
+
+      const CATALOG = [
+        { key: 'plus_half', label: 'ChatGPT Plus 半价（1个月）', product: 'gpt', usd: 7.85, zovo_fee: 0.15 },
+        { key: 'plus', label: 'ChatGPT Plus（1个月）', product: 'gpt', usd: 15.70, zovo_fee: 0.15 },
+        { key: 'pro', label: 'ChatGPT Pro（1个月）', product: 'gpt', usd: 199.00, zovo_fee: 1.50 },
+        { key: 'claude_pro', label: 'Claude Pro（1个月）', product: 'claude', usd: 20.00, zovo_fee: 2.00 },
+        { key: 'grok_premium_monthly', label: 'SuperGrok 会员（1个月）', product: 'grok', usd: 30.00, zovo_fee: 1.00 }
+      ];
+      const PLANS = Object.fromEntries(CATALOG.map((c) => [c.key, c.label]));
+      const ST = { unused: '未兑换', locked: '处理中', redeemed: '已兑换', disabled: '已停用', queued: '排队中', running: '升级中', succeeded: '成功', failed: '失败', manual_review: '待核查', ACTIVE: '正常', FROZEN: '已冻结' };
+      const cls = (s) => (['succeeded', 'unused', 'redeemed', 'ACTIVE'].includes(s) ? 'ok' : ['failed', 'disabled'].includes(s) ? 'bad' : 'warn');
+      const tag = (s) => `<span class="tag ${cls(s)}">${esc(ST[s] || s)}</span>`;
+
+      function setModeUI(m) {
+        $('#modeTag').className = 'pill mode-' + m;
+        $('#modeTag').innerHTML = I(m === 'live' ? 'zap' : 'info', 16) + (m === 'live' ? '正式模式' : '演示模式');
+        $('#sideState').textContent = m === 'live' ? '正常运行' : '演示模式';
+        $('#sideState').className = m === 'live' ? 'ok' : 'warn';
+      }
+
+      function lineChart(rows) {
+        const W = 640, H = 250, L = 38, R = 16, T = 14, B = 32;
+        const C1 = 'var(--primary)', C2 = '#e8892b';
+        const max = Math.max(4, ...rows.map((r) => r.submitted));
+        const step = Math.ceil(max / 4), top = step * 4;
+        const x = (i) => L + (i * (W - L - R)) / (rows.length - 1);
+        const y = (v) => T + (H - T - B) * (1 - v / top);
+        const path = (k) => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join('');
+        const grid = [0, 1, 2, 3, 4].map((g) => `<line x1="${L}" x2="${W - R}" y1="${y(g * step)}" y2="${y(g * step)}"/>`).join('');
+        const yl = [0, 1, 2, 3, 4].map((g) => `<text x="${L - 8}" y="${y(g * step) + 4}" text-anchor="end">${g * step}</text>`).join('');
+        const xl = rows.map((r, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${r.date}</text>`).join('');
+        return `<div class="chart"><svg viewBox="0 0 ${W} ${H}">
+          <g class="grid">${grid}</g><g class="axis">${yl}${xl}</g>
+          <path d="${path('submitted')}" fill="none" stroke="${C1}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="${path('succeeded')}" fill="none" stroke="${C2}" stroke-width="2" stroke-linejoin="round"/>
+          ${rows.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.submitted)}" r="4" fill="var(--glass-strong)" stroke="${C1}" stroke-width="2"/>`).join('')}
+        </svg></div>`;
+      }
+
+      function donut(parts) {
+        const total = parts.reduce((a, p) => a + p.v, 0);
+        const R = 62, Cc = 2 * Math.PI * R;
+        let off = 0;
+        const segs = parts.filter((p) => p.v).map((p) => {
+          const len = (p.v / total) * Cc;
+          const s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${Math.max(len - 2, 0.1)} ${Cc}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;
+          off += len; return s;
+        }).join('');
+        return `<div class="donut-wrap"><svg viewBox="0 0 160 160" width="150" height="150">${segs}
+          <text x="80" y="78" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">${total}</text><text x="80" y="98" text-anchor="middle" font-size="12" fill="var(--muted)">全部订单</text></svg>
+          <div class="donut-legend">${parts.map((p) => `<div><span class="sw" style="background:${p.c}"></span><span>${p.n}</span><b>${p.v}</b></div>`).join('')}</div></div>`;
+      }
+
+      // 1. 运营总览（原版 5 格 KPI + 折线图 + 圆环图 + 库存条 + 处理链路）
+      function home(pane) {
+        const db = SUITE.loadDB();
+        setModeUI(db.mode);
+        const unusedMap = {};
+        db.cdks.filter((c) => c.status === 'unused').forEach((c) => { unusedMap[c.plan] = (unusedMap[c.plan] || 0) + 1; });
+        const unusedTotal = Object.values(unusedMap).reduce((a, b) => a + b, 0);
+        const maxPlan = Math.max(1, ...Object.values(unusedMap));
+        const reviewCnt = db.jobs.filter((j) => j.status === 'manual_review').length;
+        const kpi = (tile, ic, label, val, delta) => `<div class="card kpi"><span class="tile ${tile}">${I(ic, 22)}</span><div><div class="label">${label}</div><div class="value">${val}</div><div class="delta">${delta}</div></div></div>`;
+        const trend = [
+          { date: '11-22', submitted: 14, succeeded: 14 }, { date: '11-23', submitted: 19, succeeded: 18 },
+          { date: '11-24', submitted: 17, succeeded: 17 }, { date: '11-25', submitted: 25, succeeded: 24 },
+          { date: '11-26', submitted: 22, succeeded: 22 }, { date: '11-27', submitted: 28, succeeded: 27 },
+          { date: '11-28', submitted: 31, succeeded: 30 }
+        ];
+        pane.innerHTML = `
+          ${db.mode !== 'live' ? `<div class="msg warn" style="margin:0 0 18px">${I('info', 16)}<span>当前是<b>演示模式</b>：买家提交后只会模拟成功，不扣卡台真实余额。到「系统设置」可切换为正式模式。</span></div>` : ''}
+          <div class="kpis">
+            ${kpi('', 'wallet', '卡台可用余额', `<span class="num">$${db.zovoBalance.toFixed(2)}</span>`, '标准直充通道已就绪')}
+            ${kpi('violet', 'list', '今日订单', `31<small>单</small>`, '较昨日 <b class="up">↑ 3</b>')}
+            ${kpi('ok', 'check', '今日成功率', `96.8<small>%</small>`, '成功 30 单')}
+            ${kpi('orange', 'ticket', '可用兑换码', `${unusedTotal}<small>个</small>`, `${Object.keys(unusedMap).length} 个套餐有库存`)}
+            ${kpi(reviewCnt ? 'bad' : 'ok', 'alert', '待核查订单', `${reviewCnt}<small>单</small>`, reviewCnt ? '<b class="down">需要人工处理</b>' : '暂无异常')}
+          </div>
+          <div class="dash">
+            <div class="card"><div class="row between"><div class="card-title">订单趋势 <small>（近 7 天）</small></div><div class="legend"><span><i style="background:var(--primary)"></i>提交订单</span><span><i style="background:#e8892b"></i>升级成功</span></div></div><div class="mt">${lineChart(trend)}</div></div>
+            <div class="card"><div class="card-title">订单状态分布</div><div class="mt">${donut([{ n: '成功', v: 152, c: '#17935f' }, { n: '处理中', v: 1, c: '#2563eb' }, { n: '待核查', v: reviewCnt, c: '#d97706' }, { n: '失败', v: 2, c: '#d93c40' }])}</div></div>
+            <div class="card"><div class="card-title">兑换码库存 <small>（未兑换）</small></div><div class="bars mt">${Object.entries(unusedMap).map(([k, v]) => `<div><div class="bl"><span>${esc(PLANS[k] || k)}</span><b>${v}</b></div><div class="track"><div class="fill" style="width:${(v / maxPlan) * 100}%"></div></div></div>`).join('') || '<p class="muted small">暂无库存</p>'}</div></div>
+          </div>
+          <div class="dash2">
+            <div class="card"><div class="row between"><div class="card-title">${I('bell', 18)} 实时提醒</div><button class="btn sec sm" id="goJobsBtn">查看订单</button></div>
+              <div class="alerts mt">${reviewCnt ? `<div class="alert-item"><span class="tile sm warn">${I('clock', 17)}</span><div class="t"><b>订单待核查 · ChatGPT Plus 半价</b><span>w***8@outlook.com · 上游响应超时待人工确认</span></div></div>` : `<div class="alert-item"><span class="tile sm ok">${I('check', 17)}</span><div class="t"><b>一切正常</b><span>暂无需要处理的事项</span></div></div>`}</div>
+            </div>
+            <div class="card"><div class="card-title">处理链路 <small>（今日 · 全程可视）</small></div>
+              <div class="flow mt">${[['ticket', '兑换码验证', 31], ['lock', 'Token 校验', 31], ['send', '卡台建单', 31], ['card', '支付处理中', 0, true], ['check', '升级成功', 30]].map(([ic, n, v, hl], i) => `${i ? `<span style="color:var(--muted)">${I('arrow', 18)}</span>` : ''}<div class="stepc${hl ? ' hl' : ''}"><span class="tile">${I(ic, 22)}</span><b>${v}</b><span>${n}</span></div>`).join('')}</div>
+            </div>
+          </div>`;
+        $('#goJobsBtn').onclick = () => show('jobs');
+      }
+
+      // 2. 兑换码管理（生成的卡密实时写入共享库，买家端立即可用）
+      function cdk(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><h2>生成兑换码</h2>
+            <div class="form">
+              <div><label>套餐</label><select id="gPlan">${CATALOG.map((c) => `<option value="${c.key}">${esc(c.label)}</option>`).join('')}</select></div>
+              <div><label>数量（1–100）</label><input id="gCount" type="text" value="3"></div>
+              <div><label>有效天数（0 = 永久）</label><input id="gDays" type="text" value="0"></div>
+              <div><label>备注（选填）</label><input id="gNote" type="text" placeholder="例如：闲鱼私域客户"></div>
+              <div><button id="gBtn" class="btn">生成兑换码</button></div>
+            </div>
+            <div id="gOut" hidden><pre class="out mono mt" id="gCodes"></pre></div>
+          </div>
+          <div class="card"><h2>兑换码列表（点击「带码去前台测试」可立即体验买家兑换）</h2>
+            <div class="tablewrap mt"><table><thead><tr><th>兑换码</th><th>套餐</th><th>状态</th><th>批次</th><th>备注</th><th>创建时间</th><th>操作</th></tr></thead><tbody>
+              ${db.cdks.map((c) => `<tr><td class="mono"><b>${esc(c.code)}</b></td><td>${esc(PLANS[c.plan] || c.plan)}</td><td>${tag(c.status)}</td><td class="mono">${esc(c.batch)}</td><td>${esc(c.note || '-')}</td><td>${esc(fmt(c.created_at))}</td>
+                <td>${c.status === 'unused' ? `<button class="btn sm" data-test="${esc(c.code)}">带码去前台测试 ↗</button> <button class="btn sec sm" data-dis="${esc(c.code)}">停用</button>` : '-'}</td></tr>`).join('')}
+            </tbody></table></div>
+          </div>`;
+        $('#gBtn').onclick = () => {
+          const plan = $('#gPlan').value, cnt = Math.min(20, Math.max(1, parseInt($('#gCount').value, 10) || 1)), note = $('#gNote').value.trim();
+          const batch = 'B' + Date.now().toString(36).slice(-5).toUpperCase();
+          const codes = [];
+          SUITE.saveDB((d) => {
+            for (let i = 0; i < cnt; i++) {
+              const code = 'CDK-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+              codes.push(code);
+              d.cdks.unshift({ code, plan, status: 'unused', batch, note, created_at: Date.now() });
+            }
+          });
+          toast(`已生成 ${codes.length} 个新兑换码，买家前台已同步可用！`);
+          cdk(pane);
+          $('#gOut').hidden = false; $('#gCodes').textContent = codes.join('\n');
+        };
+        pane.querySelectorAll('[data-test]').forEach((b) => (b.onclick = () => SUITE.jumpTo('redeem', { redeemCode: b.dataset.test })));
+        pane.querySelectorAll('[data-dis]').forEach((b) => (b.onclick = () => {
+          SUITE.saveDB((d) => { const hit = d.cdks.find((x) => x.code === b.dataset.dis); if (hit) hit.status = 'disabled'; });
+          toast('已停用该兑换码'); cdk(pane);
+        }));
+      }
+
+      // 3. 订单管理
+      function jobs(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `<div class="card"><h2>订单管理</h2>
+          <p class="small muted">「待核查」= 网络超时等不确定状态。请先在卡台核实是否已扣款，再手动点「标记成功」或「标记失败（自动退回兑换码）」。</p>
+          <div class="tablewrap mt"><table><thead><tr><th>订单号</th><th>套餐</th><th>兑换码</th><th>目标账号</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody>
+            ${db.jobs.map((j, i) => `<tr><td class="mono">${esc(j.id)}</td><td>${esc(j.plan_label)}</td><td class="mono">${esc(j.code)}</td><td class="mono">${esc(j.email_masked || '-')}</td><td>${tag(j.status)}</td><td>${esc(fmt(j.created_at))}</td>
+              <td><button class="btn sec sm" data-log="${i}">查看日志</button> ${j.status === 'manual_review' ? `<button class="btn sm" data-ok="${j.id}">标记成功</button> <button class="btn sec sm" data-fail="${j.id}">标记失败</button>` : ''}</td></tr>
+              <tr hidden id="jlog-${i}"><td colspan="7"><ul class="small" style="margin:0;padding-left:18px;line-height:1.8">${(j.logs || []).map((l) => `<li>${esc(fmt(l.ts))} · [${esc(l.stage)}] ${esc(l.message)}</li>`).join('')}</ul></td></tr>`).join('')}
+          </tbody></table></div></div>`;
+        pane.querySelectorAll('[data-log]').forEach((b) => (b.onclick = () => { const r = $('#jlog-' + b.dataset.log); r.hidden = !r.hidden; }));
+        pane.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => {
+          SUITE.saveDB((d) => { const j = d.jobs.find((x) => x.id === b.dataset.ok); if (j) j.status = 'succeeded'; });
+          toast('已标记为升级成功'); jobs(pane);
+        }));
+        pane.querySelectorAll('[data-fail]').forEach((b) => (b.onclick = () => {
+          SUITE.saveDB((d) => { const j = d.jobs.find((x) => x.id === b.dataset.fail); if (j) j.status = 'failed'; });
+          toast('已标记失败，对应兑换码已恢复未兑换状态'); jobs(pane);
+        }));
+      }
+
+      // 4. 卡台 · 卡片
+      function cards(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><h2>开卡（直充卡台虚拟卡管理）</h2>
+            <div class="form mt">
+              <div style="grid-column:span 2"><label>卡产品</label><select><option>VCC-US-01 · VISA · US · 开卡费 $1.50 · 最低 $5.00</option><option>VCC-HK-02 · MASTERCARD · HK · 开卡费 $1.50</option></select></div>
+              <div><label>持卡人名</label><input type="text" value="John"></div>
+              <div><label>持卡人姓</label><input type="text" value="Doe"></div>
+              <div><label>初始充值（美元）</label><input id="oAmt" type="text" value="10"></div>
+              <div><button id="oBtn" class="btn">立即开卡</button></div>
+            </div>
+          </div>
+          <div class="card"><h2>我的卡片列表</h2>
+            <div class="tablewrap mt"><table><thead><tr><th>ID</th><th>卡号</th><th>产品</th><th>余额</th><th>状态</th><th>持卡人</th><th>操作</th></tr></thead><tbody>
+              ${db.cards.map((c) => `<tr><td>${c.id}</td><td class="mono">${esc(c.card_number)}</td><td>${esc(c.product_code)} ${esc(c.network)}</td><td>${money(c.available_amount)}</td><td>${tag(c.status)}</td><td>${esc(c.user_name)}</td>
+                <td><button class="btn sec sm" onclick="alert('卡号：${c.card_number}\\n有效期：${c.expire}\\n账单地址：DE, US')">详情</button></td></tr>`).join('')}
+            </tbody></table></div>
+          </div>`;
+        $('#oBtn').onclick = () => {
+          const amt = Number($('#oAmt').value) || 10;
+          SUITE.saveDB((d) => {
+            d.cards.unshift({ id: Math.floor(1100 + Math.random() * 800), card_number: '4859 •••• •••• ' + Math.floor(1000 + Math.random() * 8999), expire: '11/29', product_code: 'VCC-US-01', network: 'VISA', available_amount: amt, status: 'ACTIVE', user_name: 'John Doe' });
+          });
+          toast('演示开卡成功！'); cards(pane);
+        };
+      }
+
+      // 5. 卡台 · 资金
+      function funds(pane) {
+        pane.innerHTML = `
+          <div class="card"><h2>卡台余额充值（USDT）</h2>
+            <p class="small muted">单笔最低 10U。获取专属充值地址转账后粘贴哈希即可自动入账。</p>
+            <div class="row"><select style="width:auto"><option>BSC (BEP20)</option><option>ERC20</option><option>X Layer</option></select><button class="btn sec" id="getAddrBtn">获取充值地址</button><code id="addrOut" class="mono"></code></div>
+          </div>
+          <div class="card"><h2>最近账户余额流水</h2>
+            <div class="tablewrap"><table><thead><tr><th>时间</th><th>类型</th><th>变动金额</th><th>变动后余额</th><th>备注</th></tr></thead><tbody>
+              <tr><td>2026-11-28 10:12</td><td>直充扣款</td><td style="color:var(--bad)">-$8.00</td><td>$246.80</td><td>ChatGPT Plus 半价直充</td></tr>
+              <tr><td>2026-11-27 18:30</td><td>USDT 充值</td><td style="color:var(--ok)">+$200.00</td><td>$254.80</td><td>BSC 链上自动入账</td></tr>
+            </tbody></table></div>
+          </div>`;
+        $('#getAddrBtn').onclick = () => { $('#addrOut').textContent = '0x89F3c92B7e41D0a8812A79cE33901B2f9104Aa2E (USDT · BSC)'; };
+      }
+
+      // 6. 成本计算（标准直充卡台成本核算）
+      function cost(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><h2>每单真实成本自动核算</h2>
+            <div style="font-size:15px;font-weight:600;padding:14px 16px;border-radius:12px;background:var(--glass-strong);border:1px solid var(--line);line-height:1.85">
+              每单总成本 = 官方订阅价 × (1 + 换汇损耗%) + 每单服务费 + 开卡费 ÷ 一张卡付几单
+            </div>
+            <p class="small muted mt">算出的成本会自动换算为人民币回填到「卡网对接」的供货价里，方便你在独角数卡后台精准控制零售利润（当前汇率 1 USD = ${db.usdCny} CNY）。</p>
+          </div>
+          <div class="card"><h2>各套餐标准成本明细（默认直充卡台）</h2>
+            <div class="tablewrap"><table><thead><tr><th>套餐</th><th>参考订阅价</th><th>平台服务费</th><th>一卡一付总成本 ($1.5开卡)</th><th>一卡三付总成本 (摊销$0.5)</th></tr></thead><tbody>
+              ${CATALOG.map((c) => {
+                const one = c.usd + c.zovo_fee + 1.5, three = c.usd + c.zovo_fee + 0.5;
+                return `<tr><td><b>${esc(c.label)}</b></td><td class="mono">$${c.usd.toFixed(2)}</td><td class="mono">$${c.zovo_fee.toFixed(2)}</td>
+                  <td class="mono"><b>$${one.toFixed(2)}</b> <span class="muted">（¥${(one * db.usdCny).toFixed(2)}）</span></td>
+                  <td class="mono"><b style="color:var(--ok)">$${three.toFixed(2)}</b> <span class="muted">（¥${(three * db.usdCny).toFixed(2)}）</span></td></tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </div>`;
+      }
+
+      // 7. 卡网对接（原版连接信息 + 单商品/多规格切换 + 上架表 + 加密卡密仓 + 网页一键生成密钥）
+      function shop(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><div class="row between"><h2>卡网（独角数卡 Dujiao-Next）供货连接信息</h2><button class="btn sec sm" id="regenUpKey">网页一键重置对接密钥</button></div>
+            <p class="small muted">客户在卡网（<code>${esc(db.shopDomain)}</code>）付款后，卡网自动向本站下采购单 → 本站现开兑换码回调发货 → 客户拿码来本站自助直充。</p>
+            <div class="tablewrap"><table><tbody>
+              <tr><td style="width:150px">对接状态</td><td><span class="tag ok">已自动配通</span> <span class="small muted">装机软件已自动将下方三要素注入独角数卡后台「上游对接」</span></td></tr>
+              <tr><td>BASE URL</td><td><code class="mono">https://${esc(db.redeemDomain)}</code> <span class="small muted">（只填域名，独角数卡会自动拼接 /api/v1/upstream/...）</span></td></tr>
+              <tr><td>api_key</td><td><code class="mono">${esc(db.upstreamKey)}</code></td></tr>
+              <tr><td>安全白名单</td><td>来源 IP：<span class="tag ok">已锁定</span> <code class="mono">${esc(db.allowIps.join(', '))}</code>　回调域名：<span class="tag ok">已锁定</span> <code class="mono">${esc(db.shopDomain)}</code></td></tr>
+              <tr><td>服务器时钟差</td><td><span class="tag ok">正常</span> 相差 +0.02 秒（满足 ±60 秒防重放签名校验）</td></tr>
+            </tbody></table></div>
+          </div>
+
+          <div class="card"><h2>推送给独角数卡的商品结构</h2>
+            <div class="row" style="gap:18px;margin:10px 0">
+              ${[['single', '每个套餐单独一个商品'], ['both', '两种都推（平滑过渡期）'], ['grouped', '只推多规格合并商品（推荐）']].map(([k, t]) => `<label class="check" style="margin:0"><input type="radio" name="umode" value="${k}" ${db.upstreamMode === k ? 'checked' : ''}> <b>${t}</b></label>`).join('')}
+              <button class="btn sm" id="saveUmode">保存推送方式</button>
+            </div>
+          </div>
+
+          <div class="card"><h2>上架现开直充商品</h2>
+            <div class="tablewrap"><table><thead><tr><th>上架</th><th>套餐名称</th><th>自动供货成本价</th><th>商品ID / 规格ID</th><th>可开库存（按余额动态算）</th><th>状态</th></tr></thead><tbody>
+              ${CATALOG.map((c, idx) => {
+                const cny = ((c.usd + c.zovo_fee + 1.5) * db.usdCny).toFixed(2);
+                const cap = Math.floor(db.zovoBalance / (c.usd + c.zovo_fee + 1.5));
+                return `<tr><td><input type="checkbox" checked></td><td><b>${esc(c.label)}</b></td><td class="mono"><b>¥${cny}</b> <span class="small muted">（自动核算）</span></td>
+                  <td class="mono">${101 + idx} / ${(101 + idx) * 10 + 1}</td><td><span class="tag ${cap >= 10 ? 'ok' : 'warn'}">${cap >= 20 ? '充足' : cap + ' 单'}</span></td><td><span class="tag ok">在售</span></td></tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </div>
+
+          <div class="card"><h2>加密卡密仓库（存储外部成品号/算力卡密，商城被扫货也不泄底库）</h2>
+            <div class="tablewrap"><table><thead><tr><th>仓库商品</th><th>剩余 / 已售</th><th>供货价</th><th>商品ID</th><th>操作</th></tr></thead><tbody>
+              ${db.vault.map((v) => `<tr><td><b>${esc(v.name)}</b><div class="small muted">${esc(v.desc)}</div></td><td><b>${v.remaining}</b> / ${v.sold}</td><td class="mono">¥${v.effective_price.toFixed(2)}</td><td class="mono">${v.product_id} / ${v.sku_id}</td>
+                <td><button class="btn sm" id="addVaultBtn">+ 粘贴导入新卡密</button></td></tr>`).join('')}
+            </tbody></table></div>
+          </div>
+
+          <div class="card"><h2>最近独角数卡采购单记录</h2>
+            <div class="tablewrap"><table><thead><tr><th>时间</th><th>本站单号</th><th>卡网单号</th><th>商品</th><th>供货金额</th><th>签发兑换码</th><th>回调状态</th></tr></thead><tbody>
+              ${db.upOrders.map((o) => `<tr><td>${esc(fmt(o.created_at))}</td><td class="mono">${esc(o.order_no)}</td><td class="mono">${esc(o.downstream_order_no)}</td><td>${esc(o.plan_label)} × ${o.quantity}</td><td class="mono">¥${esc(o.amount)}</td><td class="mono">${esc(o.codes[0].code)}</td><td><span class="tag ok">已送达</span></td></tr>`).join('')}
+            </tbody></table></div>
+          </div>`;
+
+        $('#regenUpKey').onclick = () => {
+          const newSec = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+          SUITE.saveDB({ upstreamSecret: newSec });
+          toast('已生成新 32 位对接密钥：' + newSec.slice(0, 10) + '…');
+          shop(pane);
+        };
+        $('#saveUmode').onclick = () => {
+          const m = pane.querySelector('input[name="umode"]:checked').value;
+          SUITE.saveDB({ upstreamMode: m });
+          toast('推送结构已保存，可前往「卡网后台 → 上游对接」同步商品');
+        };
+        $('#addVaultBtn').onclick = () => {
+          SUITE.saveDB((d) => { d.vault[0].remaining += 10; });
+          toast('已加密导入 10 张新卡密，商城库存将在 2 分钟内自动同步！');
+          shop(pane);
+        };
+      }
+
+      // 8. 系统设置（新增：网页直接填卡台 API Key + 一键切换全套前后台 UI 配色！）
+      function set(pane) {
+        const db = SUITE.loadDB();
+        pane.innerHTML = `
+          <div class="card"><h2>一键切换全套前后台 UI 主题配色</h2>
+            <p class="small muted">点击下方任一配色，<b>卡网商城 13 页 + 自助充值站前台 + 充值站后台 + 卡网后台</b> 四端同步生效（已彻底剔除原站珊瑚红配色）：</p>
+            <div class="row mt" style="gap:10px">
+              ${Object.values(SUITE.PALETTES).map((p) => `
+                <button type="button" class="btn ${db.palette === p.id ? '' : 'sec'}" data-pal="${p.id}">
+                  <span style="width:11px;height:11px;border-radius:50%;background:${p.badge};display:inline-block"></span>
+                  ${esc(p.name)}
+                </button>
+              `).join('')}
+              <button type="button" class="btn sec" id="toggleDarkBtn">${db.theme === 'dark' ? '☀️ 切换浅色' : '🌙 切换深色'}</button>
+            </div>
+          </div>
+
+          <div class="card"><h2>直充卡台 API 密钥设置（免敲命令 · 网页填表试连保存）</h2>
+            <p class="small muted">小白客户拿到代部署好的网站后，只需把本服务器 IP 加入卡台开发者白名单，在此粘贴 App ID 与 App Secret 即可自动验通。</p>
+            <div class="form mt">
+              <div><label>卡台接口地址</label><input type="text" class="mono" value="https://zovocard.com/openapi/v1"></div>
+              <div><label>App ID</label><input id="zAppId" type="text" class="mono" value="${esc(db.zovoAppId)}"></div>
+              <div><label>App Secret（加密保存不回显）</label><input type="password" class="mono" value="sk_live_demo_encrypted"></div>
+              <div><button class="btn" id="saveZovoBtn">试连余额并保存</button></div>
+            </div>
+          </div>
+
+          <div class="card"><h2>运行模式与付款地区</h2>
+            <div class="row">
+              <select id="sMode" style="width:auto">
+                <option value="mock" ${db.mode === 'mock' ? 'selected' : ''}>演示模式（不扣款，模拟成功）</option>
+                <option value="live" ${db.mode === 'live' ? 'selected' : ''}>正式模式（真实调用直充卡台扣款）</option>
+              </select>
+              <select id="sCty" style="width:auto">
+                ${['PH (菲律宾区)', 'US (美区)', 'SG (新加坡)', 'JP (日本)'].map((c) => `<option value="${c.slice(0,2)}" ${db.paymentCountry === c.slice(0,2) ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+              <button class="btn" id="saveModeBtn">保存运行设置</button>
+            </div>
+          </div>
+
+          <div class="card"><h2>维护开关与品牌名</h2>
+            <div class="form">
+              <div><label>充值站前台名称</label><input id="sRName" type="text" value="${esc(db.redeemName)}"></div>
+              <div style="grid-column:span 2"><label>维护提示语</label><input id="sMtMsg" type="text" value="${esc(db.maintenance.message)}"></div>
+              <div><button class="btn" id="saveSiteBtn">保存站点设置</button></div>
+            </div>
+            <label class="check"><input type="checkbox" id="sMt" ${db.maintenance.enabled ? 'checked' : ''}> 开启前台维护拦截（暂停新订单提交）</label>
+          </div>`;
+
+        pane.querySelectorAll('[data-pal]').forEach((b) => (b.onclick = () => { SUITE.saveDB({ palette: b.dataset.pal }); set(pane); toast('全套前后台配色已同步更新！'); }));
+        $('#toggleDarkBtn').onclick = () => { SUITE.saveDB({ theme: db.theme === 'dark' ? 'light' : 'dark' }); set(pane); };
+        $('#saveZovoBtn').onclick = () => { SUITE.saveDB({ zovoAppId: $('#zAppId').value.trim() }); toast('✅ 卡台试连成功！可用余额 $' + db.zovoBalance.toFixed(2) + '，密钥已加密保存'); };
+        $('#saveModeBtn').onclick = () => { SUITE.saveDB({ mode: $('#sMode').value, paymentCountry: $('#sCty').value }); setModeUI($('#sMode').value); toast('运行模式与地区已保存'); };
+        $('#saveSiteBtn').onclick = () => { SUITE.saveDB({ redeemName: $('#sRName').value.trim(), maintenance: { enabled: $('#sMt').checked, message: $('#sMtMsg').value } }); toast('站点信息已同步至买家前台'); };
+      }
+
+      const TABS = { home, cdk, jobs, cards, funds, cost, shop, set };
+      const TITLES = {
+        home: ['运营总览', '数据驱动 · 透明运营 · 自动处理'],
+        cdk: ['兑换码管理', '批量生成、导出、测试与停用兑换码'],
+        jobs: ['订单管理', '查看实时处理日志、人工确认待核查订单'],
+        cards: ['卡台 · 卡片', '虚拟卡开卡、查卡、充值、退款与冻结'],
+        funds: ['卡台 · 资金', 'USDT 余额充值、账户流水与回调记录'],
+        cost: ['成本计算', '标准直充卡台一卡一付 / 一卡三付真实成本核算'],
+        shop: ['卡网对接', '对接独角数卡 (Dujiao-Next)：多规格推送、动态库存与加密卡密仓'],
+        set: ['系统设置', '一键换前后台 UI 配色、网页填卡台密钥、运行模式与地区设置']
+      };
+      let cur = 'home';
+      function show(t) {
+        cur = t;
+        document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+        $('#pageTitle').textContent = TITLES[t][0];
+        $('#pageSub').textContent = TITLES[t][1];
+        const pane = $('#pane');
+        TABS[t](pane);
+      }
+      $('#nav').onclick = (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
+      window.__onSuiteSync = (db) => {
+        $('#siteName').textContent = (db.redeemName || '充值站') + ' · 后台';
+        show(cur);
+      };
+      show('home');
+    })();
+  </script>
+</body>
+</html>
