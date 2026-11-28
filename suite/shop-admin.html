@@ -3,357 +3,1440 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>卡网后台（独角数卡 Dujiao-Next 管理后台 · 零售定价/上游映射/支付配置）</title>
+  <title>Dujiao-Next Admin — 卡网管理后台</title>
   <script src="shared.js"></script>
-  <script src="icons.js"></script>
   <style>
+    /* 1:1 复刻 Dujiao-Next Admin (Vue 3 + Tailwind v4 + shadcn-vue Zinc) 原生视觉体系 */
     :root {
-      --ok: #17935f; --ok-soft: rgba(23, 147, 95, 0.12);
-      --warn: #b7791f; --warn-soft: rgba(183, 121, 31, 0.14);
-      --bad: #d93c40; --bad-soft: rgba(217, 60, 64, 0.12);
-      --radius: 20px;
-      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      --dj-bg: #ffffff;
+      --dj-fg: #09090b;
+      --dj-card: #ffffff;
+      --dj-card-fg: #09090b;
+      --dj-muted: #f4f4f5;
+      --dj-muted-fg: #71717a;
+      --dj-secondary: #f4f4f5;
+      --dj-secondary-fg: #18181b;
+      --dj-border: #e4e4e7;
+      --dj-input: #e4e4e7;
+      --dj-primary: var(--primary, #18181b);
+      --dj-primary-fg: #fafafa;
+      --dj-destructive: #ef4444;
+      --dj-emerald: #10b981;
+      --dj-amber: #f59e0b;
+      --dj-sky: #0ea5e9;
+      --dj-rose: #f43f5e;
+      --dj-radius: 8px;
+      --dj-font: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; }
-    body { min-height: 100vh; color: var(--text); font: 15px/1.65 var(--font); background: var(--bg); }
+    [data-theme="dark"] {
+      --dj-bg: #09090b;
+      --dj-fg: #fafafa;
+      --dj-card: #09090b;
+      --dj-card-fg: #fafafa;
+      --dj-muted: #18181b;
+      --dj-muted-fg: #a1a1aa;
+      --dj-secondary: #27272a;
+      --dj-secondary-fg: #fafafa;
+      --dj-border: #27272a;
+      --dj-input: #27272a;
+      --dj-primary: var(--primary, #fafafa);
+      --dj-primary-fg: #09090b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border-color: var(--dj-border); }
+    html, body { height: 100%; background: var(--dj-bg) !important; color: var(--dj-fg) !important; font: 14px/1.5 var(--dj-font); -webkit-font-smoothing: antialiased; }
     [hidden] { display: none !important; }
-    .ic { flex: none; vertical-align: middle; }
-    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
-    .muted { color: var(--muted); } .small { font-size: 13px; }
-    .mt { margin-top: 16px; }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .row.between { justify-content: space-between; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .card {
-      background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 24px; backdrop-filter: blur(18px);
+    /* Layout Shell (AdminLayout.vue) */
+    .dj-layout { display: flex; min-height: 100vh; background: var(--dj-bg); color: var(--dj-fg); }
+    .dj-aside {
+      width: 256px; flex-shrink: 0; border-right: 1px solid var(--dj-border); background: var(--dj-card);
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width 0.22s ease;
     }
-    .card + .card { margin-top: 18px; }
-    h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
-    label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 7px; font-weight: 500; }
-    input[type=text], input[type=password], input[type=number], select, textarea {
-      width: 100%; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line);
-      border-radius: 12px; padding: 10px 14px; font: inherit; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px;
-      padding: 10px 18px; font: 600 14px/1.2 var(--font); cursor: pointer; color: #fff; background: var(--primary);
-    }
-    [data-theme="dark"] .btn:not(.sec) { color: #0d1411; }
-    .btn.sec { background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); box-shadow: none !important; font-weight: 500; }
-    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
-    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--glass-strong); border: 1px solid var(--line); }
-    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
-    .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .dj-aside.collapsed { width: 64px; }
+    .dj-brand-box { padding: 22px 24px 16px; }
+    .dj-aside.collapsed .dj-brand-box { padding: 20px 8px 14px; text-align: center; }
+    .dj-brand-title { font-size: 19px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; }
+    .dj-brand-sub { font-size: 12px; color: var(--dj-muted-fg); margin-top: 4px; }
+    .dj-search-wrap { padding: 0 12px 8px; }
+    .dj-aside.collapsed .dj-search-wrap, .dj-aside.collapsed .dj-brand-sub, .dj-aside.collapsed .dj-foot-meta { display: none; }
 
-    .tablewrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 500; background: var(--glass-strong); }
-
-    .admin-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 100vh; max-width: 1560px; margin: 0 auto; }
-    .side { position: sticky; top: 22px; height: calc(100vh - 44px); display: flex; flex-direction: column; padding: 20px 14px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; padding: 4px 8px 20px; }
-    .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-family: ui-monospace, monospace; font-size: 13px; }
-    .nav { display: flex; flex-direction: column; gap: 4px; }
-    .nav button { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 12px; border: 0; background: none; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; text-align: left; }
-    .nav button:hover { background: var(--primary-soft); color: var(--text); }
-    .nav button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
-    .side-foot { margin-top: auto; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12px; color: var(--muted); }
-    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-    .page-head h1 { margin: 0; font-size: 28px; font-weight: 700; }
-    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); cursor: pointer; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
-    .kpi { display: flex; gap: 14px; align-items: center; padding: 20px; }
-    .kpi .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
-    .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
-    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; z-index: 50; }
-    @media (max-width: 900px) {
-      .admin-shell { grid-template-columns: 1fr; padding: 14px; }
-      .side { position: static; height: auto; } .side .brand, .side-foot { display: none; }
-      .nav { flex-direction: row; flex-wrap: wrap; } .kpis { grid-template-columns: 1fr 1fr; }
+    .dj-nav { flex: 1; overflow-y: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; }
+    .dj-aside.collapsed .dj-nav { padding: 0 6px 12px; align-items: center; }
+    .dj-nav-item, .dj-group-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 8px; border: 0; background: transparent; color: var(--dj-muted-fg);
+      font: 400 13.5px/1.35 var(--dj-font); cursor: pointer; text-align: left; transition: background 0.14s, color 0.14s;
     }
+    .dj-group-btn { color: var(--dj-fg); font-weight: 500; }
+    .dj-group-btn.expanded { background: color-mix(in srgb, var(--dj-secondary) 50%, transparent); }
+    .dj-nav-item:hover, .dj-group-btn:hover { background: var(--dj-secondary); color: var(--dj-fg); }
+    .dj-nav-item.active {
+      background: var(--dj-secondary); color: var(--dj-fg); font-weight: 600;
+      box-shadow: inset 2.5px 0 0 var(--dj-primary);
+    }
+    .dj-nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dj-nav-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dj-sub-list { padding-left: 28px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-bottom: 4px; }
+    .dj-sub-list .dj-nav-item { padding: 7px 11px; font-size: 13px; }
+
+    .dj-aside-foot { border-top: 1px solid var(--dj-border); }
+    .dj-foot-meta { padding: 11px 20px; font-size: 11px; color: var(--dj-muted-fg); line-height: 1.6; }
+    .dj-collapse-bar {
+      width: 100%; height: 38px; border: 0; border-top: 1px solid var(--dj-border); background: transparent;
+      color: var(--dj-muted-fg); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .dj-collapse-bar:hover { background: var(--dj-secondary); color: var(--dj-fg); }
+
+    /* Main Column & Top Header */
+    .dj-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .dj-header {
+      height: 58px; border-bottom: 1px solid var(--dj-border); background: var(--dj-bg);
+      padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .dj-header-left, .dj-header-right { display: flex; align-items: center; gap: 8px; }
+    .dj-workspace-txt { font-size: 13.5px; color: var(--dj-muted-fg); margin-left: 4px; }
+
+    .dj-content { flex: 1; padding: 24px 30px 48px; max-width: 1600px; width: 100%; }
+
+    /* Shadcn UI Primitives */
+    .sh-input, .sh-select, .sh-textarea {
+      height: 36px; width: 100%; border-radius: var(--dj-radius); border: 1px solid var(--dj-input);
+      background: var(--dj-bg); color: var(--dj-fg); padding: 0 12px; font: 13.5px var(--dj-font); outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .sh-input.sm, .sh-select.sm { height: 32px; font-size: 12px; padding: 0 10px; }
+    .sh-textarea { height: auto; min-height: 84px; padding: 8px 12px; line-height: 1.5; }
+    .sh-input:focus, .sh-select:focus, .sh-textarea:focus {
+      border-color: var(--dj-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dj-primary) 20%, transparent);
+    }
+
+    .sh-btn {
+      height: 36px; padding: 0 14px; border-radius: var(--dj-radius); border: 1px solid transparent;
+      background: var(--dj-primary); color: var(--dj-primary-fg); font: 500 13px/1 var(--dj-font);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+      white-space: nowrap; transition: opacity 0.15s, background 0.15s;
+    }
+    .sh-btn:hover { opacity: 0.9; }
+    .sh-btn.outline { background: var(--dj-bg); color: var(--dj-fg); border-color: var(--dj-border); }
+    .sh-btn.outline:hover { background: var(--dj-secondary); opacity: 1; }
+    .sh-btn.ghost { background: transparent; color: var(--dj-muted-fg); border-color: transparent; }
+    .sh-btn.ghost:hover { background: var(--dj-secondary); color: var(--dj-fg); }
+    .sh-btn.destructive { background: var(--dj-destructive); color: #fff; }
+    .sh-btn.sm { height: 32px; padding: 0 11px; font-size: 12px; }
+    .sh-btn.xs { height: 27px; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
+    .sh-btn.icon { width: 32px; height: 32px; padding: 0; }
+
+    .sh-card {
+      border-radius: 12px; border: 1px solid var(--dj-border); background: var(--dj-card); color: var(--dj-card-fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .sh-card-hd { padding: 16px 20px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sh-card-bd { padding: 12px 20px 20px; }
+    .sh-card-section-hd { padding: 14px 20px; border-bottom: 1px solid var(--dj-border); background: color-mix(in srgb, var(--dj-muted) 45%, transparent); border-radius: 12px 12px 0 0; }
+
+    .sh-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 500; border: 1px solid var(--dj-border); background: var(--dj-secondary); color: var(--dj-fg);
+    }
+    .sh-badge.ok { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.25); }
+    [data-theme="dark"] .sh-badge.ok { color: #34d399; }
+    .sh-badge.warn { background: rgba(245, 158, 11, 0.12); color: #d97706; border-color: rgba(245, 158, 11, 0.25); }
+    [data-theme="dark"] .sh-badge.warn { color: #fbbf24; }
+    .sh-badge.bad { background: rgba(244, 63, 94, 0.12); color: #e11d48; border-color: rgba(244, 63, 94, 0.25); }
+    [data-theme="dark"] .sh-badge.bad { color: #fb7185; }
+    .sh-badge.sky { background: rgba(14, 165, 233, 0.12); color: #0284c7; border-color: rgba(14, 165, 233, 0.25); }
+    [data-theme="dark"] .sh-badge.sky { color: #38bdf8; }
+
+    /* Switch */
+    .sh-switch {
+      position: relative; display: inline-flex; width: 36px; height: 20px; border-radius: 999px;
+      background: var(--dj-input); border: 0; cursor: pointer; transition: background 0.16s; padding: 2px; vertical-align: middle;
+    }
+    .sh-switch.on { background: var(--dj-primary); }
+    .sh-switch i { width: 16px; height: 16px; border-radius: 50%; background: var(--dj-bg); transition: transform 0.16s; display: block; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .sh-switch.on i { transform: translateX(16px); }
+
+    /* Tabs (Settings.vue) */
+    .sh-tabs-list {
+      display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; border-radius: 9px;
+      background: var(--dj-muted); border: 1px solid var(--dj-border); margin-bottom: 18px;
+    }
+    .sh-tab-trigger {
+      padding: 6px 12px; border-radius: 6px; border: 0; background: transparent; color: var(--dj-muted-fg);
+      font: 500 12.5px var(--dj-font); cursor: pointer; transition: all 0.14s;
+    }
+    .sh-tab-trigger.on { background: var(--dj-bg); color: var(--dj-fg); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* Tables */
+    .sh-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--dj-border); border-radius: 10px; background: var(--dj-card); }
+    table.sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .sh-table th {
+      height: 40px; padding: 0 14px; text-align: left; font-weight: 500; font-size: 12px;
+      color: var(--dj-muted-fg); border-bottom: 1px solid var(--dj-border); background: color-mix(in srgb, var(--dj-muted) 35%, transparent); white-space: nowrap;
+    }
+    .sh-table td { padding: 11px 14px; border-bottom: 1px solid var(--dj-border); vertical-align: middle; white-space: nowrap; }
+    .sh-table tbody tr:last-child td { border-bottom: 0; }
+    .sh-table tbody tr:hover { background: color-mix(in srgb, var(--dj-muted) 35%, transparent); }
+
+    /* Grids */
+    .kpi-grid-12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .space-y > * + * { margin-top: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--dj-muted-fg); margin-bottom: 6px; }
+
+    /* Modal */
+    .dj-modal-mask {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .dj-modal {
+      width: min(640px, 95vw); max-height: 88vh; overflow-y: auto; border-radius: 12px;
+      border: 1px solid var(--dj-border); background: var(--dj-card); color: var(--dj-fg); padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .dj-toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 80; padding: 11px 16px; border-radius: 9px;
+      border: 1px solid var(--dj-border); background: var(--dj-fg); color: var(--dj-bg); font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 1100px) { .kpi-grid-12 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .dj-aside { display: none; } .grid-2, .kpi-grid-12 { grid-template-columns: 1fr; } .dj-content { padding: 16px; } }
   </style>
 </head>
 <body>
-  <div class="admin-shell">
-    <aside class="card side">
-      <div class="brand"><span class="brand-mark">DJ</span><span id="djSiteName">卡网管理后台</span></div>
-      <nav class="nav" id="nav">
-        <button data-t="dash" data-ic="home" class="on">商城仪表盘</button>
-        <button data-t="products" data-ic="layers">商品管理与零售定价</button>
-        <button data-t="upstream" data-ic="external">上游对接 · 商品映射</button>
-        <button data-t="orders" data-ic="list">商城订单与发卡记录</button>
-        <button data-t="payments" data-ic="card">支付渠道 (防伪造)</button>
-        <button data-t="content" data-ic="clipboard">专栏文章与系统公告</button>
-        <button data-t="security" data-ic="settings">商城设置与防刷保护</button>
-      </nav>
-      <div class="side-foot">
-        <div>Dujiao-Next 安全加固版</div>
-        <b style="display:block;font-size:14px;color:var(--ok);margin:3px 0">v1.5.4 · Release</b>
-        <span class="mono" id="djAdminUrl"></span>
+  <div class="dj-layout">
+    <!-- 1:1 Dujiao-Next Admin Sidebar -->
+    <aside class="dj-aside" id="djAside">
+      <div class="dj-brand-box">
+        <div class="dj-brand-title" id="asideBrandTitle">Dujiao-Next Admin</div>
+        <div class="dj-brand-sub" id="asideBrandSub">Dujiao-Next Admin 控制台</div>
+      </div>
+      <div class="dj-search-wrap">
+        <input id="navSearchInp" class="sh-input sm" type="text" placeholder="搜索一级菜单或页面" />
+      </div>
+      <nav class="dj-nav" id="djNav"></nav>
+      <div class="dj-aside-foot">
+        <div class="dj-foot-meta">
+          <div>© 2026 Dujiao-Next <span class="mono">v1.5.4</span></div>
+          <div class="mono" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;" id="asidePathLabel"></div>
+        </div>
+        <button type="button" class="dj-collapse-bar" id="collapseBtn" title="收起/展开侧边栏">«</button>
       </div>
     </aside>
 
-    <section style="min-width:0">
-      <div class="page-head">
-        <div><h1 id="pTitle">商城仪表盘</h1><p id="pSub">独角数卡（Dujiao-Next）独立管理端 · 负责零售收款、零售定价与上游进货映射</p></div>
-        <div class="row">
-          <button class="pill" type="button" onclick="SUITE.jumpTo('shop')"><span data-ic="external"></span>打开卡网商城前台</button>
-          <button class="pill" type="button" onclick="SUITE.jumpTo('redeem-admin')"><span data-ic="shield"></span>← 切去充值站后台</button>
+    <!-- Main Workspace -->
+    <div class="dj-main-col">
+      <header class="dj-header">
+        <div class="dj-header-left">
+          <button type="button" class="sh-btn ghost icon" id="topCollapseBtn" title="切换侧边栏">«</button>
+          <span class="dj-workspace-txt" id="topWorkspaceTxt">Dujiao-Next Admin 后台</span>
+          <span class="sh-badge ok" style="margin-left:6px;">上游充值站已连接</span>
         </div>
-      </div>
-      <div id="pane"></div>
-    </section>
+        <div class="dj-header-right">
+          <button type="button" class="sh-btn outline sm" onclick="SUITE.jumpTo('redeem-admin')" title="切换到配套的自助充值站后台">⇄ 切去充值站后台</button>
+          <select class="sh-select sm" style="width:108px;" onchange="toast('语言已切换：'+this.options[this.selectedIndex].text)">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en-US">English</option>
+          </select>
+          <button type="button" class="sh-btn outline icon" id="verCheckBtn" title="检查系统更新">↻</button>
+          <button type="button" class="sh-btn outline icon" id="themeBtn" title="切换浅色/深色">☾</button>
+          <button type="button" class="sh-btn outline icon" onclick="SUITE.jumpTo('shop')" title="打开卡网商城首页">⌂</button>
+          <button type="button" class="sh-btn outline sm" onclick="toast('演示环境：已安全模拟退出登录')">↪ 退出登录</button>
+        </div>
+      </header>
+
+      <main class="dj-content" id="djMain"></main>
+    </div>
   </div>
-  <div id="toast" class="toast" hidden></div>
+
+  <!-- Modal Host -->
+  <div class="dj-modal-mask" id="djModalMask" hidden>
+    <div class="dj-modal" id="djModalBody"></div>
+  </div>
+  <div class="dj-toast" id="djToast" hidden></div>
 
   <script>
     (() => {
       const $ = (s, r = document) => r.querySelector(s);
-      const I = window.icon;
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800); }
-      document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, 17)));
+      window.toast = function(msg) {
+        const t = $('#djToast');
+        t.textContent = msg;
+        t.hidden = false;
+        clearTimeout(window.toast._t);
+        window.toast._t = setTimeout(() => (t.hidden = true), 2600);
+      };
 
-      let shopSkus = [
-        { id: 9001, title: 'ChatGPT 生态订阅 (多规格)', spec: '菲律宾区 · 首月半价 CDK', cost: 69.00, retail: 120.00, stock: '动态同步 (充足)', on: true },
-        { id: 9001, title: 'ChatGPT 生态订阅 (多规格)', spec: '美区官方 · 全价通用直充', cost: 126.00, retail: 145.00, stock: '动态同步 (充足)', on: true },
-        { id: 9003, title: 'Claude 原生订阅', spec: 'Claude Pro 个人号直充 (1个月)', cost: 160.00, retail: 179.00, stock: '动态同步 (12件)', on: true },
-        { id: 201, title: 'Muse 算力包｜10亿词元池', spec: '充值站加密卡密仓直发', cost: 12.50, retail: 20.00, stock: '仓库余量 34 张', on: true }
+      function openModal(html) {
+        $('#djModalBody').innerHTML = html;
+        $('#djModalMask').hidden = false;
+      }
+      window.closeDjModal = () => { $('#djModalMask').hidden = true; };
+      $('#djModalMask').onclick = (e) => { if (e.target.id === 'djModalMask') closeDjModal(); };
+
+      // SVG minimal Lucide-like icons matching Dujiao-Next AdminLayout.vue
+      const IC = {
+        dash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+        pkg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+        bag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+        card: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+        users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        news: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
+        file: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>',
+        pct: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+        link: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+        bot: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>',
+        cog: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+        dot: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>'
+      };
+
+      // 1:1 Complete Official Dujiao-Next Admin Navigation Tree (12 Groups, 46 Routes)
+      const NAV_GROUPS = [
+        {
+          id: 'products', label: '商品管理', icon: 'pkg',
+          items: [
+            { to: '/categories', label: '商品分类' },
+            { to: '/products', label: '商品列表' },
+            { to: '/card-secrets', label: '卡密库存' },
+            { to: '/card-secret-imports', label: '卡密导入' },
+            { to: '/card-secret-exports', label: '卡密导出' }
+          ]
+        },
+        {
+          id: 'orders', label: '订单管理', icon: 'bag',
+          items: [
+            { to: '/orders', label: '订单列表' },
+            { to: '/order-risk-control', label: '订单风控' },
+            { to: '/order-refunds', label: '退款记录' }
+          ]
+        },
+        {
+          id: 'payments', label: '支付管理', icon: 'card',
+          items: [
+            { to: '/payment-channels', label: '支付渠道' },
+            { to: '/payments', label: '支付记录' },
+            { to: '/callback-routes', label: '回调路由' }
+          ]
+        },
+        {
+          id: 'integration', label: '对接管理', icon: 'link',
+          items: [
+            { to: '/site-connections', label: '连接管理' },
+            { to: '/product-mappings', label: '商品映射' },
+            { to: '/procurement-orders', label: '采购单管理' },
+            { to: '/reconciliation', label: '对账中心' },
+            { to: '/api-credentials', label: 'API 凭证' }
+          ]
+        },
+        {
+          id: 'users', label: '用户管理', icon: 'users',
+          items: [
+            { to: '/users', label: '用户列表' },
+            { to: '/wallet-recharges', label: '钱包管理' },
+            { to: '/wallet-config', label: '钱包配置' },
+            { to: '/user-login-logs', label: '登录日志' },
+            { to: '/member-levels', label: '会员等级' },
+            { to: '/user-prices', label: '用户专属价' }
+          ]
+        },
+        {
+          id: 'articles', label: '文章管理', icon: 'news',
+          items: [
+            { to: '/posts/blog', label: '文章列表' },
+            { to: '/posts/categories', label: '文章分类' }
+          ]
+        },
+        {
+          id: 'content', label: '内容管理', icon: 'file',
+          items: [
+            { to: '/banners', label: 'Banner管理' },
+            { to: '/media', label: '素材管理' },
+            { to: '/posts/notice', label: '公告列表' }
+          ]
+        },
+        {
+          id: 'marketing', label: '营销管理', icon: 'pct',
+          items: [
+            { to: '/coupons', label: '优惠券' },
+            { to: '/promotions', label: '活动价' },
+            { to: '/wholesale-prices', label: '批发价' },
+            { to: '/gift-cards', label: '礼品卡' },
+            { to: '/invite-codes', label: '邀请码' }
+          ]
+        },
+        {
+          id: 'affiliate', label: '推广返利', icon: 'pct',
+          items: [
+            { to: '/affiliates/settings', label: '返利设置' },
+            { to: '/affiliates/users', label: '返利用户' },
+            { to: '/affiliates/commissions', label: '佣金记录' },
+            { to: '/affiliates/withdraws', label: '提现审核' }
+          ]
+        },
+        {
+          id: 'reseller', label: '分销商管理', icon: 'users',
+          items: [
+            { to: '/resellers/operations', label: '分销概览' },
+            { to: '/resellers/profiles', label: '分销商审核' },
+            { to: '/resellers/domains', label: '分销域名' },
+            { to: '/resellers/site-configs', label: '分销站点配置' },
+            { to: '/resellers/product-settings', label: '分销商品配置' },
+            { to: '/resellers/ledger-entries', label: '分销流水' },
+            { to: '/resellers/balance-accounts', label: '分销余额' },
+            { to: '/resellers/withdraws', label: '分销提现' }
+          ]
+        },
+        {
+          id: 'telegramBot', label: 'Telegram Bot', icon: 'bot',
+          items: [
+            { to: '/telegram-bot', label: '概览' },
+            { to: '/telegram-bot/settings', label: '基础设置' },
+            { to: '/telegram-bot/help-center', label: '帮助中心' },
+            { to: '/telegram-bot/menu', label: '菜单配置' },
+            { to: '/telegram-bot/status', label: '连接状态' },
+            { to: '/telegram-bot/channel-clients', label: 'Bot 客户端' },
+            { to: '/telegram-bot/broadcasts', label: '消息群发' }
+          ]
+        },
+        {
+          id: 'system', label: '系统设置', icon: 'cog',
+          items: [
+            { to: '/settings', label: '站点设置' },
+            { to: '/settings/notifications', label: '通知中心' },
+            { to: '/authz', label: '权限管理' },
+            { to: '/authz-audit-logs', label: '权限审计' },
+            { to: '/security', label: '安全设置' }
+          ]
+        }
       ];
 
-      function dash(pane) {
-        pane.innerHTML = `
-          <div class="kpis">
-            <div class="card kpi"><span class="tile">${I('wallet', 22)}</span><div><div class="small muted">今日商城成交额</div><div class="value">¥3,860.00</div><div class="small" style="color:var(--ok)">预估毛利 ¥1,142.00</div></div></div>
-            <div class="card kpi"><span class="tile">${I('list', 22)}</span><div><div class="small muted">今日已支付订单</div><div class="value">34 单</div><div class="small muted">自动发货率 100%</div></div></div>
-            <div class="card kpi"><span class="tile">${I('external', 22)}</span><div><div class="small muted">上游充值站连接</div><div class="value" style="color:var(--ok)">在线</div><div class="small muted">每 2 分钟自动同步库存</div></div></div>
-            <div class="card kpi"><span class="tile">${I('user', 22)}</span><div><div class="small muted">注册会员 / 分销商</div><div class="value">128 / 6</div><div class="small muted">支持 B2B 等级批发价</div></div></div>
-          </div>
-          <div class="card"><h2>双后台分工一目了然（为什么必须是两个独立后台）</h2>
-            <div class="tablewrap"><table><thead><tr><th>系统后台</th><th>核心职责</th><th>资金与卡密存储</th></tr></thead><tbody>
-              <tr><td><b>① 卡网后台（当前 · Dujiao-Next）</b></td><td>装修商城前台、设零售价、收买家的支付宝/微信/U、管理会员/分销/博客文章</td><td><b>不存底库卡密</b>（防拖库），收到款后向充值站发起实时采购</td></tr>
-              <tr><td><b>② 充值站后台（Node.js 直充引擎）</b></td><td>连接 ZovoCard 卡台、管加密卡密仓、自动算美元换汇成本、执行买家 Token 直充</td><td>卡台密钥与加密卡密只存在充值站服务器</td></tr>
-            </tbody></table></div>
+      const ST = {
+        route: '/',
+        collapsed: false,
+        search: '',
+        expanded: { products: true, orders: true, payments: true, integration: true, system: true, users: false, articles: false, content: false, marketing: false, affiliate: false, reseller: false, telegramBot: false },
+        dashRange: '7d',
+        settingsTab: 'basic',
+        expandedMapping: 1,
+        upstreamCallbacks: '/api/up-cb-4m7n9x2p/upstream',
+        products: [
+          { id: 101, cat: 'OpenAI 专区', title: 'ChatGPT Plus 官方会员直充卡密', fulfill: '上游动态现开', skus: [
+            { code: 'PLUS-PH-HALF', spec: '菲律宾区 · 首月半价 CDK', cost: 69.00, retail: 120.00, stock: 9999 },
+            { code: 'PLUS-US-STD', spec: '美区官方 · 标准月卡直充', cost: 126.00, retail: 138.00, stock: 9999 },
+            { code: 'PLUS-QTR-90D', spec: '季度无忧 · 90天兑换包', cost: 345.00, retail: 398.00, stock: 42 }
+          ], active: true },
+          { id: 102, cat: 'Anthropic 专区', title: 'Claude Pro 原生个人号订阅直充', fulfill: '上游动态现开', skus: [
+            { code: 'CLAUDE-PRO-1M', spec: 'Claude Pro 月度直充码', cost: 160.00, retail: 179.00, stock: 18 }
+          ], active: true },
+          { id: 103, cat: 'xAI 专区', title: 'SuperGrok 官方月卡直充兑换码', fulfill: '上游动态现开', skus: [
+            { code: 'GROK-SUP-1M', spec: 'SuperGrok 30天标准码', cost: 218.00, retail: 245.00, stock: 26 }
+          ], active: true },
+          { id: 201, cat: '算力与独享号', title: 'Muse 算力包｜10亿词元池卡密', fulfill: '充值站加密仓直发', skus: [
+            { code: 'MUSE-1B-KEY', spec: '标准算力激活码', cost: 12.50, retail: 20.00, stock: 34 }
+          ], active: true }
+        ],
+        channels: [
+          { id: 1, name: '支付宝当面付 (官方直连)', provider: 'official', type: 'alipay', mode: '二维码 (qr)', fee: '0.60%', role: '全部客户', limit: '¥1 ~ ¥5,000', on: true },
+          { id: 2, name: '易支付聚合收银 (防伪造加固)', provider: 'epay', type: 'alipay / wechat', mode: '二维码 (qr)', fee: '1.20%', role: '全部客户', limit: '¥1 ~ ¥2,000', on: true },
+          { id: 3, name: '微信 Native 扫码支付', provider: 'official', type: 'wechat', mode: '二维码 (qr)', fee: '0.60%', role: '全部客户', limit: '¥1 ~ ¥5,000', on: true },
+          { id: 4, name: 'EPUSDT 链上自动收款 (TRC20/BSC)', provider: 'epusdt', type: 'usdt.trc20', mode: '本页收银 (qr)', fee: '0.00%', role: '全部客户', limit: '¥10 ~ ¥20,000', on: true }
+        ]
+      };
+
+      function renderSidebar() {
+        const kw = ST.search.trim().toLowerCase();
+        const aside = $('#djAside');
+        aside.classList.toggle('collapsed', ST.collapsed);
+        $('#collapseBtn').textContent = ST.collapsed ? '»' : '«';
+        $('#topCollapseBtn').textContent = ST.collapsed ? '»' : '«';
+        $('#asideBrandTitle').textContent = ST.collapsed ? 'D&J' : 'Dujiao-Next Admin';
+
+        const nav = $('#djNav');
+        if (ST.collapsed) {
+          let html = `<button type="button" class="dj-nav-item ${ST.route === '/' ? 'active' : ''}" style="justify-content:center;padding:9px;" title="仪表盘" data-go="/">${IC.dash}</button>`;
+          NAV_GROUPS.forEach((g) => {
+            html += `<div style="width:32px;height:1px;background:var(--dj-border);margin:4px 0;"></div>`;
+            html += `<button type="button" class="dj-nav-item ${g.items.some((x) => x.to === ST.route) ? 'active' : ''}" style="justify-content:center;padding:9px;" title="${esc(g.label)}" data-go="${esc(g.items[0].to)}">${IC[g.icon]}</button>`;
+          });
+          nav.innerHTML = html;
+          return;
+        }
+
+        let html = '';
+        if (!kw || '仪表盘dashboard'.includes(kw)) {
+          html += `<button type="button" class="dj-nav-item ${ST.route === '/' ? 'active' : ''}" data-go="/">
+            <span class="dj-nav-left">${IC.dash}<span>仪表盘</span></span>
+          </button>`;
+        }
+
+        NAV_GROUPS.forEach((g) => {
+          const gMatch = g.label.toLowerCase().includes(kw);
+          const items = !kw || gMatch ? g.items : g.items.filter((i) => i.label.toLowerCase().includes(kw));
+          if (!items.length) return;
+          const exp = kw ? true : !!ST.expanded[g.id];
+          html += `<div>
+            <button type="button" class="dj-group-btn ${exp ? 'expanded' : ''}" data-grp="${g.id}">
+              <span class="dj-nav-left">${IC[g.icon]}<span>${esc(g.label)}</span></span>
+              <span style="font-size:11px;color:var(--dj-muted-fg);">${exp ? '▾' : '▸'}</span>
+            </button>
+            ${exp ? `<div class="dj-sub-list">${items.map((it) => `
+              <button type="button" class="dj-nav-item ${ST.route === it.to ? 'active' : ''}" data-go="${it.to}">
+                <span class="dj-nav-left">${IC.dot}<span>${esc(it.label)}</span></span>
+              </button>
+            `).join('')}</div>` : ''}
           </div>`;
+        });
+
+        if (!html) {
+          html = `<div style="padding:14px;border:1px dashed var(--dj-border);border-radius:8px;font-size:12px;color:var(--dj-muted-fg);">未找到匹配的菜单项</div>`;
+        }
+        nav.innerHTML = html;
       }
 
-      function products(pane) {
-        pane.innerHTML = `<div class="card"><div class="row between"><h2>商城在售商品与零售定价（成本来自充值站供货价，此处定零售价赚差价）</h2><button class="btn sm" id="saveRetailBtn">保存全部零售价</button></div>
-          <div class="tablewrap mt"><table><thead><tr><th>商品编号</th><th>商城商品名称</th><th>规格 (SKU)</th><th>充值站供货成本</th><th>商城零售价 (可改)</th><th>单笔毛利</th><th>库存同步状态</th></tr></thead><tbody>
-            ${shopSkus.map((s, i) => `<tr><td class="mono">#${s.id}</td><td><b>${esc(s.title)}</b></td><td>${esc(s.spec)}</td><td class="mono muted">¥${s.cost.toFixed(2)}</td>
-              <td><input type="number" step="1" data-idx="${i}" value="${s.retail}" style="width:105px"></td>
-              <td class="mono" style="color:var(--ok);font-weight:700">+¥${(s.retail - s.cost).toFixed(2)}</td>
-              <td><span class="tag ok">${esc(s.stock)}</span></td></tr>`).join('')}
-          </tbody></table></div></div>`;
-        $('#saveRetailBtn').onclick = () => {
-          pane.querySelectorAll('input[data-idx]').forEach((inp) => { shopSkus[+inp.dataset.idx].retail = Number(inp.value) || 0; });
-          toast('零售定价已保存！单笔毛利已重新计算'); products(pane);
-        };
-      }
-
-      function upstream(pane) {
-        const db = SUITE.loadDB();
-        pane.innerHTML = `
-          <div class="card"><h2>上游站点连接（自动对接配套自助充值站）</h2>
-            <p class="small muted">装机软件在部署时已自动把充值站的 <code>BASE URL</code> 和 <code>api_key / api_secret</code> 填入此处，无需人工手抄。</p>
-            <div class="form mt">
-              <div style="grid-column:span 2"><label>上游接口地址 (BASE URL，不带尾巴路径)</label><input type="text" class="mono" value="https://${esc(db.redeemDomain)}"></div>
-              <div><label>api_key</label><input type="text" class="mono" value="${esc(db.upstreamKey)}"></div>
-              <div><label>api_secret</label><input type="password" class="mono" value="${esc(db.upstreamSecret)}"></div>
-              <div><button class="btn" id="pingUpBtn">测试连接 (HMAC验签)</button></div>
+      // ==================== View 1: 1:1 Official Dashboard.vue ====================
+      function viewDashboard() {
+        const mult = ST.dashRange === 'today' ? 1 : ST.dashRange === '30d' ? 24 : 7;
+        const points = [
+          { d: '11-22', ot: 28, op: 24, ps: 24, pf: 3, p: 780 },
+          { d: '11-23', ot: 35, op: 31, ps: 31, pf: 2, p: 1020 },
+          { d: '11-24', ot: 31, op: 27, ps: 27, pf: 4, p: 890 },
+          { d: '11-25', ot: 44, op: 39, ps: 39, pf: 3, p: 1310 },
+          { d: '11-26', ot: 38, op: 35, ps: 35, pf: 2, p: 1150 },
+          { d: '11-27', ot: 49, op: 44, ps: 44, pf: 3, p: 1490 },
+          { d: '11-28', ot: 52, op: 47, ps: 47, pf: 2, p: 1612 }
+        ];
+        const maxO = 56;
+        const kpis = [
+          ['订单总数', String(39 * mult), `已支付订单: ${34 * mult}`],
+          ['已付成交额 (GMV)', `¥${(3860 * mult).toLocaleString()}.00`, '支付成功率: 89.47%'],
+          ['总成本 (上游采购)', `¥${(2694 * mult).toLocaleString()}.00`, `支付通道手续费: ¥${(24 * mult).toFixed(2)}`],
+          ['总利润', `¥${(1142 * mult).toLocaleString()}.00`, '自动扣除上游供货成本与手续费'],
+          ['利润率', '29.58%', '零售差价实时核算'],
+          ['待支付订单', '2', '交付处理中订单: 0'],
+          ['新增用户', String(18 * mult), `在售商品: ${ST.products.length}`],
+          ['用户总余额', '¥4,620.00', '会员钱包储值总额'],
+          ['低库存商品', '0', '售罄商品: 0 · 缺货SKU: 0 / 低库存SKU: 1'],
+          ['自动发货可用卡密', '动态现开 + 34', '人工可用库存: 0'],
+          ['支付成功笔数', String(34 * mult), `支付失败笔数: ${3 * mult}`],
+          ['统计周期', ST.dashRange === 'today' ? '11/28 - 11/28' : ST.dashRange === '30d' ? '10/30 - 11/28' : '11/22 - 11/28', 'Asia/Shanghai (UTC+8)']
+        ];
+        const funnel = [
+          ['创建订单', 39 * mult, 100],
+          ['创建支付', 37 * mult, 95],
+          ['支付成功', 34 * mult, 87],
+          ['订单已支付', 34 * mult, 87],
+          ['订单已完成', 34 * mult, 87]
+        ];
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;">仪表盘</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">商城核心交易指标、利润漏斗、上游现开履约与支付渠道监控</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select class="sh-select" style="width:140px;" id="dashRangeSel">
+                  <option value="today" ${ST.dashRange === 'today' ? 'selected' : ''}>今日实时</option>
+                  <option value="7d" ${ST.dashRange === '7d' ? 'selected' : ''}>近 7 天</option>
+                  <option value="30d" ${ST.dashRange === '30d' ? 'selected' : ''}>近 30 天</option>
+                </select>
+                <button class="sh-btn outline" onclick="toast('已强制刷新仪表盘缓存数据')">立即刷新</button>
+              </div>
             </div>
-          </div>
-          <div class="card"><div class="row between"><h2>商品映射 · 从上游充值站导入商品</h2><button class="btn" id="syncUpBtn">🔄 立即从充值站同步最新商品与库存</button></div>
-            <p class="small muted">当你在「充值站后台 → 卡网对接」新勾选了套餐或新建了卡密仓库商品，点右侧按钮即可一键拉取到商城。</p>
-            <div class="tablewrap mt"><table><thead><tr><th>上游商品ID</th><th>上游推送模式</th><th>本地映射商品</th><th>最新同步库存</th><th>同步状态</th></tr></thead><tbody>
-              <tr><td class="mono">9001 (多规格)</td><td>${esc(db.upstreamMode)}</td><td>ChatGPT 生态订阅 (含半价/全价规格)</td><td>有货 (9999)</td><td><span class="tag ok">自动同步开启</span></td></tr>
-              <tr><td class="mono">9003</td><td>${esc(db.upstreamMode)}</td><td>Claude Pro 原生订阅</td><td>有货 (12)</td><td><span class="tag ok">自动同步开启</span></td></tr>
-              <tr><td class="mono">201 (卡密仓)</td><td>独立仓库商品</td><td>Muse 算力包｜10亿词元池</td><td>剩余 ${db.vault[0].remaining} 张</td><td><span class="tag ok">自动同步开启</span></td></tr>
-            </tbody></table></div>
+
+            <div class="kpi-grid-12">
+              ${kpis.map(([t, v, s]) => `
+                <div class="sh-card">
+                  <div class="sh-card-hd" style="padding-bottom:4px;"><span style="font-size:12px;font-weight:500;color:var(--dj-muted-fg);">${esc(t)}</span></div>
+                  <div class="sh-card-bd" style="padding-top:4px;">
+                    <div class="tabular" style="font-size:22px;font-weight:600;">${esc(v)}</div>
+                    <div style="font-size:11.5px;color:var(--dj-muted-fg);margin-top:4px;">${esc(s)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid-2">
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">订单趋势</strong></div>
+                <div class="sh-card-bd">
+                  <div style="display:flex;gap:14px;font-size:12px;color:var(--dj-muted-fg);margin-bottom:10px;">
+                    <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dj-primary);margin-right:5px;"></i>订单总数</span>
+                    <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dj-emerald);margin-right:5px;"></i>已支付订单</span>
+                  </div>
+                  <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:10px;background:color-mix(in srgb,var(--dj-muted) 45%,transparent);border-radius:8px;padding:16px 12px 10px;">
+                    ${points.map((pt) => `
+                      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                        <div style="height:124px;display:flex;align-items:flex-end;gap:3px;">
+                          <div style="width:10px;border-radius:3px 3px 0 0;background:var(--dj-primary);opacity:0.82;height:${Math.round((pt.ot / maxO) * 100)}%;" title="总订单: ${pt.ot}"></div>
+                          <div style="width:10px;border-radius:3px 3px 0 0;background:var(--dj-emerald);height:${Math.round((pt.op / maxO) * 100)}%;" title="已付: ${pt.op}"></div>
+                        </div>
+                        <span class="mono" style="font-size:10.5px;color:var(--dj-muted-fg);">${pt.d}</span>
+                        <span class="mono" style="font-size:10.5px;color:var(--dj-emerald);font-weight:600;">+¥${pt.p}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">支付趋势</strong></div>
+                <div class="sh-card-bd">
+                  <div style="display:flex;gap:14px;font-size:12px;color:var(--dj-muted-fg);margin-bottom:10px;">
+                    <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dj-sky);margin-right:5px;"></i>支付成功</span>
+                    <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dj-rose);margin-right:5px;"></i>超时未付/失败</span>
+                  </div>
+                  <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:10px;background:color-mix(in srgb,var(--dj-muted) 45%,transparent);border-radius:8px;padding:16px 12px 10px;">
+                    ${points.map((pt) => `
+                      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                        <div style="height:124px;display:flex;align-items:flex-end;gap:3px;">
+                          <div style="width:10px;border-radius:3px 3px 0 0;background:var(--dj-sky);height:${Math.round((pt.ps / maxO) * 100)}%;"></div>
+                          <div style="width:10px;border-radius:3px 3px 0 0;background:var(--dj-rose);height:${Math.max(6, Math.round((pt.pf / maxO) * 100))}%;"></div>
+                        </div>
+                        <span class="mono" style="font-size:10.5px;color:var(--dj-muted-fg);">${pt.d}</span>
+                        <span class="mono" style="font-size:10.5px;color:var(--dj-muted-fg);">${pt.ps}笔</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">转化漏斗</strong></div>
+                <div class="sh-card-bd" style="display:grid;gap:11px;">
+                  ${funnel.map(([n, v, w]) => `
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--dj-muted-fg);">${n}</span><span class="mono">${v}</span></div>
+                      <div style="height:7px;border-radius:99px;background:var(--dj-muted);"><div style="height:7px;border-radius:99px;background:var(--dj-primary);width:${w}%;"></div></div>
+                    </div>
+                  `).join('')}
+                  <div class="grid-2" style="padding-top:10px;border-top:1px solid var(--dj-border);font-size:12px;">
+                    <div style="padding:6px 9px;border-radius:6px;border:1px solid var(--dj-border);"><div style="color:var(--dj-muted-fg);">支付转化率</div><strong>87.18%</strong></div>
+                    <div style="padding:6px 9px;border-radius:6px;border:1px solid var(--dj-border);"><div style="color:var(--dj-muted-fg);">自动交付完成率</div><strong>100.00%</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">热销商品排行</strong></div>
+                <div class="sh-card-bd" style="display:grid;gap:8px;">
+                  ${[
+                    ['ChatGPT Plus 官方会员直充卡密', '菲律宾区 · 首月半价 CDK', 168, '¥20,160.00', '¥8,568.00'],
+                    ['ChatGPT Plus 官方会员直充卡密', '美区官方 · 标准月卡直充', 84, '¥11,592.00', '¥1,008.00'],
+                    ['Claude Pro 原生个人号订阅直充', 'Claude Pro 月度直充码', 32, '¥5,728.00', '¥608.00']
+                  ].map(([t, sku, cnt, gmv, pf]) => `
+                    <div style="padding:9px 12px;border-radius:8px;border:1px solid var(--dj-border);font-size:12px;">
+                      <div style="font-weight:600;color:var(--dj-fg);">${t}</div>
+                      <div style="color:var(--dj-muted-fg);margin:2px 0 5px;">规格: ${sku} · 已付 ${cnt} 单</div>
+                      <div style="display:flex;justify-content:space-between;font-weight:600;"><span>成交: ${gmv}</span><span style="color:var(--dj-emerald);">毛利: ${pf}</span></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">支付渠道排行</strong></div>
+                <div class="sh-card-bd" style="display:grid;gap:8px;">
+                  ${[
+                    ['支付宝当面付 (官方直连 / qr)', 186, 8, '¥23,480.00', '95.88%'],
+                    ['易支付聚合收银 (源IP白名单 / qr)', 74, 5, '¥9,620.00', '93.67%'],
+                    ['EPUSDT 链上收款 (TRC20)', 24, 1, '¥4,380.00', '96.00%']
+                  ].map(([n, okc, fc, amt, rate]) => `
+                    <div style="padding:9px 12px;border-radius:8px;border:1px solid var(--dj-border);font-size:12px;">
+                      <div style="font-weight:600;">${n}</div>
+                      <div style="display:flex;justify-content:space-between;color:var(--dj-muted-fg);margin:3px 0;"><span>成功: ${okc}</span><span>超时未付: ${fc}</span></div>
+                      <div style="display:flex;justify-content:space-between;"><strong>实收: ${amt}</strong><span style="color:var(--dj-muted-fg);">成功率 ${rate}</span></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">运营与库存告警</strong></div>
+                <div class="sh-card-bd" style="display:grid;gap:8px;">
+                  <div style="padding:10px 12px;border-radius:8px;border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.06);display:flex;justify-content:space-between;font-size:12.5px;">
+                    <span>✓ 上游自助充值站（dujiao-next 协议）库存每 2 分钟自动同步正常</span>
+                    <span class="sh-badge ok">延迟 1ms</span>
+                  </div>
+                  <div style="padding:10px 12px;border-radius:8px;border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.06);display:flex;justify-content:space-between;font-size:12.5px;">
+                    <span>Claude Pro 原生个人号订阅直充（上游余量不足 20 件预警）</span>
+                    <span class="sh-badge warn">剩余 18 件</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sh-card">
+                <div class="sh-card-hd"><strong style="font-size:13.5px;">快捷操作</strong></div>
+                <div class="sh-card-bd" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                  ${[
+                    ['订单列表', '/orders'], ['支付渠道', '/payment-channels'], ['回调路由 (防伪造)', '/callback-routes'],
+                    ['商品列表', '/products'], ['连接管理 (上游)', '/site-connections'], ['商品映射 (导入)', '/product-mappings']
+                  ].map(([l, p]) => `<button class="sh-btn outline sm" style="justify-content:flex-start;" data-go="${p}">${l}</button>`).join('')}
+                </div>
+              </div>
+            </div>
           </div>`;
-        $('#pingUpBtn').onclick = () => toast('✅ 连接充值站成功！HMAC-SHA256 验签通过，延迟 4ms');
-        $('#syncUpBtn').onclick = () => { toast('✅ 已从充值站同步全部在售商品、最新成本供货价与实时库存！'); upstream(pane); };
       }
 
-      function orders(pane) {
-        const db = SUITE.loadDB();
-        pane.innerHTML = `<div class="card"><h2>商城零售订单与自动发卡记录</h2>
-          <div class="tablewrap mt"><table><thead><tr><th>卡网订单号</th><th>买家邮箱</th><th>购买商品</th><th>实付零售额</th><th>支付通道</th><th>发货卡密 (由充值站回调签发)</th><th>状态</th></tr></thead><tbody>
-            <tr><td class="mono">NC20261128190844</td><td class="mono">buyer.demo@gmail.com</td><td>ChatGPT Plus 半价 CDK</td><td class="mono"><b>¥120.00</b></td><td>支付宝扫码 (QR)</td><td class="mono">NC-PHP50-9K4M-7X2P-88Q1</td><td><span class="tag ok">已自动发货</span></td></tr>
-            <tr><td class="mono">NC20261127221509</td><td class="mono">c***n@gmail.com</td><td>ChatGPT Plus 标准月卡</td><td class="mono"><b>¥145.00</b></td><td>微信当面付</td><td class="mono">CDK-PLUS-1094-M2X8</td><td><span class="tag ok">已自动发货</span></td></tr>
-          </tbody></table></div></div>`;
+      // ==================== View 2: 商品列表 (/products) ====================
+      function viewProducts() {
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">商品列表</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">管理商城在售商品、多规格零售定价与交付形态（上游供货成本自动同步，在此修改零售价赚差价）</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="sh-btn outline" data-go="/product-mappings">从上游充值站导入商品</button>
+                <button class="sh-btn" id="saveAllPricesBtn">保存全部零售定价</button>
+              </div>
+            </div>
+
+            <div class="sh-table-wrap">
+              <table class="sh-table">
+                <thead>
+                  <tr><th>ID</th><th>商品名称 / 分类</th><th>规格 (SKU)</th><th>交付类型</th><th>上游供货成本</th><th>商城零售价 (CNY)</th><th>单笔毛利</th><th>实时库存</th><th>状态</th></tr>
+                </thead>
+                <tbody>
+                  ${ST.products.flatMap((p, pi) => p.skus.map((s, si) => `
+                    <tr>
+                      <td class="mono">#${p.id}</td>
+                      <td><div style="font-weight:600;">${esc(p.title)}</div><div style="font-size:11.5px;color:var(--dj-muted-fg);">${esc(p.cat)}</div></td>
+                      <td><span class="sh-badge">${esc(s.spec)}</span></td>
+                      <td><span class="sh-badge sky">${esc(p.fulfill)}</span></td>
+                      <td class="mono" style="color:var(--dj-muted-fg);">¥${s.cost.toFixed(2)}</td>
+                      <td><input type="number" step="1" class="sh-input sm mono" style="width:96px;" data-pi="${pi}" data-si="${si}" value="${s.retail}"></td>
+                      <td class="mono" style="color:var(--dj-emerald);font-weight:600;">+¥${(s.retail - s.cost).toFixed(2)}</td>
+                      <td class="mono">${s.stock >= 9000 ? '有货 (动态现开)' : s.stock + ' 件'}</td>
+                      <td><span class="sh-badge ok">上架中</span></td>
+                    </tr>
+                  `)).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
       }
 
-      function payments(pane) {
+      // ==================== View 3: 连接管理 (/site-connections - SiteConnections.vue) ====================
+      function viewSiteConnections() {
         const db = SUITE.loadDB();
-        const cbPath = db.payCallbackPath || '/api/pay-cb-9f3k8x2m/notify';
+        const baseUrl = db.localLoopbackUpstream !== false ? 'http://127.0.0.1:3000' : `https://${db.redeemDomain}`;
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">连接管理</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">配置上游供货站点连接（dujiao-next 标准 HMAC-SHA256 签名协议）、汇率与按分类自动加价规则</p>
+              </div>
+              <button class="sh-btn" id="openConnModalBtn">+ 新建上游连接</button>
+            </div>
+
+            <div class="sh-table-wrap">
+              <table class="sh-table">
+                <thead>
+                  <tr><th>ID</th><th>连接名称</th><th>协议类型</th><th>上游接口地址 (base_url)</th><th>API Key</th><th>自动同步改价</th><th>连接状态</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">#1</td>
+                    <td><strong>配套自助充值站 (主供货引擎)</strong></td>
+                    <td><span class="sh-badge">dujiao-next</span></td>
+                    <td class="mono">${esc(baseUrl)} <span class="sh-badge ok" style="margin-left:4px;">${db.localLoopbackUpstream !== false ? '本机内网物理闭环' : 'HTTPS直连'}</span></td>
+                    <td class="mono">${esc(db.upstreamKey)}</td>
+                    <td><span class="sh-badge">手动定零售价 (保护自定义售价)</span></td>
+                    <td><span class="sh-badge ok">在线 · NTP误差 +0.01s</span></td>
+                    <td>
+                      <button class="sh-btn outline xs" onclick="toast('✅ Ping 探活成功：HMAC-SHA256 签名校验通过，延迟 0.8ms')">Ping 测试</button>
+                      <button class="sh-btn outline xs" id="editConnBtn">编辑 / 分类加价</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // ==================== View 4: 商品映射 (/product-mappings - ProductMappings.vue) ====================
+      function viewProductMappings() {
+        const db = SUITE.loadDB();
+        const rows = [
+          { id: 1, upId: 9001, title: 'ChatGPT Plus 官方会员直充卡密 (多规格)', skus: 3, range: '¥120.00 ~ ¥398.00', upRange: '¥69.00 ~ ¥345.00', syncAt: '2 分钟前', detail: [
+            ['900001', 'PLUS-PH-HALF (菲律宾半价)', '¥69.00', '¥120.00', '9999 (有货)'],
+            ['900002', 'PLUS-US-STD (标准月卡)', '¥126.00', '¥138.00', '9999 (有货)'],
+            ['900003', 'PLUS-QTR-90D (季卡套餐)', '¥345.00', '¥398.00', '42 件']
+          ]},
+          { id: 2, upId: 9003, title: 'Claude Pro 原生个人号订阅直充', skus: 1, range: '¥179.00', upRange: '¥160.00', syncAt: '2 分钟前', detail: [
+            ['900011', 'CLAUDE-PRO-1M', '¥160.00', '¥179.00', '18 件']
+          ]},
+          { id: 3, upId: 201, title: 'Muse 算力包｜10亿词元池卡密 (充值站加密仓)', skus: 1, range: '¥20.00', upRange: '¥12.50', syncAt: '1 分钟前', detail: [
+            ['2011', 'MUSE-1B-KEY', '¥12.50', '¥20.00', `${db.vault[0].remaining} 张`]
+          ]}
+        ];
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">商品映射</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">将自助充值站上架的现开套餐或加密仓库卡密一键导入本商城，支持展开核对每个 SKU 映射</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="sh-btn outline" onclick="toast('✅ 已完成全部映射商品与 SKU 库存同步！')">批量同步全部</button>
+                <button class="sh-btn" id="openImportModalBtn">+ 从上游导入商品</button>
+              </div>
+            </div>
+
+            <div class="sh-table-wrap">
+              <table class="sh-table">
+                <thead>
+                  <tr><th>映射ID</th><th>上游连接</th><th>上游商品ID</th><th>本地商品名称</th><th>SKU数</th><th>上游供货价</th><th>本地零售价</th><th>最近同步</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r) => `
+                    <tr>
+                      <td class="mono">#${r.id}</td>
+                      <td>配套自助充值站</td>
+                      <td class="mono">#${r.upId}</td>
+                      <td><strong>${esc(r.title)}</strong></td>
+                      <td class="mono">${r.skus}</td>
+                      <td class="mono" style="color:var(--dj-muted-fg);">${r.upRange}</td>
+                      <td class="mono" style="font-weight:600;">${r.range}</td>
+                      <td style="color:var(--dj-muted-fg);">${r.syncAt}</td>
+                      <td>
+                        <button class="sh-btn outline xs" data-exp="${r.id}">${ST.expandedMapping === r.id ? '收起 SKU 明细' : '展开 SKU 明细'}</button>
+                        <button class="sh-btn outline xs" onclick="toast('✅ 已从充值站拉取最新库存与状态')">同步</button>
+                      </td>
+                    </tr>
+                    ${ST.expandedMapping === r.id ? `
+                      <tr>
+                        <td colspan="9" style="background:color-mix(in srgb,var(--dj-muted) 40%,transparent);padding:12px 20px;">
+                          <div style="font-size:12px;font-weight:600;margin-bottom:8px;">↳ SKU 级映射明细（上游充值站 SKU ↔ 本地商城 SKU）</div>
+                          <div style="display:grid;gap:6px;">
+                            ${r.detail.map(([uid, sp, up, lp, stk]) => `
+                              <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:7px;background:var(--dj-card);border:1px solid var(--dj-border);font-size:12px;">
+                                <span class="mono">上游SKU #${uid} · <strong>${esc(sp)}</strong></span>
+                                <span>供货成本 <strong class="mono">${up}</strong> ──▶ 商城售价 <strong class="mono" style="color:var(--dj-emerald);">${lp}</strong> · 库存 <span class="sh-badge ok">${stk}</span></span>
+                              </div>
+                            `).join('')}
+                          </div>
+                        </td>
+                      </tr>
+                    ` : ''}
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // ==================== View 5: 支付渠道 (/payment-channels - PaymentChannels.vue) ====================
+      function viewPaymentChannels() {
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">支付渠道</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">管理官方支付宝/微信、易支付 (EPay v2 RSA / v1 QR) 与 USDT 收款渠道（密钥采用只写掩码存储）</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="sh-btn outline" data-go="/callback-routes">配置防伪造回调路由 →</button>
+                <button class="sh-btn" id="addPayChanBtn">+ 新增支付渠道</button>
+              </div>
+            </div>
+
+            <div class="sh-card">
+              <div class="sh-card-bd" style="padding-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <strong style="font-size:13.5px;">第三方易支付防伪造安全基线（已强制生效）</strong>
+                  <p style="font-size:12px;color:var(--dj-muted-fg);margin-top:2px;">全部通道锁定为「本页二维码 (qr)」服务端取码模式，严禁使用跳转模式在买家浏览器地址栏暴露 notify_url 与 MD5 签名。</p>
+                </div>
+                <span class="sh-badge ok">Dujiao-Next v1.5.4 · 已修复 #374 / #380 竞态漏洞</span>
+              </div>
+            </div>
+
+            <div class="sh-table-wrap">
+              <table class="sh-table">
+                <thead>
+                  <tr><th>ID</th><th>渠道名称</th><th>接口驱动 (provider)</th><th>支付类型</th><th>交互模式</th><th>手续费率</th><th>单笔限额</th><th>启用状态</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  ${ST.channels.map((c, idx) => `
+                    <tr>
+                      <td class="mono">#${c.id}</td>
+                      <td><strong>${esc(c.name)}</strong></td>
+                      <td><span class="sh-badge">${esc(c.provider)}</span></td>
+                      <td class="mono">${esc(c.type)}</td>
+                      <td><span class="sh-badge ok">${esc(c.mode)}</span></td>
+                      <td class="mono">${c.fee}</td>
+                      <td class="mono">${c.limit}</td>
+                      <td><button type="button" class="sh-switch ${c.on ? 'on' : ''}" data-chan-tog="${idx}"><i></i></button></td>
+                      <td>
+                        <button class="sh-btn outline xs" onclick="toast('✅ 渠道连通性与验签自检通过（尾号 ****91c2）')">安全检测</button>
+                        <button class="sh-btn outline xs" data-chan-edit="${idx}">编辑配置</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // ==================== View 6: 回调路由 (/callback-routes - 1:1 CallbackRoutes.vue + 免CDN源IP锁) ====================
+      function viewCallbackRoutes() {
+        const db = SUITE.loadDB();
+        const payCb = db.payCallbackPath || '/api/pay-cb-9f3k8x2m/notify';
         const allowIps = (db.epayAllowIps || ['203.0.113.58', '203.0.113.59']).join(' ');
-        pane.innerHTML = `
-          <div class="card">
-            <div class="row between">
-              <h2>商城收款通道配置（Dujiao-Next &ge; v1.5.4 · 四重防伪造锁死）</h2>
-              <span class="tag ok">免 CDN 直连 · TCP 物理源 IP 不可伪造</span>
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">回调路由</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">自定义支付异步通知与上游供货回调私有路径，启用后默认开源路径自动返回 404</p>
+              </div>
+              <button class="sh-btn outline" id="rotRoutesBtn">🔀 一键随机生成高熵私有路由</button>
             </div>
-            <p class="small muted">支持官方支付宝当面付、微信 Native、USDT 链上监听及第三方易支付。强制采用服务端本页取码（QR），浏览器前端零暴露 <code>notify_url</code> 与签名参数。</p>
-            <div class="tablewrap mt"><table><thead><tr><th>通道名称</th><th>交互模式</th><th>防伪造安全策略</th><th>状态</th><th>操作</th></tr></thead><tbody>
-              <tr><td><b>支付宝当面付 / 易支付 QR</b></td><td>服务端拉码 (QR)</td><td><span class="tag ok">隐藏 notify_url + 严格核验实付金额</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('密钥采用只写掩码保护（尾号 ****91c2），支持 v2 RSA 非对称验签或 32 位高熵密钥')">密钥已掩码</button></td></tr>
-              <tr><td><b>微信 Native 扫码</b></td><td>服务端拉码 (QR)</td><td><span class="tag ok">RSA 平台证书验签 + 幂等防重入锁</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('微信商户 APIv3 证书已加密存储（权限 0600）')">密钥已掩码</button></td></tr>
-              <tr><td><b>USDT-TRC20 / BSC</b></td><td>链上精准小数匹配</td><td><span class="tag ok">区块确认达标后入账 + 防假充值合约</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('仅收款公钥地址驻留内存，零私钥风险')">查看地址</button></td></tr>
-            </tbody></table></div>
-          </div>
 
-          <div class="card">
-            <div class="row between">
-              <h2>防假支付回调白嫖卡密 · 私有路径轮换 + 网关物理源 IP 白名单</h2>
-              <button class="btn sm" id="testFakePayBtn">🛡️ 模拟黑客伪造支付成功回调</button>
+            <div class="sh-card">
+              <div class="sh-card-bd" style="padding-top:20px;display:grid;gap:16px;">
+                <div style="padding:12px 14px;border-radius:8px;border:1px solid rgba(245,158,11,0.35);background:rgba(245,158,11,0.06);font-size:12px;color:#d97706;">
+                  ⚠️ 注意：修改支付回调路由后，系统将立即关闭默认路径 <code>/api/v1/payments/callback</code>（返回 404），请同步确保支付网关后台通知地址已更新，严防黑客盲打默认回调接口。
+                </div>
+
+                <div class="field">
+                  <label>支付回调路由 (payment_callback)</label>
+                  <input id="cbPayInp" class="sh-input mono" value="${esc(payCb)}" />
+                  <div style="font-size:11.5px;color:var(--dj-muted-fg);margin-top:4px;">默认路径: /api/v1/payments/callback （已屏蔽为 404）</div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label>DujiaoPay Webhook 路由</label>
+                    <input class="sh-input mono" value="/api/djpay-wh-7k2m9p/webhook" />
+                    <div style="font-size:11.5px;color:var(--dj-muted-fg);margin-top:4px;">默认路径: /api/v1/payments/webhook/dujiaopay</div>
+                  </div>
+                  <div class="field">
+                    <label>Stripe / PayPal Webhook 路由</label>
+                    <input class="sh-input mono" value="/api/intl-wh-3x8q5v/webhook" />
+                    <div style="font-size:11.5px;color:var(--dj-muted-fg);margin-top:4px;">默认路径: /api/v1/payments/webhook/stripe</div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>上游供货回调路由 (upstream_callback · 充值站现开卡密后回调此处)</label>
+                  <input id="cbUpInp" class="sh-input mono" value="${esc(ST.upstreamCallbacks)}" />
+                  <div style="font-size:11.5px;color:var(--dj-muted-fg);margin-top:4px;">默认路径: /api/v1/upstream/callback （下单时卡网会自动携带此私有路径通知充值站）</div>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--dj-border);">
+                  <button class="sh-btn" id="saveCbRoutesBtn">保存回调路由配置</button>
+                </div>
+              </div>
             </div>
-            <p class="small muted">因为服务器<b>不套 CDN 直连公网</b>，Caddy 拿到的 TCP 连接源 IP 100% 真实、无法通过伪造请求头绕过。非支付网关服务器发来的回调在 Web 层直接 <code>403</code> 丢弃：</p>
-            <div class="form mt">
-              <div style="grid-column:span 2">
-                <label>当前私有支付回调路由（原默认 /api/v1/payments/callback 已永久返回 404）</label>
-                <input id="cbPathInp" type="text" class="mono" value="${esc(cbPath)}" readonly>
+
+            <div class="sh-card">
+              <div class="sh-card-section-hd" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong style="font-size:14px;">免 CDN 直连 · 易支付网关物理源 IP 白名单锁死（终极防假回调白嫖）</strong>
+                  <div style="font-size:12px;color:var(--dj-muted-fg);">不套 CDN 直连公网时，TCP 对端 IP 无法通过请求头伪造。非白名单 IP 访问回调路径直接在 Caddy 层返回 403！</div>
+                </div>
+                <button class="sh-btn sm" id="simFakeCbBtn">🛡️ 模拟黑客发 0.01 元假回调测试</button>
               </div>
-              <div>
-                <label>快速轮换路由</label>
-                <button class="btn sec" type="button" id="rotCbBtn" style="width:100%">🔀 一键随机轮换回调路径</button>
-              </div>
-            </div>
-            <div class="form mt">
-              <div>
-                <label>易支付网关域名</label>
-                <input id="epayHostInp" type="text" class="mono" value="${esc(db.epayHost || 'pay.gateway-node.com')}">
-              </div>
-              <div style="grid-column:span 2">
-                <label>允许回调的网关出口公网 IP（空格分隔，直连 TCP remote_ip 物理校验）</label>
-                <input id="epayIpsInp" type="text" class="mono" value="${esc(allowIps)}">
-              </div>
-              <div>
-                <button class="btn" type="button" id="resolveEpayBtn" style="width:100%">解析并写入 Caddy 规则</button>
-              </div>
-            </div>
-            <pre class="mono small mt" style="margin-top:14px;padding:13px 16px;border-radius:12px;background:#131B17;color:#D8F3E5;overflow-x:auto;"># 自动生成的 Caddy 免 CDN 直连回调防火墙规则
-@forbid_fake_pay {
-    path ${esc(cbPath)}*
+              <div class="sh-card-bd" style="padding-top:16px;display:grid;gap:12px;">
+                <div class="form-grid">
+                  <div class="field"><label>易支付网关域名</label><input id="epayDomainInp" class="sh-input mono" value="${esc(db.epayHost || 'pay.gateway-node.com')}"></div>
+                  <div class="field" style="grid-column:span 2;"><label>允许访问支付回调的网关服务器公网 IP</label><input id="epayAllowInp" class="sh-input mono" value="${esc(allowIps)}"></div>
+                  <div style="display:flex;align-items:flex-end;"><button class="sh-btn outline" style="width:100%;" id="applyCaddyIpBtn">解析并热更新 Caddy 规则</button></div>
+                </div>
+                <pre class="mono" style="padding:12px 15px;border-radius:8px;background:#09090b;color:#d4d4d8;font-size:12px;overflow-x:auto;">@forbid_forged_payment_cb {
+    path ${esc(payCb)}*
     not remote_ip ${esc(allowIps)} 127.0.0.1
 }
-respond @forbid_fake_pay 403</pre>
-            <div id="fakePayResult" class="mono small mt" hidden style="padding:12px 15px;border-radius:12px;background:var(--ok-soft);color:var(--ok);"></div>
-          </div>`;
-
-        $('#rotCbBtn').onclick = () => {
-          const rand = Array.from({ length: 10 }, () => '23456789abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 31)]).join('');
-          const nextPath = `/api/pay-cb-${rand}/notify`;
-          SUITE.saveDB({ payCallbackPath: nextPath });
-          toast('✅ 已生成新私有回调路径，旧路径立即作废返回 404！');
-          payments(pane);
-        };
-        $('#resolveEpayBtn').onclick = () => {
-          const host = $('#epayHostInp').value.trim() || 'pay.gateway-node.com';
-          const ips = $('#epayIpsInp').value.trim().split(/\s+/).filter(Boolean);
-          SUITE.saveDB({ epayHost: host, epayAllowIps: ips.length ? ips : ['203.0.113.58'] });
-          toast('✅ 已解析网关出口 IP 并热重载 Caddy 物理源 IP 白名单！');
-          payments(pane);
-        };
-        $('#testFakePayBtn').onclick = () => {
-          const box = $('#fakePayResult');
-          box.hidden = false;
-          box.innerHTML = `✓ [拦截实测] 黑客从 185.220.101.42 POST 伪造 trade_status=TRADE_SUCCESS&money=0.01：<br>` +
-            `  ├─ 扫默认路径 /api/v1/payments/callback ──▶ 404 Not Found<br>` +
-            `  └─ 撞私有路径 ${esc(cbPath)} ──▶ Caddy 校验 TCP remote_ip 不在 [${esc(allowIps)}] 白名单，直接 403 拦截（0 卡密泄露）`;
-        };
-      }
-
-      function content(pane) {
-        pane.innerHTML = `<div class="card"><div class="row between"><h2>专栏文章与系统公告管理（对应商城前台 08 博客文章 / 09 系统公告）</h2><button class="btn sm" onclick="SUITE.jumpTo('shop')">去商城前台查看专栏 ↗</button></div>
-          <div class="tablewrap mt"><table><thead><tr><th>类型</th><th>标题</th><th>发布日期</th><th>状态</th></tr></thead><tbody>
-            <tr><td><span class="tag ok">专栏教程</span></td><td><b>菲律宾区 Plus 50% 首期资格自检与防坑完整手册</b></td><td>2026-11-26</td><td>已发布</td></tr>
-            <tr><td><span class="tag ok">专栏教程</span></td><td><b>如何获取 ChatGPT Session JSON 完成 60 秒无损直充</b></td><td>2026-11-24</td><td>已发布</td></tr>
-            <tr><td><span class="tag warn">系统公告</span></td><td><b>全站现已接入充值站实时库存联动，拍下秒发无需询问客服</b></td><td>2026-11-28</td><td>置顶展示</td></tr>
-          </tbody></table></div></div>`;
-      }
-
-      function security(pane) {
-        const db = SUITE.loadDB();
-        pane.innerHTML = `
-          <div class="card">
-            <div class="row between">
-              <h2>防恶意拍单锁死库存 · 三重保险（与商城前台 05 结算页实时联动）</h2>
-              <button class="btn sec sm" onclick="SUITE.jumpTo('shop')">去商城前台体验下单验证码 ↗</button>
-            </div>
-            <div class="form mt">
-              <div><label>商城前台品牌名称</label><input id="djNameInp" type="text" value="${esc(db.shopName)}"></div>
-              <div>
-                <label>单 IP 允许同时未支付订单上限</label>
-                <select id="maxUnpaidSel">
-                  ${[1, 2, 3, 5].map((n) => `<option value="${n}" ${(db.maxUnpaidPerIp || 2) === n ? 'selected' : ''}>最多 ${n} 单未付款（超出禁拍）</option>`).join('')}
-                </select>
+respond @forbid_forged_payment_cb 403</pre>
+                <div id="fakeCbBox" hidden class="mono" style="padding:11px 14px;border-radius:8px;background:rgba(16,185,129,0.1);color:var(--dj-emerald);font-size:12px;"></div>
               </div>
-              <div><label>超时自动释放库存</label><input type="text" value="15 分钟未支付自动关单回滚库存" readonly></div>
-              <div><button class="btn" id="saveDjSet">保存防刷策略</button></div>
             </div>
-            <div class="mt small" style="display:grid;gap:10px;">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
-                <input type="checkbox" id="chkCaptcha" ${db.guestCaptcha !== false ? 'checked' : ''} style="width:auto;">
-                <span><b>强制开启游客下单 & 登录图形验证码（SVG Captcha）</b> —— 关闭后前台可免验证码下单，建议始终开启防脚本锁死库存</span>
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
-                <input type="checkbox" id="chkAdmin2fa" ${db.shopAdmin2fa !== false ? 'checked' : ''} style="width:auto;">
-                <span><b>卡网后台管理员登录强制 TOTP 动态口令（Google / Microsoft Authenticator 2FA）</b> —— 即使密码泄露黑客也进不了后台</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>免 CDN 直连公网 · 本机防扫防爆破状态核查</h2>
-            <div class="tablewrap mt"><table><thead><tr><th>防护项</th><th>当前运行状态</th><th>防御效果说明</th></tr></thead><tbody>
-              <tr><td><b>Caddy 严格 SNI 域名护盾</b></td><td><span class="tag ok">${db.sniShield !== false ? '已启用 (TLS Abort)' : '未启用'}</span></td><td>黑客/FOFA 直接扫 <code>https://服务器IP</code> 立即中断握手，不暴露任何域名证书</td></tr>
-              <tr><td><b>隐藏管理后台入口</b></td><td><span class="tag ok mono">${esc(db.shopAdminPath)}</span></td><td>常规扫描器扫 <code>/admin</code>、<code>/login</code>、<code>/.env</code> 全部返回 <code>404</code> + Fail2Ban 拉黑</td></tr>
-              <tr><td><b>单机合装内网回路供货</b></td><td><span class="tag ok">${db.localLoopbackUpstream !== false ? '127.0.0.1 闭环' : '公网白名单'}</span></td><td>卡网通过本机 <code>127.0.0.1:3000</code> 调充值站取码，延迟 &lt;1ms 且外网物理不可触达</td></tr>
-              <tr><td><b>底库零驻留架构</b></td><td><span class="tag ok">实时现开采购</span></td><td>卡网数据库不存上游 API 密钥与虚拟卡资产，极端情况被拖库也无核心资产损失</td></tr>
-            </tbody></table></div>
           </div>`;
+      }
 
-        $('#saveDjSet').onclick = () => {
-          SUITE.saveDB({
-            shopName: $('#djNameInp').value.trim() || 'D&J Studio',
-            maxUnpaidPerIp: Number($('#maxUnpaidSel').value) || 2,
-            guestCaptcha: $('#chkCaptcha').checked,
-            shopAdmin2fa: $('#chkAdmin2fa').checked
+      // ==================== View 7: 订单风控 (/order-risk-control) ====================
+      function viewOrderRiskControl() {
+        const db = SUITE.loadDB();
+        return `
+          <div class="space-y">
+            <div>
+              <h1 style="font-size:22px;font-weight:600;">订单风控</h1>
+              <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">防止同行恶意脚本批量拍单不付款锁死库存，与商城前台结算页实时联动</p>
+            </div>
+            <div class="sh-card">
+              <div class="sh-card-bd" style="padding-top:20px;display:grid;gap:16px;">
+                <div class="grid-3">
+                  <div class="field">
+                    <label>单真实 IP 最大同时待支付订单数</label>
+                    <select id="rcMaxUnpaid" class="sh-select">
+                      ${[1, 2, 3, 5].map((n) => `<option value="${n}" ${(db.maxUnpaidPerIp || 2) === n ? 'selected' : ''}>${n} 笔待付订单（超出禁拍）</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>订单未支付自动过期释放库存时间（分钟）</label>
+                    <input class="sh-input mono" type="number" value="15" />
+                  </div>
+                  <div class="field">
+                    <label>单 IP 每分钟建单速率上限 (Redis 滑动窗)</label>
+                    <input class="sh-input mono" type="number" value="5" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label>恶意下单 IP 黑名单（每行一个 IP 或 CIDR）</label><textarea class="sh-textarea mono">185.220.101.0/24&#10;45.155.205.99</textarea></div>
+                  <div class="field"><label>恶意邮箱 / 域名黑名单（防临时邮箱刷单）</label><textarea class="sh-textarea mono">*@tempmail.com&#10;*@10minutemail.com</textarea></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--dj-border);">
+                  <button class="sh-btn outline sm" onclick="SUITE.jumpTo('shop')">去商城前台结算页验收 ↗</button>
+                  <button class="sh-btn" id="saveRiskBtn">保存风控配置</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // ==================== View 8: 站点设置 (/settings - 1:1 Settings.vue 13-Tab Bar) ====================
+      function viewSettings() {
+        const db = SUITE.loadDB();
+        const tabs = [
+          ['basic', '基础设置'], ['template', '模板与配色'], ['navigation', '导航配置'], ['home_announcement', '首页公告'],
+          ['captcha', '验证码配置'], ['upstream_sync', '上游自动同步'], ['smtp', '邮件 SMTP'], ['order_email', '订单邮件模板'],
+          ['about', '关于我们'], ['legal', '服务条款'], ['telegram', 'Telegram 登录'], ['google', 'Google 登录'], ['dashboard', '仪表盘配置']
+        ];
+        let body = '';
+        if (ST.settingsTab === 'captcha') {
+          body = `
+            <div style="display:grid;gap:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;border:1px solid var(--dj-border);">
+                <div><strong>游客创建订单强制图形验证码 (scenes.guest_create_order)</strong><div style="font-size:12px;color:var(--dj-muted-fg);">开启后商城结算页必须输入 4 位 SVG 验证码才可锁单，彻底阻断脚本批量锁库存</div></div>
+                <button type="button" class="sh-switch ${db.guestCaptcha !== false ? 'on' : ''}" id="togGuestCap"><i></i></button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;border:1px solid var(--dj-border);">
+                <div><strong>会员登录 / 注册强制图形验证码 (scenes.login & register)</strong><div style="font-size:12px;color:var(--dj-muted-fg);">防止黑客利用撞库字典批量爆破商城会员与分销商账户</div></div>
+                <button type="button" class="sh-switch on" onclick="this.classList.toggle('on')"><i></i></button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:8px;border:1px solid var(--dj-border);">
+                <div><strong>游客查单提取卡密验证码 (scenes.guest_lookup)</strong><div style="font-size:12px;color:var(--dj-muted-fg);">防止遍历邮箱穷举历史订单号</div></div>
+                <button type="button" class="sh-switch on" onclick="this.classList.toggle('on')"><i></i></button>
+              </div>
+            </div>`;
+        } else if (ST.settingsTab === 'template') {
+          body = `
+            <div style="display:grid;gap:16px;">
+              <div>
+                <div style="font-weight:600;margin-bottom:8px;">一键切换全套前后台商业交付主题色（与充值站前后台四端同步）</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  ${Object.values(SUITE.PALETTES).map((p) => `
+                    <button type="button" class="sh-btn ${db.palette === p.id ? '' : 'outline'}" data-pal="${p.id}">
+                      <span style="width:10px;height:10px;border-radius:50%;background:${p.badge};display:inline-block;"></span>
+                      ${esc(p.name)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>前台首页默认商品展示视图 (template_mode)</label><select class="sh-select"><option>融合高定卡片 + 3D动态会员卡橱窗 (推荐)</option><option>紧凑价目表列表模式 (list)</option></select></div>
+                <div class="field"><label>详情页规格选择器样式</label><select class="sh-select"><option>独立高质感规格卡片 + 底部常驻悬浮结账坞</option><option>紧凑胶囊按钮</option></select></div>
+              </div>
+            </div>`;
+        } else {
+          body = `
+            <div class="grid-2" style="gap:16px;">
+              <div class="field"><label>站点名称 (brand.site_name)</label><input id="setSiteNameInp" class="sh-input" value="${esc(db.shopName)}" /></div>
+              <div class="field"><label>站点正式域名 URL (brand.site_url)</label><input id="setSiteUrlInp" class="sh-input mono" value="https://${esc(db.shopDomain)}" /></div>
+              <div class="field"><label>商城默认结算币种 (currency)</label><select class="sh-select"><option>CNY (人民币 ¥)</option><option>USD ($)</option><option>USDT</option></select></div>
+              <div class="field"><label>订单允许申请售后最大天数</label><input class="sh-input mono" type="number" value="30" /></div>
+              <div class="field" style="grid-column:span 2;"><label>SEO 站点副标题与描述</label><input class="sh-input" value="7×24 小时全自动 AI 订阅直充与数字权益发卡平台，付款即发卡密并同步备份至邮箱。" /></div>
+            </div>`;
+        }
+        return `
+          <div class="space-y">
+            <div>
+              <h1 style="font-size:22px;font-weight:600;">站点设置</h1>
+              <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">配置商城品牌、模板视图、首页公告、图形验证码场景、SMTP 发信与上游自动同步策略</p>
+            </div>
+
+            <div class="sh-tabs-list">
+              ${tabs.map(([k, l]) => `<button type="button" class="sh-tab-trigger ${ST.settingsTab === k ? 'on' : ''}" data-stab="${k}">${l}</button>`).join('')}
+            </div>
+
+            <div class="sh-card">
+              <div class="sh-card-bd" style="padding-top:20px;">
+                ${body}
+                <div style="display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--dj-border);">
+                  <button class="sh-btn" id="saveSettingsBtn">保存站点设置</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // ==================== View 9: 安全设置 (/security - 1:1 Security.vue + 免CDN安全体检) ====================
+      function viewSecurity() {
+        const db = SUITE.loadDB();
+        return `
+          <div class="space-y">
+            <div>
+              <h1 style="font-size:22px;font-weight:600;">安全设置</h1>
+              <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">管理当前管理员登录密码、TOTP 两步验证（2FA）应急恢复码与免 CDN 直连底层安全基线</p>
+            </div>
+
+            <div class="sh-card">
+              <div class="sh-card-section-hd"><strong style="font-size:15px;">修改管理员密码</strong></div>
+              <div class="sh-card-bd" style="padding-top:18px;display:grid;gap:14px;">
+                <div class="grid-3">
+                  <div class="field"><label>当前密码</label><input class="sh-input" type="password" placeholder="输入当前管理员密码" /></div>
+                  <div class="field"><label>新密码（至少 12 位高强度）</label><input class="sh-input" type="password" placeholder="输入新密码" /></div>
+                  <div class="field"><label>确认新密码</label><input class="sh-input" type="password" placeholder="再次输入新密码" /></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;"><button class="sh-btn" onclick="toast('演示环境：修改密码后将自动吊销旧 JWT 与全部子账号 API Token')">更新密码</button></div>
+              </div>
+            </div>
+
+            <div class="sh-card">
+              <div class="sh-card-section-hd">
+                <strong style="font-size:15px;">两步验证 (TOTP 2FA)</strong>
+                <div style="font-size:12px;color:var(--dj-muted-fg);margin-top:2px;">登录后台除账号密码外必须校验身份验证器 6 位动态口令，彻底防钓鱼与密码泄露</div>
+              </div>
+              <div class="sh-card-bd" style="padding-top:18px;display:grid;gap:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                  <div style="font-size:13px;">
+                    当前状态：<span class="sh-badge ${db.shopAdmin2fa !== false ? 'ok' : 'warn'}">${db.shopAdmin2fa !== false ? '✓ 已启用 TOTP 两步验证' : '未启用'}</span>
+                    <span style="color:var(--dj-muted-fg);margin-left:12px;">应急恢复码剩余：<strong class="mono">8 / 8</strong></span>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="sh-btn outline sm" onclick="openModal('<h3 style=&quot;font-size:16px;font-weight:600;margin-bottom:10px;&quot;>一次性应急恢复码（仅展示一次）</h3><pre class=&quot;mono&quot; style=&quot;padding:12px;background:var(--dj-muted);border-radius:8px;font-size:12.5px;line-height:1.8;&quot;>R9K2-7M4P  X3W8-5N1Q\nB6T4-9L2Z  H8V3-4C7K\nM2P9-6D5R  Q7F1-8Y3N\nW4J6-2S9B  K5G8-3V7M</pre><div style=&quot;display:flex;justify-content:flex-end;margin-top:14px;&quot;><button class=&quot;sh-btn sm&quot; onclick=&quot;closeDjModal()&quot;>我已妥善保存</button></div>')">查看/重置恢复码</button>
+                    <button class="sh-btn outline sm" id="tog2faBtn">${db.shopAdmin2fa !== false ? '停用 2FA' : '立即启用 2FA'}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sh-card">
+              <div class="sh-card-section-hd"><strong style="font-size:15px;">免 CDN 公网直连 · 宿主机与 config.yml 安全巡检结果</strong></div>
+              <div class="sh-card-bd" style="padding-top:14px;">
+                <div class="sh-table-wrap">
+                  <table class="sh-table">
+                    <thead><tr><th>审计项</th><th>当前状态</th><th>安全说明</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>Caddy 严格 SNI 域名护盾</strong></td><td><span class="sh-badge ok">TLS Abort 已生效</span></td><td>直接扫公网 IP 不返回任何 SSL 证书，FOFA / Censys 无法通过 IP 反查域名</td></tr>
+                      <tr><td><strong>隐藏管理后台挂载路径 (web.admin_path)</strong></td><td><span class="sh-badge ok mono">${esc(db.shopAdminPath)}</span></td><td>访问默认 <code>/admin</code> 直接返回无特征 404，配合 Fail2Ban 自动封禁扫描器</td></tr>
+                      <tr><td><strong>Redis 6379 限流锁 & 内网绑定</strong></td><td><span class="sh-badge ok">127.0.0.1:6379</span></td><td>登录防爆破限流、回调并发锁正常在线，且未暴露公网端口</td></tr>
+                      <tr><td><strong>三组核心密钥独立性 (secret_key / jwt / user_jwt)</strong></td><td><span class="sh-badge ok">64 位高熵且互不重复</span></td><td><code>config.yml</code> 权限已锁死为 <code>0600</code>，运行模式为 <code>release</code></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // ==================== Generic Authentic Table View for All Remaining 38 Dujiao-Next Routes ====================
+      const GENERIC_META = {
+        '/categories': ['商品分类', '管理商城左侧分类树、分类图标与排序权重', ['ID', '分类名称', 'Slug 别名', '商品数', '排序', '状态'], [
+          ['#1', 'OpenAI 专区', 'openai', '2', '100', '显示'], ['#2', 'Anthropic 专区', 'claude', '1', '90', '显示'], ['#3', 'xAI 专区', 'grok', '1', '80', '显示'], ['#4', '算力与独享号', 'compute', '1', '70', '显示']
+        ]],
+        '/card-secrets': ['卡密库存', '管理本地自营自动发货卡密池（上游充值站商品走实时现开，不在卡网存底库防拖库）', ['ID', '所属商品 / SKU', '卡密掩码', '批次号', '状态', '入库时间'], [
+          ['#801', '示范本地礼品卡 · 默认规格', 'DEMO-****-****-9921', 'IMP-20261128', '可售 (available)', '2026-11-28 10:15']
+        ]],
+        '/orders': ['订单列表', '查看父子订单状态、实付金额、上游现开发卡结果与手工补发', ['订单号', '买家邮箱 / 角色', '商品与规格', '实付金额', '支付渠道', '履约卡密 (充值站回调)', '订单状态'], [
+          ['NC20261128190844', 'buyer.demo@gmail.com (游客)', 'ChatGPT Plus · 菲律宾半价 CDK ×1', '¥120.00', '支付宝当面付 (qr)', 'NC-PHP50-9K4M-7X2P-88Q1', '已完成'],
+          ['NC20261127221509', 'c***n@gmail.com (VIP会员)', 'ChatGPT Plus · 标准月卡直充 ×1', '¥138.00', '易支付聚合 (qr)', 'CDK-PLUS-1094-M2X8', '已完成']
+        ]],
+        '/procurement-orders': ['采购单管理', '实时追踪向配套自助充值站发起的自动采购单、供货成本与单笔利润', ['采购单号', '关联零售单号', '上游站点', '采购规格', '供货成本', '零售实收', '单笔毛利', '状态'], [
+          ['PROC-50002', 'NC20261128190844', '配套自助充值站', 'ChatGPT Plus 半价 (1个月)', '¥69.00', '¥120.00', '+¥51.00', '已交付'],
+          ['PROC-50001', 'NC20261127221509', '配套自助充值站', 'ChatGPT Plus 标准 (1个月)', '¥126.00', '¥138.00', '+¥12.00', '已交付']
+        ]],
+        '/payments': ['支付记录', '网关级交易流水、异步回调耗时与金额核验日志', ['支付单号', '关联订单号', '支付渠道', '请求金额', '网关实收', '回调源 IP 校验', '状态'], [
+          ['PAY-992081', 'NC20261128190844', '支付宝当面付 (qr)', '¥120.00', '¥120.00', '白名单通过', '支付成功'],
+          ['PAY-992044', 'NC20261127221509', '易支付聚合 (qr)', '¥138.00', '¥138.00', '203.0.113.58 (通过)', '支付成功']
+        ]],
+        '/posts/blog': ['文章列表', '管理商城前台专栏教程与新手实操图文指南（支持富文本与一键脚本发布）', ['ID', '文章标题', 'Slug', '分类', '发布时间', '状态'], [
+          ['#1', '菲律宾区 Plus 50% 首期资格自检与防坑完整手册', 'ph-half-guide', '新手教程', '2026-11-26', '已发布'],
+          ['#2', '如何获取 ChatGPT Session JSON 完成 60 秒无损直充', 'chatgpt-session-json', '直充指引', '2026-11-25', '已发布'],
+          ['#3', '谷歌账号两步验证 (2FA) 密钥绑定与动态码使用图文教程', '2fa-totp-guide', '账号安全', '2026-11-24', '已发布']
+        ]],
+        '/posts/notice': ['公告列表', '管理商城系统状态栏与置顶通知公告', ['ID', '公告标题', '置顶', '发布时间', '状态'], [
+          ['#1', '全站已打通自助充值站每 2 分钟动态库存同步，拍下秒发无需询问客服', '置顶', '2026-11-28', '已发布']
+        ]],
+        '/authz': ['权限管理 (Casbin RBAC)', '管理后台子管理员账号、角色策略（如客服仅查单不看密钥）与接口级权限', ['管理员账号', '所属角色', '两步验证 (2FA)', 'API Token', '最近登录', '状态'], [
+          ['admin', '超级管理员 (super_admin)', '已开启', '禁止创建 (安全保护)', '2026-11-28 21:30', '正常'],
+          ['support_01', '售后客服 (仅查单与补发)', '已开启', '0 个有效', '2026-11-28 18:10', '正常']
+        ]]
+      };
+
+      function viewGeneric(route) {
+        let label = route;
+        NAV_GROUPS.forEach((g) => g.items.forEach((i) => { if (i.to === route) label = i.label; }));
+        const meta = GENERIC_META[route] || [
+          label,
+          `Dujiao-Next 官方标准「${label}」管理模块 · 支持筛选、分页导出与细粒度 RBAC 权限控制`,
+          ['记录 ID', '名称 / 标识', '核心配置参数', '更新时间', '状态'],
+          [
+            ['#1001', `${label} · 默认规则组 A`, '已按商业标准版最佳实践初始化', '2026-11-28 12:00', '正常启用'],
+            ['#1002', `${label} · 自动化任务 B`, '由 Redis 异步队列 (asynq) 驱动', '2026-11-27 20:45', '运行中']
+          ]
+        ];
+        return `
+          <div class="space-y">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 style="font-size:22px;font-weight:600;">${esc(meta[0])}</h1>
+                <p style="font-size:13px;color:var(--dj-muted-fg);margin-top:3px;">${esc(meta[1])}</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="sh-btn outline" onclick="toast('列表已刷新')">刷新</button>
+                <button class="sh-btn" onclick="toast('演示环境：支持新建/编辑 ${esc(meta[0])} 记录')">+ 新建${esc(meta[0].slice(0, 2))}</button>
+              </div>
+            </div>
+            <div class="sh-table-wrap">
+              <table class="sh-table">
+                <thead><tr>${meta[2].map((h) => `<th>${esc(h)}</th>`).join('')}<th>操作</th></tr></thead>
+                <tbody>
+                  ${meta[3].map((row) => `
+                    <tr>
+                      ${row.map((cell, idx) => `<td class="${idx === 0 ? 'mono' : ''}">${/已完成|已交付|支付成功|正常|已发布|显示|白名单通过|已开启/.test(cell) ? `<span class="sh-badge ok">${esc(cell)}</span>` : esc(cell)}</td>`).join('')}
+                      <td><button class="sh-btn outline xs" onclick="toast('已打开详情抽屉')">详情 / 编辑</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      function renderMain() {
+        const r = ST.route;
+        const main = $('#djMain');
+        if (r === '/') main.innerHTML = viewDashboard();
+        else if (r === '/products') main.innerHTML = viewProducts();
+        else if (r === '/site-connections') main.innerHTML = viewSiteConnections();
+        else if (r === '/product-mappings') main.innerHTML = viewProductMappings();
+        else if (r === '/payment-channels') main.innerHTML = viewPaymentChannels();
+        else if (r === '/callback-routes') main.innerHTML = viewCallbackRoutes();
+        else if (r === '/order-risk-control') main.innerHTML = viewOrderRiskControl();
+        else if (r === '/settings') main.innerHTML = viewSettings();
+        else if (r === '/security') main.innerHTML = viewSecurity();
+        else main.innerHTML = viewGeneric(r);
+
+        bindMainEvents();
+      }
+
+      function bindMainEvents() {
+        const db = SUITE.loadDB();
+        const rangeSel = $('#dashRangeSel');
+        if (rangeSel) rangeSel.onchange = () => { ST.dashRange = rangeSel.value; renderMain(); };
+
+        const savePrices = $('#saveAllPricesBtn');
+        if (savePrices) savePrices.onclick = () => {
+          document.querySelectorAll('input[data-pi]').forEach((inp) => {
+            ST.products[+inp.dataset.pi].skus[+inp.dataset.si].retail = Number(inp.value) || 0;
           });
-          toast('✅ 商城名称、图形验证码与单 IP 限拍策略已实时同步至商城前台！');
-          security(pane);
+          toast('✅ 全部 SKU 零售价已保存，单笔毛利已更新！');
+          renderMain();
+        };
+
+        const openConnBtn = $('#openConnModalBtn') || $('#editConnBtn');
+        if ($('#editConnBtn')) $('#editConnBtn').onclick = showConnModal;
+        if ($('#openConnModalBtn')) $('#openConnModalBtn').onclick = showConnModal;
+
+        document.querySelectorAll('[data-exp]').forEach((b) => (b.onclick = () => {
+          const id = +b.dataset.exp;
+          ST.expandedMapping = ST.expandedMapping === id ? null : id;
+          renderMain();
+        }));
+
+        const impBtn = $('#openImportModalBtn');
+        if (impBtn) impBtn.onclick = () => {
+          openModal(`
+            <h3 style="font-size:17px;font-weight:600;margin-bottom:4px;">从上游导入商品 (配套自助充值站)</h3>
+            <p style="font-size:12.5px;color:var(--dj-muted-fg);margin-bottom:14px;">已拉取上游分类与多规格套餐列表，勾选即可一键创建本地商品并建立自动库存同步映射：</p>
+            <div style="display:grid;gap:8px;margin-bottom:16px;">
+              <label style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--dj-border);border-radius:8px;font-size:13px;">
+                <span><input type="checkbox" checked disabled> <strong>#9001 ChatGPT 生态订阅 (含 3 个规格)</strong></span><span class="sh-badge ok">已映射</span>
+              </label>
+              <label style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--dj-border);border-radius:8px;font-size:13px;">
+                <span><input type="checkbox" checked> <strong>#9004 Grok 官方订阅 (含 SuperGrok 月卡)</strong></span><span class="sh-badge sky">可导入 · 供货价 ¥218.00</span>
+              </label>
+              <label style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--dj-border);border-radius:8px;font-size:13px;">
+                <span><input type="checkbox" checked> <strong>#202 Codex 5x 算力补充包 (加密卡密仓)</strong></span><span class="sh-badge sky">可导入 · 库存 50 张</span>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button class="sh-btn outline" onclick="closeDjModal()">取消</button>
+              <button class="sh-btn" onclick="closeDjModal();toast('✅ 成功导入选中上游商品并自动关联 SKU 映射！')">确认导入选中商品</button>
+            </div>`);
+        };
+
+        document.querySelectorAll('[data-chan-tog]').forEach((b) => (b.onclick = () => {
+          const c = ST.channels[+b.dataset.chanTog];
+          c.on = !c.on;
+          toast(`${c.name} 已${c.on ? '启用' : '停用'}`);
+          renderMain();
+        }));
+        document.querySelectorAll('[data-chan-edit]').forEach((b) => (b.onclick = () => {
+          const c = ST.channels[+b.dataset.chanEdit];
+          openModal(`
+            <h3 style="font-size:17px;font-weight:600;margin-bottom:12px;">编辑支付渠道 · ${esc(c.name)}</h3>
+            <div style="display:grid;gap:12px;">
+              <div class="field"><label>交互模式（强烈建议保持二维码 qr 模式防泄露回调地址）</label><select class="sh-select"><option selected>二维码 (qr · 服务端拉码，隐藏 notify_url 与签名)</option><option disabled>跳转 (redirect · 已由安全策略禁用)</option></select></div>
+              <div class="grid-2">
+                <div class="field"><label>网关商户 ID / AppID</label><input class="sh-input mono" value="10089241" /></div>
+                <div class="field"><label>商户密钥 / RSA 私钥（只写掩码保护）</label><input class="sh-input mono" type="password" placeholder="已加密存储 (尾号 ****91c2)，留空不修改" /></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+                <button class="sh-btn outline" onclick="closeDjModal()">取消</button>
+                <button class="sh-btn" onclick="closeDjModal();toast('✅ 支付渠道配置已保存')">保存配置</button>
+              </div>
+            </div>`);
+        }));
+        if ($('#addPayChanBtn')) $('#addPayChanBtn').onclick = () => document.querySelector('[data-chan-edit="1"]').click();
+
+        if ($('#rotRoutesBtn')) $('#rotRoutesBtn').onclick = () => {
+          const r1 = Array.from({ length: 10 }, () => '23456789abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 31)]).join('');
+          const r2 = Array.from({ length: 10 }, () => '23456789abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 31)]).join('');
+          ST.upstreamCallbacks = `/api/up-cb-${r2}/upstream`;
+          SUITE.saveDB({ payCallbackPath: `/api/pay-cb-${r1}/notify` });
+          toast('✅ 已生成全新高熵私有回调路径，旧路径立即失效返回 404！');
+          renderMain();
+        };
+        if ($('#saveCbRoutesBtn')) $('#saveCbRoutesBtn').onclick = () => {
+          const v = $('#cbPayInp').value.trim();
+          if (!v.startsWith('/api/')) return toast('❌ 路由必须以 /api/ 开头');
+          ST.upstreamCallbacks = $('#cbUpInp').value.trim() || ST.upstreamCallbacks;
+          SUITE.saveDB({ payCallbackPath: v });
+          toast('✅ 回调路由已保存生效');
+          renderMain();
+        };
+        if ($('#applyCaddyIpBtn')) $('#applyCaddyIpBtn').onclick = () => {
+          const host = $('#epayDomainInp').value.trim() || 'pay.gateway-node.com';
+          const ips = $('#epayAllowInp').value.trim().split(/\s+/).filter(Boolean);
+          SUITE.saveDB({ epayHost: host, epayAllowIps: ips.length ? ips : ['203.0.113.58'] });
+          toast('✅ 已更新 Caddy 支付回调 TCP 物理源 IP 白名单！');
+          renderMain();
+        };
+        if ($('#simFakeCbBtn')) $('#simFakeCbBtn').onclick = () => {
+          const box = $('#fakeCbBox');
+          box.hidden = false;
+          box.innerHTML = `✓ [拦截实测] 外部黑客 IP (185.220.101.42) 伪造 POST trade_status=TRADE_SUCCESS&money=0.01：<br>  1) 盲打默认路径 /api/v1/payments/callback ──▶ 404 Not Found<br>  2) 扫描私有路径 ${esc(db.payCallbackPath)} ──▶ 直连 TCP remote_ip 不在网关白名单，Caddy 直接返回 403 Forbidden（0 卡密损失）`;
+        };
+
+        if ($('#saveRiskBtn')) $('#saveRiskBtn').onclick = () => {
+          SUITE.saveDB({ maxUnpaidPerIp: Number($('#rcMaxUnpaid').value) || 2 });
+          toast('✅ 订单风控策略已保存，并实时同步至商城前台结算页！');
+        };
+
+        document.querySelectorAll('[data-stab]').forEach((b) => (b.onclick = () => { ST.settingsTab = b.dataset.stab; renderMain(); }));
+        if ($('#togGuestCap')) $('#togGuestCap').onclick = () => {
+          const next = db.guestCaptcha === false;
+          SUITE.saveDB({ guestCaptcha: next });
+          toast(`游客下单验证码已${next ? '开启' : '关闭'}，商城前台已同步生效`);
+          renderMain();
+        };
+        document.querySelectorAll('[data-pal]').forEach((b) => (b.onclick = () => {
+          SUITE.saveDB({ palette: b.dataset.pal });
+          toast('全套四端 UI 主题配色已同步切换！');
+          renderMain();
+        }));
+        if ($('#saveSettingsBtn')) $('#saveSettingsBtn').onclick = () => {
+          const nm = $('#setSiteNameInp');
+          if (nm) SUITE.saveDB({ shopName: nm.value.trim() || 'D&J Studio' });
+          toast('✅ 站点设置已保存并同步至商城前台');
+        };
+
+        if ($('#tog2faBtn')) $('#tog2faBtn').onclick = () => {
+          const next = db.shopAdmin2fa === false;
+          SUITE.saveDB({ shopAdmin2fa: next });
+          toast(`管理员 TOTP 两步验证已${next ? '启用' : '停用'}`);
+          renderMain();
         };
       }
 
-      const TABS = { dash, products, upstream, orders, payments, content, security };
-      const HEADS = {
-        dash: ['商城仪表盘', '独角数卡（Dujiao-Next）独立管理端 · 负责零售收款、零售定价与上游进货映射'],
-        products: ['商品管理与零售定价', '基于充值站自动推过来的供货成本价，自由设置商城零售价与多规格'],
-        upstream: ['上游对接 · 商品映射', '连接配套自助充值站，一键导入/同步现开直充商品与加密仓卡密'],
-        orders: ['商城订单与发卡记录', '查看买家付款流水与充值站自动回调签发的 CDK 凭证'],
-        payments: ['支付渠道 (四重防伪造)', '服务端拉码隐藏回调地址 + 随机私有回调路径 + 直连网关 TCP 源 IP 物理白名单'],
-        content: ['专栏文章与系统公告', '管理卡网前台展示的新手图文指南与置顶公告'],
-        security: ['商城设置与防刷保护', '防拍单锁库存三保险、后台 TOTP 2FA、免 CDN 严格 SNI 防扫核查']
-      };
-      let cur = 'dash';
-      function show(t) {
-        cur = t;
-        document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-        $('#pTitle').textContent = HEADS[t][0]; $('#pSub').textContent = HEADS[t][1];
-        TABS[t]($('#pane'));
+      function showConnModal() {
+        const db = SUITE.loadDB();
+        openModal(`
+          <h3 style="font-size:17px;font-weight:600;margin-bottom:4px;">编辑上游站点连接 · 配套自助充值站</h3>
+          <p style="font-size:12px;color:var(--dj-muted-fg);margin-bottom:14px;">装机器在部署时已自动通过本机 127.0.0.1 内网回路完成密钥配对，无需人工复制粘贴：</p>
+          <div style="display:grid;gap:12px;">
+            <div class="grid-2">
+              <div class="field"><label>连接名称</label><input class="sh-input" value="配套自助充值站" /></div>
+              <div class="field"><label>对接协议 (protocol)</label><select class="sh-select"><option>dujiao-next (HMAC-SHA256)</option></select></div>
+            </div>
+            <div class="field"><label>上游接口根地址 (base_url · 单机合装走 127.0.0.1 内网物理隔离)</label><input class="sh-input mono" value="http://127.0.0.1:3000" /></div>
+            <div class="grid-2">
+              <div class="field"><label>API Key</label><input class="sh-input mono" value="${esc(db.upstreamKey)}" /></div>
+              <div class="field"><label>API Secret（只写掩码保护）</label><input class="sh-input mono" type="password" placeholder="已加密保存，留空不修改" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>汇率乘数 (exchange_rate)</label><input class="sh-input mono" value="1" /></div>
+              <div class="field"><label>默认加价百分比 (%)</label><input class="sh-input mono" value="25" /></div>
+              <div class="field"><label>自动覆盖本地售价</label><select class="sh-select"><option value="false">否（保护手动调过的零售价）</option><option value="true">是（随上游成本自动浮动）</option></select></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+              <button class="sh-btn outline" onclick="closeDjModal()">取消</button>
+              <button class="sh-btn" onclick="closeDjModal();toast('✅ 上游连接配置已保存')">保存连接</button>
+            </div>
+          </div>`);
       }
-      $('#nav').onclick = (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
+
+      // Global Delegation
+      document.addEventListener('click', (e) => {
+        const goBtn = e.target.closest('[data-go]');
+        if (goBtn) {
+          ST.route = goBtn.dataset.go;
+          renderSidebar();
+          renderMain();
+          return;
+        }
+        const grpBtn = e.target.closest('[data-grp]');
+        if (grpBtn) {
+          const id = grpBtn.dataset.grp;
+          ST.expanded[id] = !ST.expanded[id];
+          renderSidebar();
+        }
+      });
+
+      $('#navSearchInp').oninput = (e) => { ST.search = e.target.value; renderSidebar(); };
+      $('#collapseBtn').onclick = $('#topCollapseBtn').onclick = () => { ST.collapsed = !ST.collapsed; renderSidebar(); };
+      $('#themeBtn').onclick = () => {
+        const cur = SUITE.loadDB().theme;
+        SUITE.saveDB({ theme: cur === 'dark' ? 'light' : 'dark' });
+      };
+      $('#verCheckBtn').onclick = () => {
+        openModal(`
+          <h3 style="font-size:17px;font-weight:600;margin-bottom:6px;">系统版本检测与在线升级</h3>
+          <p style="font-size:13px;color:var(--dj-muted-fg);margin-bottom:14px;">当前运行版本：<strong class="mono" style="color:var(--dj-emerald);">v1.5.4 (release, fullstack)</strong> · 已是最新安全加固版</p>
+          <div style="padding:12px;border-radius:8px;background:var(--dj-muted);font-size:12px;line-height:1.7;">
+            ✓ 已包含 #380 退款与上游发货竞态漏洞修复<br>
+            ✓ 已包含 #374 RBAC 权限收敛与异币种校验修复<br>
+            ✓ 已开启 SHA256 二进制签名校验安全更新通道
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px;"><button class="sh-btn sm" onclick="closeDjModal()">关闭</button></div>`);
+      };
+
       window.__onSuiteSync = (db) => {
-        $('#djSiteName').textContent = (db.shopName || 'D&J Studio') + ' · 卡网后台';
-        $('#djAdminUrl').textContent = db.shopDomain + db.shopAdminPath;
-        show(cur);
+        $('#topWorkspaceTxt').textContent = `Dujiao-Next Admin 后台 · ${db.shopName || 'D&J Studio'}`;
+        $('#asidePathLabel').textContent = `${db.shopDomain}${db.shopAdminPath}`;
+        $('#themeBtn').textContent = db.theme === 'dark' ? '☀' : '☾';
+        renderSidebar();
+        renderMain();
       };
       window.__onSuiteSync(SUITE.loadDB());
     })();

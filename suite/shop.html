@@ -164,6 +164,27 @@
     <div id="audit-modal-list" style="padding:20px 24px;display:grid;gap:12px;max-height:66vh;overflow-y:auto;"></div>
   </div>
 
+  <div class="modal-dialog" id="ann-modal" style="width:min(480px,94vw);" role="dialog" aria-label="店铺最新购卡公告">
+    <div style="padding:20px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:1.1rem;">📢</span>
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;">店铺最新购卡公告</h3>
+          <div style="font-size:0.75rem;color:var(--ink-muted);">卡网后台「站点设置 → 首页公告」随时可改</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" data-close-overlay>✕</button>
+    </div>
+    <div style="padding:6px 24px 18px;font-size:0.88rem;line-height:1.75;color:var(--ink-secondary);">
+      <p>欢迎光临自动发卡商店！全场商品已接入<strong>自助充值站实时动态库存</strong>，免注册填邮箱即可秒收卡密并同步发往邮箱备份。</p>
+      <p style="margin-top:8px;">购买 Plus 半价 CDK 前，建议先点首页或详情页的<strong>「免费预检账号」</strong>确认命中官方首月 50% 优惠。</p>
+    </div>
+    <div style="padding:14px 24px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.76rem;color:var(--ink-muted);">今日不再提示 · 不再弹出</span>
+      <button type="button" class="btn btn-primary btn-sm" data-close-overlay>我知道了</button>
+    </div>
+  </div>
+
   <div class="toast-rack" id="toast-rack"></div>
 
   <!-- 保留完整的独角数卡 13 个商城界面底部快速切换器 -->

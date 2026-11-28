@@ -1451,3 +1451,256 @@
     padding: 18px;
   }
 }
+
+/* ==========================================================================
+   Fusion Enhancement: 3D Dynamic Card Deal Showcase + Independent SKU Cards
+   + Persistent Floating Checkout Dock + Dujiao-Next Compact List Price-Sheet
+   ========================================================================== */
+.fusion-showcase {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  border-radius: 24px;
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 336px 1fr;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.fusion-stage-wrap {
+  position: relative;
+  perspective: 960px;
+  padding: 6px 0;
+}
+.fusion-breathe {
+  animation: fusionCardBreathe 5.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.fusion-stage-wrap:hover .fusion-breathe {
+  animation-play-state: paused;
+}
+@keyframes fusionCardBreathe {
+  0%, 100% { transform: translateY(0) rotate(-1.3deg); }
+  50% { transform: translateY(-6px) rotate(-0.3deg) rotateX(3deg) rotateY(-3deg); }
+}
+
+.fusion-deck-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.62 / 1;
+  transform-style: preserve-3d;
+}
+.fusion-deck-underlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2b3330, #161b19);
+  transform: translate(9px, 10px) rotate(2.8deg) scale(0.97);
+  opacity: 0.22;
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+.fusion-stage-wrap:hover .fusion-deck-underlay {
+  transform: translate(13px, 14px) rotate(4deg) scale(0.97);
+}
+
+.fusion-3d-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 20px 22px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 24px 44px -14px rgba(12, 18, 15, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: rotateX(calc(var(--my, 0) * -10deg)) rotateY(calc(var(--mx, 0) * 12deg)) scale(var(--sc, 1));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.35s ease;
+}
+.fusion-3d-card.is-tracking { transition: transform 0.09s ease-out; }
+.fusion-3d-card::before {
+  content: "";
+  position: absolute;
+  width: 145px; height: 145px; border-radius: 50%;
+  right: -28px; bottom: -92px;
+  border: 18px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none; z-index: 0;
+}
+.fusion-card-wm {
+  position: absolute;
+  right: 14px; top: 34px;
+  font-size: 82px; font-weight: 900; line-height: 1;
+  color: rgba(255, 255, 255, 0.07);
+  letter-spacing: -0.04em;
+  pointer-events: none; z-index: 0;
+}
+.fusion-shine-sweep {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
+}
+.fusion-shine-sweep::after {
+  content: "";
+  position: absolute; top: -30%; bottom: -30%; left: -70%; width: 38%;
+  transform: skewX(-16deg);
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.14) 42%, rgba(255,255,255,0.32) 50%, rgba(255,255,255,0.14) 58%, transparent);
+  animation: fusionShineSweep 5.6s ease-in-out 0.8s infinite;
+}
+@keyframes fusionShineSweep {
+  0% { left: -70%; }
+  26%, 100% { left: 140%; }
+}
+.fusion-glare {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  opacity: 0; transition: opacity 0.25s ease;
+  background: radial-gradient(240px 170px at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.34), transparent 65%);
+  mix-blend-mode: soft-light;
+}
+.fusion-3d-card.is-tracking .fusion-glare { opacity: 1; }
+
+.fusion-deal-out {
+  pointer-events: none; z-index: 5 !important;
+  animation: fusionDealOut 0.52s cubic-bezier(0.45, 0, 0.2, 1) forwards !important;
+}
+@keyframes fusionDealOut {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(-44%, 30%) rotate(-14deg) scale(0.9); }
+}
+.fusion-deal-in {
+  animation: fusionDealIn 0.52s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+@keyframes fusionDealIn {
+  0% { transform: scale(0.89) translateY(-6%); filter: brightness(0.75); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+
+.fc-skin-0 { background: linear-gradient(132deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 65%, #09130f) 56%, #0c1713 100%); }
+.fc-skin-1 { background: linear-gradient(132deg, #1e3a8a 0%, #172554 58%, #0c132b 100%); }
+.fc-skin-2 { background: linear-gradient(132deg, #78350f 0%, #451a03 58%, #1f0d02 100%); }
+.fc-skin-3 { background: linear-gradient(132deg, #334155 0%, #1e293b 58%, #0f172a 100%); }
+
+.fusion-float-pill {
+  position: absolute; right: -8px; bottom: -10px; z-index: 8;
+  background: var(--ink-primary); color: var(--bg-canvas);
+  padding: 6px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+  display: flex; align-items: center; gap: 6px; box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+/* Independent Multi-SKU Cards Grid */
+.fusion-sku-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.fusion-sku-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.fusion-sku-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.fusion-sku-card.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-surface));
+  box-shadow: 0 14px 28px -14px var(--accent);
+  transform: translateY(-2px);
+}
+.fsc-badge {
+  font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+  background: var(--bg-subtle); color: var(--ink-secondary);
+}
+.fusion-sku-card.is-selected .fsc-badge {
+  background: var(--accent); color: var(--ink-on-accent, #fff);
+}
+.fsc-radio {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong);
+  display: grid; place-items: center; font-size: 11px; font-weight: 900; color: transparent;
+}
+.fusion-sku-card.is-selected .fsc-radio {
+  border-color: var(--accent); background: var(--accent); color: var(--ink-on-accent, #fff);
+}
+
+/* Rich Document Table */
+.fusion-rich-doc h3 {
+  font-size: 1rem; font-weight: 800; color: var(--ink-primary);
+  margin: 22px 0 10px; display: flex; align-items: center; gap: 8px;
+}
+.fusion-rich-doc h3:first-child { margin-top: 0; }
+.fusion-rich-doc h3::before { content: ""; width: 5px; height: 16px; border-radius: 99px; background: var(--accent); }
+.fusion-rich-doc table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem; }
+.fusion-rich-doc th { background: var(--bg-subtle); color: var(--ink-primary); font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid var(--border-subtle); }
+.fusion-rich-doc td { padding: 10px 14px; border: 1px solid var(--border-subtle); color: var(--ink-secondary); }
+
+/* Persistent Frosted-Glass Floating Checkout Dock (sits cleanly above bottom 13-page demo bar) */
+.fusion-floating-dock {
+  position: fixed;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 75;
+  width: calc(100% - 32px);
+  max-width: 980px;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 50px -10px rgba(15, 23, 20, 0.28);
+  border-radius: 22px;
+  padding: 12px 16px 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Dujiao-Next Compact Price-Sheet List Rows */
+.dj-list-sheet {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dj-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 7.5rem 7.5rem 7rem;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 15px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.16s, background-color 0.16s;
+}
+.dj-list-row:hover {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+@media (max-width: 860px) {
+  .fusion-showcase { grid-template-columns: 1fr; padding: 22px; }
+  .fusion-stage-wrap { max-width: 360px; margin: 0 auto; width: 100%; }
+  .dj-list-row { grid-template-columns: 1fr auto; }
+  .dj-list-row .hide-sm { display: none; }
+  .fusion-floating-dock { bottom: 58px; padding: 10px 14px; }
+}

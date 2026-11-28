@@ -69,6 +69,7 @@
       { code: 'CDK-PLUS-8820-K9M4', plan: 'plus', status: 'unused', batch: 'B261128B', note: 'Plus 通用全价测试码', created_at: Date.now() - 3600e3, expires_at: null },
       { code: 'CDK-CLAU-3319-Q7W2', plan: 'claude_pro', status: 'unused', batch: 'B261128C', note: 'Claude 教程测试码', created_at: Date.now() - 5400e3, expires_at: null },
       { code: 'CDK-GROK-6602-P4N1', plan: 'grok_premium_monthly', status: 'unused', batch: 'B261128D', note: 'Grok 教程测试码', created_at: Date.now() - 7200e3, expires_at: null },
+      { code: 'CDK-GEMI-5510-S8V3', plan: 'gemini_student', status: 'unused', batch: 'B261128E', note: 'Gemini 学生认证测试码', created_at: Date.now() - 9000e3, expires_at: null },
       { code: 'CDK-PLUS-1094-M2X8', plan: 'plus', status: 'redeemed', batch: 'B261127A', note: '已开通演示', created_at: Date.now() - 86400e3, expires_at: null, account: 'c***n@gmail.com' }
     ],
     jobs: [

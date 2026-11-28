@@ -43,7 +43,8 @@
     meTab: "orders",
     resellerTab: "overview",
     captchaCode: "8K4M",
-    captchaInput: "8K4M"
+    captchaInput: "8K4M",
+    catalogViewMode: "grid"
   };
 
   function refreshCaptcha(prefill = false) {
@@ -448,6 +449,46 @@
     `;
   }
 
+  function renderCompactListSheet(products) {
+    return `
+      <div class="dj-list-sheet">
+        <div class="dj-list-row" style="background:transparent;cursor:default;padding:4px 14px;font-size:0.75rem;font-weight:700;color:var(--ink-muted);">
+          <span>商品名称与简述</span>
+          <span class="hide-sm">交付形态</span>
+          <span class="hide-sm">实时库存</span>
+          <span style="text-align:right;">零售价</span>
+          <span></span>
+        </div>
+        ${products.map((p) => `
+          <div class="dj-list-row" data-open-product="${p.slug}">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-family:var(--font-mono);flex-shrink:0;">
+                ${p.shortTitle.slice(0, 2).toUpperCase()}
+              </div>
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.title}</div>
+                <div style="font-size:0.78rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.summary}</div>
+              </div>
+            </div>
+            <div class="hide-sm">
+              <span class="tag ${p.deliveryType === 'auto' ? 'tag-emerald' : 'tag-gold'}">${p.deliveryType === 'auto' ? '⚡ 自动秒发' : '🛡️ 核验直充'}</span>
+            </div>
+            <div class="hide-sm mono" style="font-size:0.8rem;color:${p.stock <= 5 ? 'var(--gold)' : 'var(--accent)'};font-weight:700;">
+              ● 余 ${p.stock} 件
+            </div>
+            <div class="mono" style="text-align:right;">
+              <div style="font-size:1.08rem;font-weight:800;color:var(--ink-primary);">¥${formatPrice(p.price)}</div>
+              <div style="font-size:0.7rem;color:var(--ink-muted);text-decoration:line-through;">¥${formatPrice(p.origPrice)}</div>
+            </div>
+            <div style="text-align:right;">
+              <button type="button" class="btn btn-primary btn-sm btn-pill" data-open-product="${p.slug}">选规格 →</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
   function renderHomeView() {
     const filteredProducts = state.homeCategory === "all"
       ? DATA.products
@@ -463,20 +504,20 @@
                 <span class="live-dot"></span>
                 <span>D&J STUDIO · INSTANT DIGITAL FULFILLMENT</span>
               </div>
-              <h1 class="hero-h1">面向开发者的 AI 订阅卡密与算力自动交付台</h1>
+              <h1 class="hero-h1">面向个人与开发者的 AI 订阅直充与自动发卡商店</h1>
               <p class="hero-lead">
-                精选 ChatGPT Plus 菲区首期半价 CDK、Muse 十亿词元算力包、Claude Pro 原生订阅与直连 API 令牌。支持资格免费预检、付款即刻出码与 Tibo 重置雷达实时监控。
+                融合高定视觉与极速发卡体验：支持 ChatGPT Plus 菲区半价 CDK、标准月卡、Claude Pro 与词元算力包。免注册填邮箱即刻收卡，点击商品可体验 3D 动态会员卡抽牌切换与悬浮秒买。
               </p>
               <div class="hero-cta-row">
-                <button type="button" class="btn btn-primary btn-lg" id="hero-explore-btn" data-nav="products">
-                  <span>浏览全部资源</span>
+                <button type="button" class="btn btn-primary btn-lg" data-open-product="gpt-plus">
+                  <span>✨ 体验 3D 动态卡商品详情页</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </button>
                 <button type="button" class="btn btn-secondary btn-lg" id="hero-precheck-btn">
                   <span>🔍 Plus 半价资格 5 秒预检</span>
                 </button>
-                <button type="button" class="btn btn-ghost btn-lg" data-nav="guest-orders">
-                  <span>游客快速查单</span>
+                <button type="button" class="btn btn-ghost btn-lg" id="open-shop-ann-btn">
+                  <span>🔔 弹出店铺公告</span>
                 </button>
               </div>
             </div>
@@ -494,7 +535,7 @@
           <div class="hero-showcase-deck">
             <div class="deck-header">
               <span class="mono">FEATURED VOUCHERS · 热销凭证</span>
-              <span>点击卡面直达详情 →</span>
+              <span>点击卡面体验 3D 抽牌详情 →</span>
             </div>
             <div class="voucher-stack">
               <div data-open-product="gpt-plus" style="cursor:pointer;">
@@ -505,8 +546,8 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:0.78rem;color:var(--ink-secondary);">
-              <span>⚡ 支持支付宝 / 微信 / USDT 零手续费结算</span>
-              <button type="button" style="font-weight:700;color:var(--accent);" id="open-audit-btn">查看 UI 改版对比 →</button>
+              <span>⚡ 7×24h 自动发卡 · 实时同步充值站库存</span>
+              <button type="button" style="font-weight:700;color:var(--accent);" data-nav="guest-orders">游客凭邮箱查单 →</button>
             </div>
           </div>
         </section>
@@ -516,64 +557,71 @@
           <div class="guide-top">
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="tag tag-emerald">01 · 购买与兑换流转说明</span>
-              <strong style="font-size:0.95rem;">三步完成自助核验与卡密交付</strong>
+              <strong style="font-size:0.95rem;">三步完成自助核验、收卡与一键充值</strong>
             </div>
-            <span style="font-size:0.8rem;color:var(--ink-muted)">C/B 端同价透明结算 · 遇到问题凭订单号 15 分钟内响应</span>
+            <span style="font-size:0.8rem;color:var(--ink-muted)">免注册邮箱直购 · 付款秒弹卡密并同步发往邮箱</span>
           </div>
           <div class="guide-steps">
             <div class="guide-step-item">
               <span class="step-num">01</span>
               <div>
                 <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">核验资格与选规下单</strong>
-                <p style="font-size:0.8rem;color:var(--ink-muted);">半价商品先通过预检台确认命中 50% 优惠；标准直充与成品号可直接锁单。</p>
+                <p style="font-size:0.8rem;color:var(--ink-muted);">半价商品可先免费预检是否命中 50% 优惠；多规格独立卡片库存实时同步。</p>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="step-num">02</span>
               <div>
-                <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">自动秒发或专人代充</strong>
-                <p style="font-size:0.8rem;color:var(--ink-muted);">自动发卡商品付款后 5 秒内弹出 CDK 票据；人工商品实时推送核验进度至邮箱。</p>
+                <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">扫码付款秒弹 CDK 凭条</strong>
+                <p style="font-size:0.8rem;color:var(--ink-muted);">支付回调确认后 5 秒内由充值站现开卡密并返回本页，同时自动备份至下单邮箱。</p>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="step-num">03</span>
               <div>
-                <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">自助兑换与售后质保</strong>
-                <p style="font-size:0.8rem;color:var(--ink-muted);">打开订单内专属兑换台填入 CDK 完成开通，订阅期内享清晰合规质保。</p>
+                <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">一键带码跳充值站开通</strong>
+                <p style="font-size:0.8rem;color:var(--ink-muted);">点凭条上的「前往自助充值站」自动填入卡密，零密码 60 秒完成订阅升级。</p>
               </div>
             </div>
           </div>
           <div class="guide-notice-bar">
-            <span>⚠️ 温馨提示：菲区半价 CDK 仅限 ChatGPT Free 或已到期账号使用；原订阅尚未到期请选购「Team 独立席位」或「成品号」。</span>
+            <span>⚠️ 温馨提示：菲区半价 CDK 仅限 ChatGPT Free 或已到期账号使用；原订阅尚未到期请选购「标准月卡」或「Team 独立席位」。</span>
             <button type="button" style="font-weight:700;text-decoration:underline;" id="guide-precheck-link">立即免费预检账号 →</button>
           </div>
         </section>
 
-        <!-- Curated Resource Hub -->
+        <!-- Curated Resource Hub (Supports both Card Grid & Dujiao-Next Compact List Sheet!) -->
         <section class="section-block">
           <div class="section-head">
             <div>
               <span class="section-index">02 / CURATED DIGITAL RESOURCES</span>
-              <h2 class="section-title">精选资源大厅</h2>
+              <h2 class="section-title">精选资源货架</h2>
             </div>
-            <div class="filter-pills">
-              ${DATA.categories.map(c => `
-                <button type="button" class="pill-btn ${state.homeCategory === c.id ? 'active' : ''}" data-home-cat="${c.id}">
-                  <span>${c.name}</span>
-                  <span class="mono" style="opacity:0.68;font-size:0.74rem;">${c.count}</span>
-                </button>
-              `).join("")}
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="filter-pills">
+                ${DATA.categories.map(c => `
+                  <button type="button" class="pill-btn ${state.homeCategory === c.id ? 'active' : ''}" data-home-cat="${c.id}">
+                    <span>${c.name}</span>
+                    <span class="mono" style="opacity:0.68;font-size:0.74rem;">${c.count}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div style="display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+                <button type="button" class="pill-btn ${state.catalogViewMode === 'grid' ? 'active' : ''}" style="padding:5px 11px;font-size:0.76rem;" data-view-mode="grid">⊞ 卡片橱窗</button>
+                <button type="button" class="pill-btn ${state.catalogViewMode === 'list' ? 'active' : ''}" style="padding:5px 11px;font-size:0.76rem;" data-view-mode="list">☰ 紧凑价目表</button>
+              </div>
             </div>
           </div>
-          <div class="product-grid">
-            ${filteredProducts.map((p, idx) => renderProductCard(p, idx)).join("")}
-          </div>
+          ${state.catalogViewMode === "list"
+            ? renderCompactListSheet(filteredProducts)
+            : `<div class="product-grid">${filteredProducts.map((p, idx) => renderProductCard(p, idx)).join("")}</div>`
+          }
         </section>
 
         <!-- Tibo Reset Radar -->
         ${renderRadarSection()}
 
-        <!-- Balanced 3-Column Editorial Updates & Notices (Fixes 600px dead whitespace!) -->
+        <!-- Balanced 3-Column Editorial Updates & Notices -->
         <section class="section-block" style="margin-bottom:0;">
           <div class="section-head">
             <div>
@@ -623,10 +671,16 @@
 
     return `
       <div class="view-stage container">
-        <div style="margin-bottom:26px;">
-          <span class="section-index">STOREFRONT / RESOURCE HUB</span>
-          <h1 class="section-title" style="font-size:2rem;">资源大厅</h1>
-          <p class="section-desc">实时库存同步 · 支持按交付方式、业务生态与预算区间快速筛选</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:26px;">
+          <div>
+            <span class="section-index">STOREFRONT / RESOURCE HUB</span>
+            <h1 class="section-title" style="font-size:2rem;">资源大厅</h1>
+            <p class="section-desc">实时库存同步 · 支持卡片橱窗与独角数卡紧凑价目表一键切换</p>
+          </div>
+          <div style="display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+            <button type="button" class="pill-btn ${state.catalogViewMode === 'grid' ? 'active' : ''}" style="padding:6px 13px;font-size:0.78rem;" data-view-mode="grid">⊞ 卡片橱窗</button>
+            <button type="button" class="pill-btn ${state.catalogViewMode === 'list' ? 'active' : ''}" style="padding:6px 13px;font-size:0.78rem;" data-view-mode="list">☰ 紧凑价目表</button>
+          </div>
         </div>
 
         <div class="catalog-layout">
@@ -653,7 +707,7 @@
               <div class="side-nav-list">
                 <button type="button" class="side-nav-btn ${state.catalogDelivery === 'all' ? 'active' : ''}" data-deliv-filter="all"><span>全部方式</span></button>
                 <button type="button" class="side-nav-btn ${state.catalogDelivery === 'auto' ? 'active' : ''}" data-deliv-filter="auto"><span>⚡ 自动秒发卡密</span></button>
-                <button type="button" class="side-nav-btn ${state.catalogDelivery === 'manual' ? 'active' : ''}" data-deliv-filter="manual"><span>🛡️ 人工核验代充</span></button>
+                <button type="button" class="side-nav-btn ${state.catalogDelivery === 'manual' ? 'active' : ''}" data-deliv-filter="manual"><span>🛡️ 核验直充</span></button>
               </div>
             </div>
 
@@ -674,11 +728,11 @@
                 ? `<button type="button" class="btn btn-ghost btn-sm" id="catalog-reset-btn">重置筛选条件</button>`
                 : ""}
             </div>
-            ${list.length ? `
-              <div class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(275px,1fr));">
-                ${list.map((p, idx) => renderProductCard(p, idx)).join("")}
-              </div>
-            ` : `
+            ${list.length ? (
+              state.catalogViewMode === "list"
+                ? renderCompactListSheet(list)
+                : `<div class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(275px,1fr));">${list.map((p, idx) => renderProductCard(p, idx)).join("")}</div>`
+            ) : `
               <div class="surface-card" style="text-align:center;padding:56px 24px;">
                 <p style="font-size:1rem;font-weight:700;margin-bottom:8px;">未找到匹配筛选条件的商品</p>
                 <p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:18px;">尝试清空搜索词或切换回「全部资源」查看完整货架</p>
@@ -693,166 +747,223 @@
 
   /* ------------------------------------------------------------------------
      3. PRODUCT DETAIL VIEW (/products/:slug)
+     Fuses: 3D Dynamic Card Deal Showcase + Independent Multi-SKU Cards
+     + Rich Long Guide Table + Persistent Frosted-Glass Floating Checkout Dock
      ------------------------------------------------------------------------ */
+  function buildFusion3DCardHTML(prod, sku, skinIdx, animateIn) {
+    const wm = prod.slug.includes("gpt") ? "GPT+" : prod.slug.includes("claude") ? "PRO" : prod.slug.includes("muse") ? "1B" : "API";
+    const mark = prod.slug.includes("gpt") ? "◈" : prod.slug.includes("claude") ? "✦" : "⚡";
+    return `
+      <div class="fusion-3d-card fc-skin-${skinIdx % 4} ${animateIn ? 'fusion-deal-in' : ''}">
+        <span class="fusion-card-wm">${wm}</span>
+        <span class="fusion-shine-sweep"></span>
+        <span class="fusion-glare"></span>
+        <div style="position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:9px;font-size:1rem;font-weight:800;">
+            <span style="width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.95);color:#131B17;display:grid;place-items:center;font-weight:900;">${mark}</span>
+            <span>${prod.shortTitle}</span>
+          </div>
+          <span style="padding:3px 10px;border-radius:999px;font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);">${sku.name.split("·")[0].trim()}</span>
+        </div>
+        <div style="position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div class="mono" style="font-size:0.66rem;letter-spacing:0.16em;opacity:0.76;">${prod.serialPrefix}</div>
+            <div class="mono" style="font-size:0.7rem;letter-spacing:0.12em;font-weight:700;margin-top:2px;">INSTANT ENTITLEMENT</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span class="mono" style="font-size:1.25rem;font-weight:900;">¥${Math.round(sku.price)}</span>
+            <span class="pass-chip"></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProductDetailView() {
     const prod = getProduct(state.selectedProductSlug);
     const sku = prod.skus[state.selectedSkuIndex] || prod.skus[0];
+    const isMulti = prod.skus.length > 1;
+    const total = formatPrice(sku.price * state.detailQty);
+    const badgeLabels = ["🔥 首选推荐", "⚡ 全价通用", "💎 独享无忧", "企业高速"];
 
     return `
-      <div class="view-stage container">
-        <div style="display:flex;align-items:center;gap:8px;font-size:0.83rem;color:var(--ink-muted);margin-bottom:22px;">
-          <button type="button" data-nav="home" style="color:var(--ink-muted)">首页</button>
-          <span>/</span>
-          <button type="button" data-nav="products" style="color:var(--ink-muted)">资源大厅</button>
-          <span>/</span>
-          <span style="color:var(--ink-primary);font-weight:600;">${prod.shortTitle}</span>
+      <div class="view-stage container" style="max-width:980px;padding-bottom:96px;">
+        <!-- Top Breadcrumb + Quick Demo Switcher (Multi-SKU vs Single-SKU) -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--ink-muted);">
+            <button type="button" data-nav="home" style="font-weight:600;color:var(--ink-secondary);">← 返回首页</button>
+            <span>/</span>
+            <button type="button" data-nav="products" style="color:var(--ink-muted)">资源大厅</button>
+            <span>/</span>
+            <span style="color:var(--ink-primary);font-weight:700;">${prod.shortTitle}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.75rem;color:var(--ink-muted);">快速切商品形态：</span>
+            <button type="button" class="pill-btn ${prod.slug === 'gpt-plus' ? 'active' : ''}" style="padding:4px 10px;font-size:0.75rem;" data-switch-detail-prod="gpt-plus">多规格商品 (点规格看3D抽牌动效)</button>
+            <button type="button" class="pill-btn ${prod.slug === 'claude-max-5x' ? 'active' : ''}" style="padding:4px 10px;font-size:0.75rem;" data-switch-detail-prod="claude-max-5x">单规格商品 (自动隐藏规格区)</button>
+          </div>
         </div>
 
-        <div class="detail-grid">
-          <!-- Left: Tactile Pass Preview + SLA Specs -->
-          <div>
-            <div style="padding:26px;border-radius:var(--radius-xl);background:var(--bg-surface);border:1px solid var(--border-subtle);box-shadow:var(--shadow-sm);">
-              <div style="transform:scale(1);margin-bottom:20px;">
-                <div class="pass-artwork ${prod.foilClass} foil-tilt" style="min-height:240px;padding:28px;">
-                  <div class="pass-top">
-                    <span>${prod.serialPrefix} · AUTHENTICATED</span>
-                    <span class="pass-chip"></span>
-                  </div>
-                  <div class="pass-mid">
-                    <div class="pass-region">${prod.regionBadge}</div>
-                    <div class="pass-name" style="font-size:1.45rem;margin-top:6px;">${prod.title}</div>
-                  </div>
-                  <div class="pass-bottom">
-                    <span>SLA: ${prod.sla}</span>
-                    <span>D&J STUDIO VERIFIED</span>
-                  </div>
-                </div>
+        <!-- 1. Compact Horizontal Showcase: Left 3D Interactive Card + Right Core Info -->
+        <section class="fusion-showcase">
+          <div class="fusion-stage-wrap">
+            <div class="fusion-breathe">
+              <div class="fusion-deck-slot" id="fusion-deck-slot">
+                <div class="fusion-deck-underlay"></div>
+                ${buildFusion3DCardHTML(prod, sku, state.selectedSkuIndex, state._dealAnim)}
               </div>
-
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
-                <div style="padding:12px 14px;border-radius:10px;background:var(--bg-subtle);">
-                  <div style="font-size:0.74rem;color:var(--ink-muted)">交付标准</div>
-                  <div style="font-size:0.86rem;font-weight:700;margin-top:2px;">${prod.deliveryLabel}</div>
-                </div>
-                <div style="padding:12px 14px;border-radius:10px;background:var(--bg-subtle);">
-                  <div style="font-size:0.74rem;color:var(--ink-muted)">履约时效</div>
-                  <div style="font-size:0.86rem;font-weight:700;margin-top:2px;">${prod.sla}</div>
-                </div>
-              </div>
-
-              ${prod.slug === "gpt-plus" ? `
-                <div style="margin-top:14px;padding:13px 16px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                  <span style="font-size:0.82rem;color:var(--accent);font-weight:600;">不确定账号是否享有 50% 首月半价资格？</span>
-                  <button type="button" class="btn btn-primary btn-sm" id="detail-precheck-btn">免费预检账号</button>
-                </div>
-              ` : ""}
+            </div>
+            <div class="fusion-float-pill">
+              <span style="width:16px;height:16px;border-radius:50%;background:#10b981;color:#fff;display:grid;place-items:center;font-size:10px;">✓</span>
+              <span>付款秒发卡密 · 同步发邮箱</span>
             </div>
           </div>
 
-          <!-- Right: SKU Configuration & Purchase Panel -->
-          <div class="surface-card" style="padding:30px;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;flex-direction:column;gap:11px;min-width:0;">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <span class="tag tag-emerald">${prod.categoryLabel}</span>
-              <span class="tag ${sku.stock <= 5 ? 'tag-gold' : 'tag-neutral'}">当前规格余量 ${sku.stock} 件</span>
-              ${prod.guestAllowed ? `<span class="tag tag-neutral">支持游客免登录下单</span>` : `<span class="tag tag-gold">需会员登录下单</span>`}
+              <span class="tag tag-neutral">⚡ ${prod.sla}</span>
+              ${prod.guestAllowed ? `<span class="tag tag-neutral">免注册邮箱直购</span>` : `<span class="tag tag-gold">需登录会员下单</span>`}
             </div>
 
-            <h1 style="font-size:1.55rem;font-weight:800;letter-spacing:-0.025em;line-height:1.28;margin-bottom:10px;">${prod.title}</h1>
-            <p style="font-size:0.9rem;color:var(--ink-secondary);margin-bottom:22px;">${prod.summary}</p>
+            <h1 style="font-size:1.58rem;font-weight:900;letter-spacing:-0.02em;line-height:1.28;">${prod.title}</h1>
+            <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.65;">
+              ${prod.summary} 鼠标移到左侧会员卡可体验 3D 金属光感折射${isMulti ? "，点击下方不同套餐规格卡片可触发抽牌换卡动效" : ""}。
+            </p>
 
-            <div style="padding:16px 20px;border-radius:var(--radius-md);background:var(--bg-subtle);display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--border-subtle);">
               <div>
-                <span style="font-size:0.76rem;color:var(--ink-muted);display:block;">当前选定规格单价</span>
-                <span class="mono tabular" style="font-size:1.85rem;font-weight:800;color:var(--ink-primary);">${formatPrice(sku.price)}</span>
-                <span class="mono" style="font-size:0.85rem;color:var(--ink-muted);"> ${prod.currency}</span>
+                <span class="mono tabular" style="font-size:2.05rem;font-weight:900;color:var(--accent);">¥${formatPrice(sku.price)}</span>
                 <span class="price-orig">¥${formatPrice(prod.origPrice)}</span>
               </div>
-              <span style="font-size:0.78rem;color:var(--accent);font-weight:600;">✓ C/B 同价 · 无隐藏溢价</span>
-            </div>
-
-            <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">选择交付规格</div>
-            <div class="sku-grid">
-              ${prod.skus.map((s, idx) => `
-                <button type="button" class="sku-option ${idx === state.selectedSkuIndex ? 'active' : ''}" data-select-sku="${idx}">
-                  <div style="font-weight:700;font-size:0.86rem;margin-bottom:3px;">${s.name}</div>
-                  <div style="font-size:0.76rem;color:var(--ink-muted);margin-bottom:6px;">${s.desc}</div>
-                  <div style="display:flex;justify-content:space-between;font-size:0.78rem;" class="mono">
-                    <strong>¥${formatPrice(s.price)}</strong>
-                    <span style="color:var(--ink-muted)">剩 ${s.stock} 件</span>
-                  </div>
-                </button>
-              `).join("")}
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">购买数量</div>
-                <div class="qty-stepper">
-                  <button type="button" id="detail-qty-minus" aria-label="减少数量">−</button>
-                  <span>${state.detailQty}</span>
-                  <button type="button" id="detail-qty-plus" aria-label="增加数量">+</button>
-                </div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:0.76rem;color:var(--ink-muted)">预计小计</div>
-                <div class="mono" style="font-size:1.2rem;font-weight:700;">¥${formatPrice(sku.price * state.detailQty)}</div>
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:12px;">
-              <button type="button" class="btn btn-primary btn-lg" id="detail-buy-now">
-                <span>⚡ 立即购买并锁单</span>
-              </button>
-              <button type="button" class="btn btn-secondary btn-lg" id="detail-add-cart">
-                <span>加入购物车</span>
-              </button>
-            </div>
-
-            <div style="margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--bg-subtle);font-size:0.8rem;color:var(--ink-secondary);">
-              ${prod.deliveryType === "auto"
-                ? "⚡ 本规格已接入 24h 自动发卡池，支付回调确认后秒级弹出卡密凭证。"
-                : "🛡️ 本规格由人工专员为您一对一核验处理，处理进度与结果实时同步至订单页与邮箱。"}
+              ${prod.slug === "gpt-plus"
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="detail-precheck-btn">🔍 免费预检账号半价资格</button>`
+                : `<span style="font-size:0.78rem;color:var(--ink-muted);">✨ 实时联动上游充值站库存</span>`
+              }
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Bottom Detail Steps & Policy Tabs -->
-        <div class="surface-card">
-          <div style="display:flex;gap:8px;border-bottom:1px solid var(--border-subtle);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;">
-            <button type="button" class="pill-btn ${state.detailTab === 'guide' ? 'active' : ''}" data-detail-tab="guide">使用流程与说明</button>
-            <button type="button" class="pill-btn ${state.detailTab === 'faq' ? 'active' : ''}" data-detail-tab="faq">常见问题解答</button>
-            <button type="button" class="pill-btn ${state.detailTab === 'policy' ? 'active' : ''}" data-detail-tab="policy">风控与售后规则</button>
+        <!-- 2. Independent Multi-SKU Cards Grid (Auto-hidden for single-SKU products!) -->
+        ${isMulti ? `
+          <section style="margin-bottom:22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+              <strong style="font-size:0.96rem;">📦 选择套餐规格</strong>
+              <span style="font-size:0.78rem;color:var(--ink-muted);">每个套餐独立库存实时计价，点选即可切换 3D 会员卡</span>
+            </div>
+            <div class="fusion-sku-cards">
+              ${prod.skus.map((s, idx) => {
+                const sel = idx === state.selectedSkuIndex;
+                return `
+                  <button type="button" class="fusion-sku-card ${sel ? 'is-selected' : ''}" data-select-sku="${idx}">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <span class="fsc-badge">${badgeLabels[idx] || "现货规格"}</span>
+                        <span class="fsc-radio">✓</span>
+                      </div>
+                      <div style="font-size:0.96rem;font-weight:800;color:var(--ink-primary);">${s.name}</div>
+                      <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:3px;line-height:1.45;">${s.desc}</div>
+                    </div>
+                    <div>
+                      <div class="mono" style="margin-top:4px;">
+                        <span style="font-size:0.88rem;font-weight:800;color:var(--accent);">¥</span>
+                        <span style="font-size:1.45rem;font-weight:900;color:var(--accent);">${formatPrice(s.price)}</span>
+                      </div>
+                      <div style="padding-top:10px;margin-top:8px;border-top:1px dashed var(--border-subtle);display:flex;justify-content:space-between;font-size:0.74rem;color:var(--ink-muted);">
+                        <span style="color:var(--accent);font-weight:700;">● 库存 ${s.stock} 件</span>
+                        <span>⚡ 自动发卡</span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        ` : ""}
+
+        <!-- 3. Rich Long Article & Usage Guide Card -->
+        <article class="surface-card" style="padding:28px 32px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--border-subtle);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:1.1rem;">📖</span>
+              <h2 style="font-size:1.06rem;font-weight:800;">商品详细介绍与使用说明</h2>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="pill-btn ${state.detailTab === 'guide' ? 'active' : ''}" style="padding:5px 12px;font-size:0.78rem;" data-detail-tab="guide">图文激活步骤</button>
+              <button type="button" class="pill-btn ${state.detailTab === 'faq' ? 'active' : ''}" style="padding:5px 12px;font-size:0.78rem;" data-detail-tab="faq">常见问题</button>
+              <button type="button" class="pill-btn ${state.detailTab === 'policy' ? 'active' : ''}" style="padding:5px 12px;font-size:0.78rem;" data-detail-tab="policy">售后规则</button>
+            </div>
           </div>
 
           ${state.detailTab === "guide" ? `
-            <div class="guide-steps">
-              ${prod.steps.map((st, i) => `
-                <div class="guide-step-item">
-                  <span class="step-num">0${i + 1}</span>
-                  <div>
-                    <strong style="font-size:0.92rem;display:block;margin-bottom:4px;">${st.title}</strong>
-                    <p style="font-size:0.84rem;color:var(--ink-secondary);line-height:1.6;">${st.text}</p>
+            <div class="fusion-rich-doc">
+              <div style="padding:13px 16px;border-radius:12px;background:var(--accent-soft);color:var(--ink-primary);font-size:0.85rem;line-height:1.7;margin-bottom:18px;">
+                <strong>📌 购买前必读提示：</strong>本商品为 7×24 小时全自动发货虚拟卡密。付款成功后页面将<strong>立即弹出专属 CDK 票据</strong>，同时系统会自动发送一份备份邮件至您的下单邮箱！
+              </div>
+              <h3>一、商品交付规格与保障对照表</h3>
+              <table>
+                <thead><tr><th>项目</th><th>详细说明</th><th>履约与售后保障</th></tr></thead>
+                <tbody>
+                  <tr><td>发货形式</td><td>付款即发「专属兑换码 (CDK) + 一键跳转自助充值台入口」</td><td>7×24 小时现开秒发</td></tr>
+                  <tr><td>账号安全</td><td>全程零密码接触，仅使用官方临时 Session 或核验链接开通</td><td>老账号历史对话 100% 保留</td></tr>
+                  <tr><td>质保承诺</td><td>订阅有效期内全程质保；若兑换预检不符资格自动拦截不吞码</td><td>凭订单号随时自助回查</td></tr>
+                </tbody>
+              </table>
+              <h3>二、新手三步完成开通（全程约 2 分钟）</h3>
+              <div class="guide-steps" style="margin-top:12px;">
+                ${prod.steps.map((st, i) => `
+                  <div class="guide-step-item">
+                    <span class="step-num">0${i + 1}</span>
+                    <div>
+                      <strong style="font-size:0.9rem;display:block;margin-bottom:4px;">${st.title}</strong>
+                      <p style="font-size:0.83rem;color:var(--ink-secondary);line-height:1.6;">${st.text}</p>
+                    </div>
                   </div>
-                </div>
-              `).join("")}
+                `).join("")}
+              </div>
             </div>
           ` : state.detailTab === "faq" ? `
-            <div style="display:grid;gap:14px;">
-              <div style="padding:14px 16px;border-radius:10px;background:var(--bg-subtle);">
-                <strong>Q：游客下单忘记保存卡密怎么办？</strong>
-                <p style="font-size:0.85rem;color:var(--ink-secondary);margin-top:4px;">点击顶部导航「游客查单」，输入下单时填写的邮箱与查单密码即可随时找回历史 CDK 卡密。</p>
+            <div style="display:grid;gap:12px;">
+              <div style="padding:14px 16px;border-radius:12px;background:var(--bg-subtle);">
+                <strong>Q：不小心关掉了付款成功页面去哪找回卡密？</strong>
+                <p style="font-size:0.85rem;color:var(--ink-secondary);margin-top:4px;">点击顶部导航「游客查单」，输入下单邮箱即可随时提取完整 CDK，同时下单邮箱收件箱也会收到备份信。</p>
               </div>
-              <div style="padding:14px 16px;border-radius:10px;background:var(--bg-subtle);">
-                <strong>Q：支持批量采购或 API 对接吗？</strong>
-                <p style="font-size:0.85rem;color:var(--ink-secondary);margin-top:4px;">支持！前往「分销后台」申请成为合作伙伴即可享受 88 折拿货价与独立域名小店部署。</p>
+              <div style="padding:14px 16px;border-radius:12px;background:var(--bg-subtle);">
+                <strong>Q：往下滚动看长教程时，购买按钮在哪？</strong>
+                <p style="font-size:0.85rem;color:var(--ink-secondary);margin-top:4px;">看屏幕正下方的常驻悬浮毛玻璃结账栏——无论滚动到哪里，随时可调数量一键购买！</p>
               </div>
             </div>
           ` : `
-            <div style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.75;">
-              <p>• 为防范恶意套现与资金中转风险，本站支付宝通道不支持主观无理由退款（未交付或卡密异常除外）。</p>
-              <p>• 数字卡密一经展示/核销即视为完成交付；如遇官方通道波动导致代充失败，全额原路退回。</p>
+            <div style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.78;">
+              <p>• 虚拟卡密商品付款后即刻现开签发，展示后不支持主观无理由退换；如遇卡密异常或上游无法开通，100% 包退换。</p>
+              <p>• 支持批量分销合作：前往「分销后台」可申请 88 折拿货与独立子域名发卡小店。</p>
             </div>
           `}
+        </article>
+
+        <!-- 4. Persistent Frosted-Glass Floating Checkout Dock -->
+        <div class="fusion-floating-dock">
+          <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+            <div style="min-width:0;">
+              <div style="font-size:0.75rem;color:var(--ink-secondary);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                已选：${isMulti ? sku.name : prod.shortTitle}
+              </div>
+              <div class="mono tabular" style="font-size:1.5rem;font-weight:900;color:var(--accent);line-height:1.15;">¥${total}</div>
+            </div>
+            <span class="tag tag-emerald" style="display:inline-flex;">✉️ 页面秒弹卡密 + 邮箱备份</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <div class="qty-stepper" style="height:40px;">
+              <button type="button" id="detail-qty-minus" aria-label="减少数量">−</button>
+              <span>${state.detailQty}</span>
+              <button type="button" id="detail-qty-plus" aria-label="增加数量">+</button>
+            </div>
+            <button type="button" class="btn btn-secondary" style="height:42px;" id="detail-add-cart">加入购物袋</button>
+            <button type="button" class="btn btn-primary" style="height:42px;padding:0 24px;font-weight:800;" id="detail-buy-now">
+              ⚡ 立即购买
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -2019,10 +2130,59 @@
       return;
     }
 
+    const viewModeBtn = e.target.closest("[data-view-mode]");
+    if (viewModeBtn) {
+      state.catalogViewMode = viewModeBtn.getAttribute("data-view-mode");
+      renderStage();
+      return;
+    }
+
+    if (e.target.closest("#open-shop-ann-btn")) {
+      openOverlay("ann-modal");
+      return;
+    }
+
+    const switchDetailProd = e.target.closest("[data-switch-detail-prod]");
+    if (switchDetailProd) {
+      const nextSlug = switchDetailProd.getAttribute("data-switch-detail-prod");
+      if (nextSlug !== state.selectedProductSlug) {
+        const oldCard = document.querySelector("#fusion-deck-slot .fusion-3d-card");
+        const ghost = oldCard ? oldCard.cloneNode(true) : null;
+        state.selectedProductSlug = nextSlug;
+        state.selectedSkuIndex = 0;
+        state.detailQty = 1;
+        state._dealAnim = true;
+        renderStage();
+        state._dealAnim = false;
+        const slot = document.getElementById("fusion-deck-slot");
+        if (slot && ghost) {
+          ghost.classList.remove("fusion-deal-in", "is-tracking");
+          ghost.classList.add("fusion-deal-out");
+          slot.appendChild(ghost);
+          setTimeout(() => ghost.remove(), 540);
+        }
+      }
+      return;
+    }
+
     const skuBtn = e.target.closest("[data-select-sku]");
     if (skuBtn) {
-      state.selectedSkuIndex = Number(skuBtn.getAttribute("data-select-sku"));
-      renderStage();
+      const nextIdx = Number(skuBtn.getAttribute("data-select-sku"));
+      if (nextIdx !== state.selectedSkuIndex) {
+        const oldCard = document.querySelector("#fusion-deck-slot .fusion-3d-card");
+        const ghost = oldCard ? oldCard.cloneNode(true) : null;
+        state.selectedSkuIndex = nextIdx;
+        state._dealAnim = true;
+        renderStage();
+        state._dealAnim = false;
+        const slot = document.getElementById("fusion-deck-slot");
+        if (slot && ghost) {
+          ghost.classList.remove("fusion-deal-in", "is-tracking");
+          ghost.classList.add("fusion-deal-out");
+          slot.appendChild(ghost);
+          setTimeout(() => ghost.remove(), 540);
+        }
+      }
       return;
     }
 
@@ -2328,6 +2488,30 @@
       }
       toast("演示登录成功：已通过防撞库校验，欢迎进入会员中心");
       navigate("me");
+    }
+  });
+
+  document.addEventListener("mousemove", e => {
+    const card = e.target.closest(".fusion-3d-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    card.classList.add("is-tracking");
+    card.style.setProperty("--mx", ((x - 0.5) * 2).toFixed(3));
+    card.style.setProperty("--my", ((y - 0.5) * 2).toFixed(3));
+    card.style.setProperty("--sc", "1.032");
+    card.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+  });
+
+  document.addEventListener("mouseout", e => {
+    const card = e.target.closest(".fusion-3d-card");
+    if (card && !card.contains(e.relatedTarget)) {
+      card.classList.remove("is-tracking");
+      card.style.setProperty("--mx", "0");
+      card.style.setProperty("--my", "0");
+      card.style.setProperty("--sc", "1");
     }
   });
 

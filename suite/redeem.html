@@ -3,472 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>自助充值站前台（NodeClub 同系高定皮肤 · 完整保留跳转取 Token 与 F12 教程）</title>
+  <meta name="referrer" content="no-referrer" />
+  <title>自助充值工作台 — 完整复刻真实业务链路 · 全新 SaaS 分栏 UI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nc/tokens.css" />
-  <link rel="stylesheet" href="nc/animations.css" />
   <script src="shared.js"></script>
   <script src="icons.js"></script>
   <style>
-    /* ===== 与 NodeClub 卡网商城 100% 同系的高定顶部导航与页面样式（无左悬浮栏、无珊瑚红） ===== */
-    body { font-family: var(--font-sans); background: var(--bg-canvas); color: var(--ink-primary); margin: 0; }
-    a { color: inherit; text-decoration: none; }
+    /* =====================================================================
+       全新 SaaS 现代分栏工作台 UI（与原站左悬浮毛玻璃栏/衬线体/下划线/铜卡完全区分）
+       但 100% 保留原充值站全部 5 大模块、4 步流程、跳转取 Token、F12/SheerID 图解与 7 条 FAQ
+       ===================================================================== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(640px 320px at 50% -80px, var(--primary-soft), transparent 72%),
+        var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
     [hidden] { display: none !important; }
     .ic { vertical-align: middle; flex-shrink: 0; }
-    .mono { font-family: var(--font-mono); }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 
-    .site-header {
-      position: sticky; top: 0; z-index: 90; height: 68px;
-      background: var(--bg-elevated); backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    /* Top SaaS Workbench Navbar */
+    .wb-topbar {
+      position: sticky; top: 0; z-index: 60;
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
     }
-    .header-inner {
-      max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 100%;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    .wb-topbar-inner {
+      max-width: 1160px; margin: 0 auto; padding: 10px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
-    .brand-mark {
-      width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
-      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
+    .wb-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; color: inherit; }
+    .wb-logo {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: -0.02em;
     }
-    .brand-sub {
-      font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em;
-      padding: 2px 7px; border-radius: 99px; background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle); color: var(--ink-muted);
+    [data-theme="dark"] .wb-logo { color: #0b120f; }
+    .wb-brand-name { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .wb-status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
     }
-    .top-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
-    .top-nav button {
+    .wb-status-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); display: inline-block; }
+
+    /* Segmented 5-Tool Switcher */
+    .wb-seg {
+      display: inline-flex; align-items: center; gap: 3px; padding: 4px;
+      border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+      overflow-x: auto; max-width: 100%;
+    }
+    .wb-seg button {
       border: 0; background: transparent; color: var(--ink-secondary);
-      padding: 7px 13px; border-radius: 999px; font: 600 0.85rem var(--font-sans);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.18s;
+      padding: 7px 13px; border-radius: 9px; font: 600 13px inherit;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: all 0.16s;
     }
-    .top-nav button:hover { background: var(--bg-subtle); color: var(--ink-primary); }
-    .top-nav button.on { background: var(--ink-primary); color: var(--bg-canvas); }
-
-    .head-right { display: flex; align-items: center; gap: 8px; }
-    .shop-back-btn {
-      height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-default);
-      background: var(--bg-surface); color: var(--ink-primary); font: 600 0.8rem var(--font-sans);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .shop-back-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .icon-circle {
-      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-default);
-      background: var(--bg-surface); color: var(--ink-primary); display: grid; place-items: center; cursor: pointer;
+    .wb-seg button:hover { color: var(--ink-primary); }
+    .wb-seg button.on {
+      background: var(--bg-surface); color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--border-subtle);
     }
 
-    .shell { max-width: 1140px; margin: 0 auto; padding: 26px 24px 80px; }
-    .banner {
-      padding: 12px 18px; border-radius: 12px; background: var(--gold-soft); color: var(--gold);
-      font-size: 0.86rem; font-weight: 600; margin-bottom: 18px;
+    .wb-actions { display: flex; align-items: center; gap: 8px; }
+    .wb-ghost-pill {
+      height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-default);
+      background: var(--bg-surface); color: var(--ink-primary); font: 600 12.5px inherit;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
+    .wb-ghost-pill:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* 顶部步骤胶囊条 */
-    .stepper {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 12px 16px; border-radius: 16px; background: var(--bg-surface);
-      border: 1px solid var(--border-subtle); box-shadow: var(--shadow-xs); margin-bottom: 28px;
+    /* Container & Connected Step Pipeline */
+    .wb-container { max-width: 1120px; margin: 0 auto; padding: 24px 22px 72px; }
+    .maint-banner {
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 18px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #b45309; font-size: 13.5px; font-weight: 600;
     }
-    .stepper button {
-      border: 0; background: transparent; color: var(--ink-muted);
-      padding: 6px 12px; border-radius: 999px; font: 600 0.84rem var(--font-sans);
-      display: inline-flex; align-items: center; gap: 8px; cursor: default;
-    }
-    .stepper button.go { cursor: pointer; }
-    .stepper button.go:hover { color: var(--ink-primary); background: var(--bg-subtle); }
-    .stepper .sn {
-      width: 24px; height: 24px; border-radius: 50%; background: var(--bg-subtle);
-      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; display: grid; place-items: center;
-    }
-    .stepper button.on { color: var(--ink-primary); background: var(--bg-subtle); }
-    .stepper button.on .sn { background: var(--primary); color: #fff; }
-    .stepper button.done { color: var(--primary); }
-    .stepper button.done .sn { background: var(--primary-soft); color: var(--primary); }
+    [data-theme="dark"] .maint-banner { color: #fbbf24; }
 
-    /* Hero 与 NodeClub 同款 3D 烫金凭证卡 */
-    .hero {
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
+    .wb-pipeline {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin-bottom: 22px;
+    }
+    .wb-step {
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+      border-radius: 13px; border: 1px solid var(--border-subtle); background: var(--bg-surface);
+      color: var(--ink-muted); font: 600 13px inherit; text-align: left; cursor: default; transition: all 0.16s;
+    }
+    .wb-step.go { cursor: pointer; }
+    .wb-step.go:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .wb-step .sn {
+      width: 24px; height: 24px; border-radius: 7px; background: var(--bg-subtle);
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .wb-step.on { border-color: var(--primary); background: var(--bg-surface); color: var(--ink-primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .wb-step.on .sn { background: var(--primary); color: #fff; }
+    [data-theme="dark"] .wb-step.on .sn { color: #0c1410; }
+    .wb-step.done { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, var(--border-subtle)); }
+    .wb-step.done .sn { background: var(--primary-soft); color: var(--primary); }
+
+    /* Cards & Split Panels */
+    .wb-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 24px; padding: 36px 38px; box-shadow: var(--shadow-sm); margin-bottom: 24px;
+      border-radius: 18px; padding: 26px 28px; box-shadow: 0 8px 24px rgba(15, 23, 20, 0.04);
     }
-    .hero h1 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin: 0 0 12px; }
-    .hero p { font-size: 0.95rem; color: var(--ink-secondary); line-height: 1.68; margin: 0; }
+    .wb-split-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 20px; align-items: stretch; }
+    .wb-two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 
-    .voucher-pass {
-      position: relative; border-radius: 18px; padding: 22px 24px; color: #F7F5EE;
-      background: linear-gradient(135deg, #103B2F 0%, #165B46 52%, #0D2E24 100%);
-      min-height: 182px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 18px 36px -12px rgba(14, 22, 18, 0.34); overflow: hidden;
-      transition: transform 0.25s var(--ease-spring);
+    .wb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    .wb-eyebrow { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
+    .wb-head h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .wb-head p { margin: 5px 0 0; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.6; }
+    .wb-step-badge {
+      padding: 5px 11px; border-radius: 9px; background: var(--primary-soft); color: var(--primary);
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800; flex-shrink: 0;
     }
-    [data-palette="cobalt"] .voucher-pass { background: linear-gradient(135deg, #0F2557 0%, #1D4ED8 54%, #0B193B 100%); }
-    [data-palette="celadon"] .voucher-pass { background: linear-gradient(135deg, #0D3834 0%, #0F766E 54%, #082522 100%); }
-    [data-palette="bronze"] .voucher-pass { background: linear-gradient(135deg, #3E240C 0%, #7C4A1E 54%, #281607 100%); }
-    .voucher-pass::before {
-      content: ""; position: absolute; right: -36px; bottom: -46px; width: 180px; height: 180px;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: inset 0 0 0 18px rgba(255,255,255,0.03), inset 0 0 0 36px rgba(255,255,255,0.03);
-    }
-    .vp-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em; opacity: 0.88; }
-    .vp-chip { width: 32px; height: 23px; border-radius: 5px; background: linear-gradient(135deg, #E8CA88, #B89047); }
-    .vp-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; margin: 14px 0 4px; }
-    .vp-sub { font-family: var(--font-mono); font-size: 0.78rem; opacity: 0.75; }
-    .vp-foot { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14); font-family: var(--font-mono); font-size: 0.76rem; }
 
-    /* 兑换输入区与通用卡片 */
-    .redeem-grid {
-      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px; align-items: start;
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: 22px; padding: 30px 32px; box-shadow: var(--shadow-xs);
-    }
-    .flabel { display: block; font-size: 0.84rem; font-weight: 700; color: var(--ink-primary); margin-bottom: 8px; }
-    .uline { position: relative; display: flex; align-items: center; }
-    .uline input {
-      width: 100%; height: 54px; padding: 0 46px 0 16px; border-radius: 13px;
+    /* Inputs & Buttons */
+    .flabel { display: block; font-size: 13px; font-weight: 700; color: var(--ink-primary); margin-bottom: 8px; }
+    .cdk-box { position: relative; display: flex; align-items: center; }
+    .cdk-box input, .totp-input {
+      width: 100%; height: 50px; padding: 0 46px 0 15px; border-radius: 12px;
       border: 1.5px solid var(--border-default); background: var(--bg-subtle); color: var(--ink-primary);
-      font: 700 1.06rem var(--font-mono); letter-spacing: 0.03em; outline: none; transition: all 0.18s;
+      font: 700 16px "JetBrains Mono", monospace; letter-spacing: 0.03em; outline: none; transition: all 0.16s;
     }
-    .uline input:focus { border-color: var(--primary); background: var(--bg-surface); box-shadow: 0 0 0 3.5px var(--primary-soft); }
-    .uline .eye {
-      position: absolute; right: 10px; width: 34px; height: 34px; border-radius: 8px;
+    .cdk-box input:focus, .totp-input:focus, .paste:focus {
+      border-color: var(--primary); background: var(--bg-surface); box-shadow: 0 0 0 3.5px var(--primary-soft);
+    }
+    .eye-btn {
+      position: absolute; right: 8px; width: 34px; height: 34px; border-radius: 8px;
       border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; display: grid; place-items: center;
     }
-    .demo-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; align-items: center; font-size: 0.78rem; color: var(--ink-muted); }
+    .eye-btn:hover { color: var(--primary); background: var(--bg-surface); }
+
+    .demo-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; font-size: 12px; color: var(--ink-muted); }
     .dchip {
-      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-default);
-      background: var(--bg-surface); color: var(--ink-secondary); font: 600 0.76rem var(--font-mono); cursor: pointer;
+      padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-default);
+      background: var(--bg-surface); color: var(--ink-secondary); font: 600 11.5px "JetBrains Mono", monospace; cursor: pointer;
     }
-    .dchip:hover { border-color: var(--primary); color: var(--primary); }
+    .dchip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
 
-    .plan-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: stretch; margin-top: 16px; }
-    .plan-reveal {
-      padding: 12px 16px; border-radius: 13px; background: var(--bg-subtle); border: 1px solid var(--border-subtle);
-      display: flex; flex-direction: column; justify-content: center;
+    .plan-banner {
+      margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+      border: 1px dashed var(--border-strong); background: var(--bg-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .plan-reveal span { font-size: 0.74rem; color: var(--ink-muted); }
-    .plan-reveal strong { font-size: 0.94rem; margin-top: 2px; }
-    .plan-reveal.ready { background: var(--primary-soft); border-color: var(--primary); }
-    .plan-reveal.ready strong { color: var(--primary); }
-    .ok-tip { font-size: 0.74rem; color: var(--primary); font-weight: 600; }
+    .plan-banner.ready { border-style: solid; border-color: var(--primary); background: var(--primary-soft); }
+    .plan-banner.bad { border-style: solid; border-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+    .plan-banner small { display: block; font-size: 11.5px; color: var(--ink-muted); font-weight: 600; }
+    .plan-banner strong { display: block; font-size: 15.5px; font-weight: 800; margin-top: 2px; }
+    .plan-banner.ready strong { color: var(--primary); }
+    .plan-banner.bad strong { color: #dc2626; }
 
-    .primary {
-      height: 50px; padding: 0 22px; border-radius: 13px; border: 0;
-      background: var(--primary); color: #fff; font: 600 0.92rem var(--font-sans);
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.16s, opacity 0.16s, background-color 0.16s; white-space: nowrap;
+    .btn-pri {
+      height: 46px; padding: 0 20px; border-radius: 11px; border: 0;
+      background: var(--primary); color: #fff; font: 700 14px inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer; white-space: nowrap; transition: transform 0.15s, opacity 0.15s;
     }
-    [data-theme="dark"] .primary { color: #0D1411; }
-    .primary:hover:not(:disabled) { background: var(--primary-2); transform: translateY(-1px); }
-    .primary:disabled { opacity: 0.42; cursor: not-allowed; }
-    .primary.sm { height: 40px; padding: 0 16px; font-size: 0.84rem; border-radius: 10px; }
+    [data-theme="dark"] .btn-pri { color: #0c1310; }
+    .btn-pri:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
+    .btn-pri:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-pri.sm { height: 38px; padding: 0 14px; font-size: 13px; border-radius: 9px; }
 
-    .ghost-btn, .btn-soft {
-      height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border-default);
-      background: var(--bg-surface); color: var(--ink-primary); font: 600 0.84rem var(--font-sans);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    .btn-sec {
+      height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border-default);
+      background: var(--bg-surface); color: var(--ink-primary); font: 600 13px inherit;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
     }
-    .ghost-btn:hover, .btn-soft:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sec:hover { border-color: var(--primary); color: var(--primary); }
 
-    .under-note { font-size: 0.82rem; color: var(--ink-muted); margin: 12px 0 6px; }
-    .safe { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-muted); margin-top: 8px; }
-    .side-note { border-left: 1px solid var(--border-subtle); padding-left: 24px; color: var(--ink-secondary); font-size: 0.86rem; line-height: 1.75; }
-    .side-note ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+    /* Right-side Modern Receipt / Safeguard Panel (replaces old tilted bronze credit card) */
+    .receipt-panel {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px;
+      padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      position: relative; overflow: hidden;
+    }
+    .receipt-strip {
+      padding: 14px 16px; border-radius: 13px; background: var(--bg-subtle); border: 1px solid var(--border-default);
+    }
+    .receipt-kv { display: grid; gap: 8px; font-size: 12.5px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-default); }
+    .receipt-kv div { display: flex; justify-content: space-between; gap: 8px; }
+    .receipt-kv span:first-child { color: var(--ink-muted); }
+    .safeguard-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font-size: 12.5px; color: var(--ink-secondary); line-height: 1.55; }
+    .safeguard-list li { display: flex; align-items: flex-start; gap: 8px; }
+    .safeguard-list i {
+      width: 18px; height: 18px; border-radius: 5px; background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+    }
 
-    .faq { margin-top: 36px; display: grid; grid-template-columns: 280px 1fr; gap: 28px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 28px 32px; }
-    .eyebrow { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
-    details { border-bottom: 1px solid var(--border-subtle); padding: 13px 0; }
-    details summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; list-style: none; display: flex; justify-content: space-between; }
-    details summary::-webkit-details-marker { display: none; }
-    details summary::after { content: "+"; color: var(--primary); font-weight: 700; }
-    details[open] summary::after { content: "–"; }
-    details p { margin: 8px 0 0; font-size: 0.86rem; color: var(--ink-secondary); line-height: 1.68; }
+    /* FAQ Bento Grid (7 real Q&As) */
+    .faq-section { margin-top: 22px; }
+    .faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .faq-item {
+      border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface);
+      padding: 13px 16px; transition: border-color 0.15s;
+    }
+    .faq-item[open] { border-color: var(--primary); }
+    .faq-item summary { font-weight: 700; font-size: 13.5px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: var(--primary); font-weight: 800; font-size: 16px; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p { margin: 9px 0 0; font-size: 12.8px; color: var(--ink-secondary); line-height: 1.7; }
 
-    /* Step 2: 获取并验证 Token（含醒目跳转链接按钮与一步一图教程） */
-    .ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
-    .ph h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; margin: 2px 0 6px; }
-    .ph p { font-size: 0.9rem; color: var(--ink-secondary); margin: 0; }
-    .big-no { font-family: var(--font-mono); font-size: 2.4rem; font-weight: 800; color: var(--border-strong); line-height: 1; }
+    /* Alerts & Rules */
+    .msg { display: flex; align-items: flex-start; gap: 8px; padding: 11px 14px; border-radius: 10px; font-size: 13px; line-height: 1.55; margin-top: 12px; }
+    .msg.ok { background: rgba(16, 185, 129, 0.12); color: #059669; }
+    .msg.warn { background: rgba(245, 158, 11, 0.13); color: #b45309; }
+    .msg.err { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+    .msg.info { background: var(--primary-soft); color: var(--primary); }
+    [data-theme="dark"] .msg.ok { color: #34d399; }
+    [data-theme="dark"] .msg.warn { color: #fbbf24; }
+    [data-theme="dark"] .msg.err { color: #f87171; }
 
-    .two-col { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 26px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 30px 32px; }
-    .paste-wrap { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 28px 30px; margin-top: 20px; }
-    .steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-    .steps-list li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--bg-subtle); }
-    .steps-list li > span { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
-    .steps-list strong { display: block; font-size: 0.92rem; margin-bottom: 3px; }
-    .steps-list p { margin: 0; font-size: 0.83rem; color: var(--ink-secondary); line-height: 1.6; }
+    .rules-box {
+      padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.07); margin-bottom: 18px; display: grid; gap: 10px;
+    }
+    .rules-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #b45309; }
+    [data-theme="dark"] .rules-head { color: #fbbf24; }
+    .rule-row { display: flex; gap: 10px; font-size: 12.8px; line-height: 1.55; }
+    .rule-no { width: 20px; height: 20px; border-radius: 50%; background: rgba(245,158,11,0.22); color: #b45309; display: grid; place-items: center; font-weight: 800; font-size: 11px; flex-shrink: 0; margin-top: 2px; }
+    .rule-ack { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .rule-ack input { margin-top: 3px; accent-color: var(--primary); }
+
+    /* Step 2: Steps List, Paste Box & Full Illustrated DevTools / SheerID Visuals */
+    .steps-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .steps-list li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .steps-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .step-num-tag {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800;
+    }
+    .steps-list strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .steps-list p { margin: 0; font-size: 13px; color: var(--ink-secondary); line-height: 1.65; }
     .code-link {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 10px; padding: 8px 12px; border-radius: 10px;
-      background: var(--bg-surface); border: 1px solid var(--border-default);
-      font-family: var(--font-mono); font-size: 0.78rem;
+      margin-top: 9px; padding: 9px 12px; border-radius: 9px; background: var(--bg-subtle);
+      border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 12px;
     }
-    .code-link .icon-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border-subtle); background: var(--bg-subtle); cursor: pointer; display: grid; place-items: center; }
-    .foot-tip { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--ink-muted); margin-top: 14px; }
+    .code-link code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .paste-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-    .paste-head b { font-size: 1rem; display: block; }
-    .paste-head p { font-size: 0.82rem; color: var(--ink-secondary); margin: 2px 0 0; }
-    textarea.paste {
-      width: 100%; min-height: 148px; padding: 14px 16px; border-radius: 14px;
+    .paste {
+      width: 100%; min-height: 148px; margin-top: 10px; padding: 12px 14px; border-radius: 12px;
       border: 1.5px solid var(--border-default); background: var(--bg-subtle); color: var(--ink-primary);
-      font: 0.82rem/1.6 var(--font-mono); resize: vertical; outline: none;
+      font: 13px/1.6 "JetBrains Mono", monospace; resize: vertical; outline: none;
     }
-    textarea.paste:focus { border-color: var(--primary); background: var(--bg-surface); box-shadow: 0 0 0 3.5px var(--primary-soft); }
-    .paste-note { font-size: 0.79rem; color: var(--ink-muted); margin: 8px 0 12px; }
-    .act-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-
-    .detect {
-      margin-top: 16px; padding: 14px 16px; border-radius: 13px; background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.84rem;
+    .detect-bar {
+      margin-top: 14px; padding: 11px 14px; border-radius: 11px; background: var(--bg-subtle);
+      border-left: 3px solid var(--border-strong); display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .detect b { display: block; margin-bottom: 2px; }
-    .detect span { color: var(--ink-secondary); font-size: 0.8rem; }
-    .detect.ok { background: var(--success-soft); border-color: transparent; }
-    .detect.ok b { color: var(--success); }
-    .detect.bad { background: var(--danger-soft); border-color: transparent; }
-    .detect.bad b { color: var(--danger); }
-    .detect.warn { background: var(--gold-soft); border-color: transparent; }
-    .link-btn { border: 0; background: none; color: var(--primary); font: 600 0.82rem var(--font-sans); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .detect-bar b { display: block; font-size: 13px; }
+    .detect-bar span { font-size: 12px; color: var(--ink-secondary); }
+    .detect-bar.ok { border-left-color: #10b981; background: rgba(16,185,129,0.08); }
+    .detect-bar.ok b { color: #059669; }
+    .detect-bar.bad { border-left-color: #ef4444; background: rgba(239,68,68,0.08); }
+    .detect-bar.bad b { color: #dc2626; }
+    .detect-bar.warn { border-left-color: #f59e0b; background: rgba(245,158,11,0.1); }
 
-    .msg { display: flex; align-items: flex-start; gap: 9px; padding: 12px 15px; border-radius: 12px; font-size: 0.84rem; margin-top: 12px; background: var(--bg-subtle); color: var(--ink-secondary); }
-    .msg.err { background: var(--danger-soft); color: var(--danger); }
-    .msg.warn { background: var(--gold-soft); color: var(--gold); }
-    .msg.ok { background: var(--success-soft); color: var(--success); }
+    /* Illustrated 4-Step F12 Cookie Guide & SheerID Mock Browser */
+    .guide-wrap { margin-bottom: 20px; padding: 22px 24px; border-radius: 18px; background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .gsteps-grid { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .gstep-card {
+      padding: 14px; border-radius: 13px; background: var(--bg-subtle); border: 1px solid var(--border-default);
+      display: flex; flex-direction: column; gap: 8px; font-size: 12.5px;
+    }
+    .gstep-card h3 { margin: 0; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .gstep-card h3 i { width: 20px; height: 20px; border-radius: 6px; background: var(--primary); color: #fff; font-style: normal; font-size: 11px; display: grid; place-items: center; }
+    .gstep-card p { margin: 0; color: var(--ink-secondary); line-height: 1.55; }
+    .ill { border-radius: 9px; border: 1px solid var(--border-default); background: var(--bg-surface); padding: 9px; font-size: 11px; margin-top: auto; }
+    .ib-bar { display: flex; align-items: center; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle); font-family: "JetBrains Mono", monospace; font-size: 10.5px; }
+    .ib-bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+    .ib-body { padding-top: 7px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: #10b981; }
+    .kbd { display: inline-block; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--bg-subtle); font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 10.5px; }
+    .dt-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 5px; font-size: 10px; color: var(--ink-muted); }
+    .dt-tabs .hl { color: var(--primary); font-weight: 800; border-bottom: 2px solid var(--primary); }
+    .dt-tree { padding-top: 6px; display: grid; gap: 2px; font-family: "JetBrains Mono", monospace; font-size: 10px; }
+    .dt-tree .hl { background: var(--primary-soft); color: var(--primary); font-weight: 700; padding: 1px 4px; border-radius: 4px; }
+    .tb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 3px 5px; font-family: "JetBrains Mono", monospace; font-size: 10px; border-top: 1px solid var(--border-subtle); }
+    .tb-row.hl { background: var(--primary-soft); color: var(--primary); font-weight: 800; border-radius: 4px; }
 
-    /* Claude / Grok 4步 F12 图解教程卡片 */
-    .rules { border: 1.5px solid var(--gold); background: var(--gold-soft); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
-    .rules-head { display: flex; align-items: center; gap: 8px; color: var(--gold); margin-bottom: 8px; font-size: 0.92rem; }
-    .rules-head span { margin-left: auto; font-size: 0.78rem; }
-    .rule { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--border-default); font-size: 0.84rem; }
-    .rule-no { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #fff; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
-    .rule p { margin: 3px 0 0; color: var(--ink-secondary); }
-    .rule-ack { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .ill-sheerid { margin-top: 10px; border-radius: 10px; border: 1px solid var(--border-default); background: var(--bg-subtle); overflow: hidden; }
+    .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); font-size: 11px; }
+    .sh-url { font-family: "JetBrains Mono", monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--primary); }
+    .sh-tag { padding: 2px 6px; border-radius: 5px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .sh-body { padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #dc2626; font-weight: 700; }
 
-    .guide-hero { border-radius: 20px; padding: 24px; border: 1.5px solid var(--primary); background: var(--bg-surface); margin-bottom: 20px; }
-    .guide-top { text-align: center; margin-bottom: 18px; }
-    .badge-new { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700; }
-    .gsteps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .gstep { padding: 15px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
-    .gnum { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; display: grid; place-items: center; }
-    .gstep h3 { font-size: 0.92rem; margin: 0; }
-    .gstep p { margin: 0; color: var(--ink-secondary); line-height: 1.55; }
-    .gtip { padding: 7px 9px; border-radius: 8px; background: var(--gold-soft); color: var(--gold); font-size: 0.75rem; }
-    .guide-done { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--success); }
-
-    /* Step 3: 动态环形进度球与详情 */
-    .orb { position: relative; width: 132px; height: 132px; margin: 0 auto 16px; }
+    /* Step 3 Progress Ring & Steps */
+    .orb { position: relative; width: 118px; height: 118px; margin: 0 auto 14px; }
     .orb svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .orb-track { fill: none; stroke: var(--bg-muted); stroke-width: 8; }
-    .orb-bar { fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.2s; }
+    .orb-track { fill: none; stroke: var(--bg-subtle); stroke-width: 9; }
+    .orb-bar { fill: none; stroke: var(--primary); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.35s ease; }
     .orb-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-    .orb-in b { font-family: var(--font-mono); font-size: 1.25rem; }
-    .flow-now { text-align: center; font-weight: 700; margin-bottom: 18px; }
-    .flow-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-    .flow-steps li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); font-size: 0.85rem; }
-    .flow-steps li.done { background: var(--primary-soft); color: var(--primary); }
-    .flow-steps li small { display: block; color: var(--ink-muted); font-size: 0.76rem; }
-    .fs-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-surface); display: grid; place-items: center; flex-shrink: 0; }
-    .detail-card { padding: 22px; border-radius: 18px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); }
-    .kvl > div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; }
-    .kvl dt { color: var(--ink-muted); } .kvl dd { margin: 0; font-weight: 600; }
+    .orb-in b { font-family: "JetBrains Mono", monospace; font-size: 19px; }
+    .flow-steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+    .flow-steps li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--bg-subtle); font-size: 13px; }
+    .flow-steps li.done { border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); background: var(--primary-soft); }
+    .fs-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-surface); display: grid; place-items: center; color: var(--primary); flex-shrink: 0; }
+    .flow-steps small { display: block; font-size: 11.5px; color: var(--ink-secondary); }
+    .kvl { margin: 0; display: grid; }
+    .kvl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+    .kvl div:last-child { border-bottom: 0; }
+    .kvl dt { color: var(--ink-muted); }
+    .kvl dd { margin: 0; font-weight: 600; text-align: right; }
 
-    /* 查询页 / 半价 / 订阅 / 2FA */
-    .center-card { max-width: 680px; margin: 20px auto 0; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 28px 30px; box-shadow: var(--shadow-xs); }
-    .result-card { max-width: 680px; margin: 16px auto 0; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 24px 28px; }
-    .verdict { display: flex; align-items: center; gap: 14px; }
-    .status-mark { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
-    .status-mark.ok { background: var(--success-soft); color: var(--success); }
-    .status-mark.bad { background: var(--danger-soft); color: var(--danger); }
-    .lookup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 28px 30px; }
-    .res-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
-    .res-sum div { padding: 12px; border-radius: 12px; background: var(--bg-subtle); text-align: center; }
-    .res-sum b { display: block; font-size: 1.25rem; font-family: var(--font-mono); }
-    .res-sum span { font-size: 0.75rem; color: var(--ink-muted); }
-    .res-item { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.84rem; gap: 8px; flex-wrap: wrap; }
-    .totp-input { width: 100%; height: 50px; padding: 0 15px; border-radius: 12px; border: 1.5px solid var(--border-default); background: var(--bg-subtle); font: 600 0.95rem var(--font-mono); color: var(--ink-primary); }
-    .totp-stage { margin-top: 18px; padding: 20px; border-radius: 16px; background: var(--bg-subtle); border: 1px solid var(--border-default); }
-    .totp-main { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .totp-digits { font: 800 2.2rem var(--font-mono); letter-spacing: 0.12em; color: var(--primary); cursor: pointer; margin-top: 4px; }
-    .totp-bar { height: 5px; border-radius: 99px; background: var(--bg-muted); overflow: hidden; margin: 14px 0 8px; }
+    /* Lookup & TOTP */
+    .res-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .res-sum div { padding: 10px; border-radius: 10px; background: var(--bg-subtle); text-align: center; }
+    .res-sum b { display: block; font-size: 18px; font-family: "JetBrains Mono", monospace; }
+    .res-sum span { font-size: 11.5px; color: var(--ink-muted); }
+    .res-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; flex-wrap: wrap; }
+
+    .totp-stage { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border-default); }
+    .totp-digits { font-family: "JetBrains Mono", monospace; font-size: 34px; font-weight: 800; letter-spacing: 0.08em; color: var(--primary); cursor: pointer; margin-top: 4px; }
+    .totp-bar { height: 6px; border-radius: 99px; background: var(--border-subtle); margin-top: 12px; overflow: hidden; }
     .totp-bar i { display: block; height: 100%; background: var(--primary); transition: width 0.4s linear; }
-    .foot { text-align: center; color: var(--ink-muted); font-size: 0.8rem; padding: 44px 0 0; }
-    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink-primary); color: var(--bg-canvas); padding: 11px 20px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; z-index: 200; box-shadow: var(--shadow-md); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 95;
+      padding: 10px 18px; border-radius: 999px; background: var(--ink-primary); color: var(--bg-canvas);
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    }
 
     @media (max-width: 920px) {
-      .hero, .redeem-grid, .faq, .two-col, .lookup-grid, .gsteps { grid-template-columns: 1fr; }
-      .side-note { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-subtle); padding-top: 18px; }
+      .wb-split-main, .wb-two-col, .faq-grid { grid-template-columns: 1fr; }
+      .gsteps-grid { grid-template-columns: 1fr 1fr; }
+      .wb-pipeline { grid-template-columns: 1fr 1fr; }
     }
+    @media (max-width: 560px) { .gsteps-grid, .wb-pipeline { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="#upgrade" class="brand-lockup" onclick="location.hash='#upgrade'">
-        <span class="brand-mark" id="wmMark">VIP</span>
-        <span id="wmName">自助充值工坊</span>
-        <span class="brand-sub">DIRECT UPGRADE</span>
+  <header class="wb-topbar">
+    <div class="wb-topbar-inner">
+      <a class="wb-brand" href="#upgrade">
+        <span class="wb-logo" id="wbLogoMark">VIP</span>
+        <span class="wb-brand-name" id="wmName">自助充值工坊</span>
+        <span class="wb-status-pill" id="sysStatusPill"><i></i><span id="sysStatusTxt">直充引擎在线</span></span>
       </a>
 
-      <nav class="top-nav" id="topNav">
-        <button type="button" data-go="redeem" class="on"><span data-ic="clipboard"></span>卡密兑换</button>
-        <button type="button" data-go="half"><span data-ic="percent"></span>Plus 半价资格</button>
-        <button type="button" data-go="subscription"><span data-ic="badge"></span>订阅查询</button>
+      <nav class="wb-seg" id="topNav" aria-label="自助服务切换栏">
+        <button type="button" class="on" data-go="redeem"><span data-ic="clipboard"></span>卡密兑换</button>
         <button type="button" data-go="lookup"><span data-ic="search"></span>查询兑换码</button>
+        <button type="button" data-go="subscription"><span data-ic="badge"></span>订阅查询</button>
+        <button type="button" data-go="half"><span data-ic="percent"></span>Plus 半价资格</button>
         <button type="button" data-go="2fa"><span data-ic="key"></span>2FA 验证码</button>
       </nav>
 
-      <div class="head-right">
-        <button type="button" class="shop-back-btn" onclick="SUITE.jumpTo('shop')">← 返回发卡商城购卡</button>
-        <button type="button" class="icon-circle" id="themeBtn" title="切换深浅模式"></button>
+      <div class="wb-actions">
+        <button type="button" class="wb-ghost-pill" onclick="SUITE.jumpTo('shop')">← 返回发卡商城</button>
+        <button type="button" class="wb-ghost-pill" id="themeBtn" title="切换深浅外观"></button>
       </div>
     </div>
   </header>
 
-  <div class="shell">
-    <div id="maint" class="banner" hidden></div>
-    <nav class="stepper" id="stepper" aria-label="升级步骤"></nav>
+  <div class="wb-container">
+    <div id="maintBanner" class="maint-banner" hidden></div>
+    <nav class="wb-pipeline" id="stepper" aria-label="升级步骤"></nav>
     <main id="view"></main>
-    <footer class="foot">© <span id="year"></span> <span id="siteName2">自助充值工坊</span> · 兑换码即凭证，请勿泄露给他人</footer>
+    <footer style="margin-top:42px;text-align:center;font-size:12.5px;color:var(--ink-muted);">
+      © <span id="year"></span> <span id="siteName2">自助充值工坊</span> · 兑换码即唯一开通凭证，验证前请勿泄露给他人
+    </footer>
   </div>
+
   <div id="toast" class="toast" hidden></div>
 
   <script>
-    // ===== 1. 浏览器端 Mock 后端引擎（对接 SUITE 共享数据库，支持卡网与后台实时开码核验） =====
-    const PLAN_META = {
-      plus_half: { label: 'ChatGPT Plus 半价（1个月）', product: 'gpt', half: true },
-      plus: { label: 'ChatGPT Plus（1个月）', product: 'gpt', half: false },
-      pro: { label: 'ChatGPT Pro（1个月）', product: 'gpt', half: false },
-      claude_pro: { label: 'Claude Pro（1个月）', product: 'claude', half: false },
-      grok_premium_monthly: { label: 'SuperGrok 会员（1个月）', product: 'grok', half: false }
-    };
-
-    async function mockApi(path, body) {
-      const db = SUITE.loadDB();
-      await new Promise((r) => setTimeout(r, 180));
-
-      if (path === '/site') return { site_name: db.redeemName || '自助充值工坊', client_token: 'demo_tok' };
-      if (path === '/redeem/maintenance') return db.maintenance || { enabled: false };
-
-      if (path === '/redeem/preview') {
-        const code = String(body.redeem_code || '').trim().toUpperCase();
-        const hit = db.cdks.find((c) => c.code.toUpperCase() === code);
-        if (!hit) return { ok: false, message: '兑换码不存在，请核对后重试（或点上方测试卡密快速填入）。' };
-        if (hit.status !== 'unused') return { ok: false, message: `该兑换码当前状态为「${hit.status === 'redeemed' ? '已兑换' : '不可用'}」。` };
-        const m = PLAN_META[hit.plan] || PLAN_META.plus;
-        return { ok: true, plan: hit.plan, plan_label: m.label, product: m.product };
-      }
-
-      if (path === '/recharge/token-check') {
-        const raw = String(body.chatgpt_token || '').trim();
-        if (raw.length < 8) throw new Error('内容不完整，请点击「打开 Token 页面」全选复制后再粘贴。');
-        const hit = db.cdks.find((c) => c.code.toUpperCase() === String(body.redeem_code || '').toUpperCase());
-        const m = hit ? (PLAN_META[hit.plan] || PLAN_META.plus) : PLAN_META.plus;
-        let email = 'member.vip@gmail.com';
-        let noHalf = raw.includes('no_half');
-        try {
-          const j = JSON.parse(raw);
-          if (j.user && j.user.email) email = j.user.email;
-          if (j.user && j.user.promo_ph_50_eligible === false) noHalf = true;
-        } catch {}
-        if (m.half && noHalf) {
-          return { email, plan_label: 'Free 免费版', half_ineligible: true, warning: '该账号没有官方 Plus 半价资格，已在扣款前自动拦下，兑换码未扣除。' };
-        }
-        return { email, verified: true, plan_label: 'Free 免费版', expires_at: Date.now() + 86400e3 * 14 };
-      }
-
-      if (path === '/promo/half-price') {
-        const raw = String(body.chatgpt_token || '');
-        const noHalf = raw.includes('no_half');
-        return noHalf
-          ? { eligible: false, email: 'old.account@gmail.com', plan_label: 'Free (曾订阅过)', message: '该账号不满足官方首期半价活动条件，建议购买 Plus 全价通用兑换码。' }
-          : { eligible: true, email: 'demo.user@gmail.com', plan_label: 'Free 免费版', amount: 491.00, list_amount: 982.00, currency: 'PHP', discount_percent: 50, message: '恭喜！该账号具备官方首月半价资格，可放心使用半价兑换码升级。' };
-      }
-
-      if (path === '/recharge/submit') {
-        const code = String(body.redeem_code || '').trim().toUpperCase();
-        let email = 'v***p@gmail.com';
-        try { const j = JSON.parse(body.chatgpt_token); if (j.user && j.user.email) email = j.user.email; } catch {}
-        const jobId = 'JOB-' + Math.floor(26112810 + Math.random() * 89);
-        SUITE.saveDB((d) => {
-          const c = d.cdks.find((x) => x.code.toUpperCase() === code);
-          const m = c ? (PLAN_META[c.plan] || PLAN_META.plus) : PLAN_META.plus;
-          if (c) { c.status = 'redeemed'; c.account = email; }
-          d.jobs.unshift({
-            id: jobId, code, plan: c ? c.plan : 'plus', plan_label: m.label, product: m.product,
-            status: 'running', phase: 1, email_masked: email, created_at: Date.now(), updated_at: Date.now(),
-            logs: [{ ts: Date.now(), stage: 'submit', level: 'info', message: '买家已提交升级任务，正在执行直充' }]
-          });
-        });
-        return { job_id: jobId, lookup_token: 'lt_' + jobId, product: 'gpt' };
-      }
-
-      if (path.startsWith('/recharge/jobs/')) {
-        const jobId = decodeURIComponent(path.split('/recharge/jobs/')[1].split('?')[0]);
-        let job = null;
-        SUITE.saveDB((d) => {
-          const j = d.jobs.find((x) => x.id === jobId);
-          if (j && j.status === 'running') {
-            j.phase = Math.min(4, (j.phase || 0) + 1);
-            if (j.phase >= 4) {
-              j.status = 'succeeded';
-              j.logs.push({ ts: Date.now(), stage: 'done', level: 'ok', message: '直充开通完成，已关闭自动续费' });
-            }
-          }
-          job = j;
-        });
-        if (!job) { const e = new Error('未找到订单'); e.status = 404; throw e; }
-        return { job_id: job.id, status: job.status, phase: job.phase, plan_label: job.plan_label, account: job.email_masked, created_at: job.created_at, product: job.product };
-      }
-
-      if (path === '/redeem/batch-lookup') {
-        const items = (body.redeem_codes || []).map((raw) => {
-          const hit = db.cdks.find((c) => c.code.toUpperCase() === String(raw).toUpperCase());
-          if (!hit) return { redeem_code: raw, status: 'invalid', plan_label: '-', account: '' };
-          return { redeem_code: hit.code, status: hit.status, plan_label: (PLAN_META[hit.plan] || PLAN_META.plus).label, account: hit.account || '' };
-        });
-        return { count: items.length, items };
-      }
-
-      if (path === '/redeem/job-lookup') {
-        const code = String(body.redeem_code || '').trim().toUpperCase();
-        const j = db.jobs.find((x) => x.code.toUpperCase() === code) || db.jobs[0];
-        if (!j) throw new Error('暂无该兑换码关联的处理订单');
-        return { job_id: j.id, lookup_token: 'lt_' + j.id, product: j.product };
-      }
-      return {};
-    }
-
-    // ===== 2. 原版充值站完整买家端逻辑（100% 保留跳转取 Token 链接与 Claude/Grok F12 图文引导） =====
     (() => {
       const $ = (s, r = document) => r.querySelector(s);
       const view = $('#view');
       const I = window.icon;
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const TOKEN_URL = 'https://chatgpt.com/api/auth/session';
+      const GEMINI_STU_URL = 'https://one.google.com/ai-student';
 
-      const S = { code: '', preview: null, token: '', check: null, job: null, timer: null, maint: { enabled: false }, masked: false, site: '自助充值工坊' };
+      const PLANS = {
+        plus_half: { label: 'ChatGPT Plus 半价（1个月）', product: 'gpt' },
+        plus: { label: 'ChatGPT Plus 标准版（1个月）', product: 'gpt' },
+        pro: { label: 'ChatGPT Pro（1个月）', product: 'gpt' },
+        claude_pro: { label: 'Claude Pro 个人订阅（1个月）', product: 'claude' },
+        grok_premium_monthly: { label: 'SuperGrok 官方会员（1个月）', product: 'grok' },
+        gemini_student: { label: 'Gemini Advanced 学生优惠认证', product: 'gemini' }
+      };
 
-      function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2600); }
-      const fmt = (t) => (t ? new Date(t).toLocaleString('zh-CN', { hour12: false }) : '-');
+      const STATUS = {
+        queued: '排队中', running: '升级中', succeeded: '升级成功', failed: '升级未完成',
+        manual_review: '结果待核查', unused: '未兑换', locked: '处理中', redeemed: '已兑换', disabled: '已停用', invalid: '无效兑换码'
+      };
+
+      const S = { code: '', preview: null, token: '', check: null, job: null, timer: null, masked: false };
+
+      function toast(t) {
+        const el = $('#toast');
+        el.textContent = t;
+        el.hidden = false;
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => (el.hidden = true), 2600);
+      }
       const msg = (type, text) => `<div class="msg ${type}">${I({ ok: 'check', err: 'x', warn: 'alert' }[type] || 'info', 16)}<span>${esc(text)}</span></div>`;
-      const STATUS = { queued: '排队中', running: '升级中', succeeded: '升级成功', failed: '升级未完成', manual_review: '结果待核查', unused: '未兑换', locked: '处理中', redeemed: '已兑换', disabled: '已停用', expired: '已过期', invalid: '无效' };
 
-      document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, 16)));
+      // 模拟后端接口（与 SUITE 共享数据库实时读写联动）
+      async function mockApi(path, body = {}) {
+        const db = SUITE.loadDB();
+        if (path === '/redeem/preview') {
+          const code = String(body.redeem_code || '').trim().toUpperCase();
+          const hit = db.cdks.find((c) => c.code.toUpperCase() === code);
+          if (!hit) return { ok: false, message: '未找到该兑换码，请核对是否粘贴完整。' };
+          if (hit.status !== 'unused') return { ok: false, message: `该兑换码当前状态为「${STATUS[hit.status] || hit.status}」，可在「查询兑换码」查看进度。` };
+          const meta = PLANS[hit.plan] || { label: hit.plan, product: 'gpt' };
+          return { ok: true, code: hit.code, plan: hit.plan, plan_label: meta.label, product: meta.product };
+        }
+        if (path === '/recharge/token-check') {
+          const raw = String(body.chatgpt_token || '').trim();
+          const p = S.preview || {};
+          if (p.product === 'gemini') {
+            if (!/^https:\/\/services\.sheerid\.com\/verify\//i.test(raw)) {
+              throw new Error('请粘贴 https://services.sheerid.com/verify/... 开头的完整认证链接');
+            }
+            return { ok: true, verified: true, email: 'verificationId=' + (raw.split('verificationId=')[1] || '6749a8f1').slice(0, 10), plan_label: '待认证填表状态' };
+          }
+          if (raw.includes('no_half')) {
+            return {
+              ok: true, email: 'old.account@gmail.com', plan_label: 'Free 免费版',
+              half_ineligible: /^plus_half/.test(p.plan || ''),
+              warning: '检测到该账号无官方首月 50% 半价活动资格，已自动拦截扣费（您的半价兑换码未扣除，完好可用）。'
+            };
+          }
+          if (raw.includes('already_plus')) {
+            return { ok: true, email: 'vip.member@gmail.com', plan_label: 'ChatGPT Plus (在期)', already_subscribed: true };
+          }
+          let email = 'member.user@gmail.com';
+          try { const j = JSON.parse(raw); if (j?.user?.email) email = j.user.email; } catch {}
+          if (raw.length < 10) throw new Error('凭证长度过短或格式不完整，请重新全选复制。');
+          return { ok: true, verified: true, email, plan_label: 'Free 免费版（可升级）', expires_at: Date.now() + 86400e3 * 14 };
+        }
+        if (path === '/promo/half-price') {
+          const raw = String(body.chatgpt_token || '').trim();
+          if (raw.includes('no_half')) {
+            return { eligible: false, email: 'old.account@gmail.com', plan_label: 'Free', message: '该账号当前未命中官方首月半价优惠，建议选购标准全价月卡。' };
+          }
+          return {
+            eligible: true, email: 'demo.user@gmail.com', plan_label: 'Free',
+            amount: 491.07, list_amount: 982.14, currency: 'PHP', discount_percent: 50,
+            message: '恭喜！该账号支持菲律宾区首月 50% 官方半价活动，可放心购买并使用 Plus 半价兑换码。'
+          };
+        }
+        if (path === '/recharge/submit') {
+          const jobId = 'JOB-' + Math.floor(26112810 + Math.random() * 89);
+          const p = S.preview || { plan: 'plus', plan_label: 'ChatGPT Plus', product: 'gpt' };
+          let acc = p.product === 'gemini' ? 'SheerID 学生资格核验' : 'buyer.demo@gmail.com';
+          try { const j = JSON.parse(body.chatgpt_token); if (j?.user?.email) acc = j.user.email; } catch {}
+          const job = {
+            id: jobId, job_id: jobId, code: body.redeem_code, plan: p.plan, plan_label: p.plan_label,
+            product: p.product, status: 'running', phase: 1, account: acc, email_masked: acc,
+            can_cancel: true, redirect_url: p.product === 'gemini' ? 'https://one.google.com/ai-student?verified=1' : '',
+            created_at: Date.now(), updated_at: Date.now(),
+            logs: [{ ts: Date.now(), stage: 'init', level: 'info', message: `锁定兑换码 ${body.redeem_code}，进入自动开通队列` }]
+          };
+          SUITE.saveDB((d) => {
+            const hit = d.cdks.find((c) => c.code.toUpperCase() === String(body.redeem_code).toUpperCase());
+            if (hit) { hit.status = 'redeemed'; hit.account = acc; }
+            d.jobs.unshift(job);
+          });
+          return job;
+        }
+        if (path.startsWith('/recharge/jobs/cancel')) {
+          SUITE.saveDB((d) => {
+            const j = d.jobs.find((x) => x.id === body.job_id || x.job_id === body.job_id);
+            if (j) {
+              j.status = 'failed'; j.cancelled = true;
+              const hit = d.cdks.find((c) => c.code === j.code);
+              if (hit) hit.status = 'unused';
+            }
+          });
+          return { outcome: 'cancelled' };
+        }
+        if (path.startsWith('/recharge/jobs/')) {
+          const id = decodeURIComponent(path.split('/').pop().split('?')[0]);
+          let found = null;
+          SUITE.saveDB((d) => {
+            const j = d.jobs.find((x) => x.id === id || x.job_id === id);
+            if (j) {
+              if (j.status === 'running') {
+                j.phase = (j.phase || 1) + 1;
+                if (j.phase >= 4) {
+                  j.status = 'succeeded';
+                  j.logs.push({ ts: Date.now(), stage: 'done', level: 'ok', message: '官方订阅升级已完成，临时凭证密文已销毁' });
+                }
+              }
+              found = structuredClone(j);
+            }
+          });
+          return found || { job_id: id, status: 'succeeded', phase: 4, plan_label: 'ChatGPT Plus', account: 'buyer.demo@gmail.com', created_at: Date.now() };
+        }
+        if (path === '/redeem/batch-lookup') {
+          const items = (body.redeem_codes || []).map((raw) => {
+            const hit = db.cdks.find((c) => c.code.toUpperCase() === raw.toUpperCase());
+            if (!hit) return { redeem_code: raw, status: 'invalid', plan_label: '-', account: '' };
+            return { redeem_code: hit.code, status: hit.status, plan_label: (PLANS[hit.plan] || {}).label || hit.plan, account: hit.account || '' };
+          });
+          return { count: items.length, items };
+        }
+        if (path === '/redeem/job-lookup') {
+          const raw = String(body.redeem_code || '').trim().toUpperCase();
+          const j = db.jobs.find((x) => String(x.code || '').toUpperCase() === raw || String(x.id || '').toUpperCase() === raw);
+          if (!j) throw new Error('暂未查到该兑换码关联的处理记录，请先核对卡密状态。');
+          return { ...j, job_id: j.job_id || j.id };
+        }
+      }
+
+      document.querySelectorAll('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', I(el.dataset.ic, 15)));
       $('#year').textContent = new Date().getFullYear();
 
       function paintThemeBtn() {
         const d = SUITE.loadDB().theme === 'dark';
-        $('#themeBtn').innerHTML = I(d ? 'sun' : 'moon', 16);
+        $('#themeBtn').innerHTML = I(d ? 'sun' : 'moon', 15) + `<span>${d ? '浅色' : '深色'}</span>`;
       }
       $('#themeBtn').onclick = () => {
         const next = SUITE.loadDB().theme === 'dark' ? 'light' : 'dark';
         SUITE.saveDB({ theme: next });
         paintThemeBtn();
       };
-      paintThemeBtn();
 
       $('#topNav').addEventListener('click', (e) => {
         const b = e.target.closest('[data-go]');
@@ -479,20 +541,30 @@
       const hashOf = (name) => (name === 'redeem' ? '#upgrade' : '#' + name);
       const go = (name) => { const h = hashOf(name); if (location.hash === h) render(); else location.hash = h; };
 
-      const STEPS = ['验证兑换码', '获取并验证凭证', '升级处理中', '查询兑换码'];
+      const STEPS_STD = ['验证兑换码', '准备登录凭证', '升级处理中', '查询兑换码'];
+      const STEPS_GEM = ['验证兑换码', '粘贴认证链接', '认证处理中', '查询兑换码'];
+
       function render() {
         clearInterval(S.timer);
+        const db = SUITE.loadDB();
+        const maint = db.maintenance || { enabled: false };
+        $('#maintBanner').hidden = !maint.enabled;
+        $('#maintBanner').textContent = '⚠️ 站点维护公告：' + (maint.message || '系统例行升级维护中，请稍后再试。');
+        $('#sysStatusTxt').textContent = maint.enabled ? '维护暂停中' : '直充引擎在线';
+
         let r = routeOf(location.hash);
         if (r === 'token' && !(S.preview && S.preview.ok)) r = 'redeem';
         if (r === 'progress' && !S.job) r = 'redeem';
         const step = { redeem: 1, token: 2, progress: 3, lookup: 4 }[r] || 0;
         const st = $('#stepper');
         st.hidden = !step;
-        st.innerHTML = STEPS.map((t, i) => {
+        const isGem = (S.preview && S.preview.product === 'gemini') || (!S.preview && S.job && S.job.product === 'gemini');
+        st.innerHTML = (isGem ? STEPS_GEM : STEPS_STD).map((t, i) => {
           const n = i + 1;
           const can = n === 1 || n === 4 || (n === 3 && S.job) || (n === 2 && S.preview && S.preview.ok);
-          return `<button type="button" data-step="${n}" class="${n === step ? 'on' : n < step ? 'done' : ''} ${can && n !== step ? 'go' : ''}"><span class="sn">${n < step ? '✓' : n}</span><span class="st">${t}</span></button>`;
+          return `<button type="button" data-step="${n}" class="wb-step ${n === step ? 'on' : n < step ? 'done' : ''} ${can && n !== step ? 'go' : ''}"><span class="sn">${n < step ? '✓' : n}</span><span>${t}</span></button>`;
         }).join('');
+
         const menuKey = { token: 'redeem', progress: 'redeem' }[r] || r;
         document.querySelectorAll('#topNav button').forEach((b) => b.classList.toggle('on', b.dataset.go === menuKey));
         ({ redeem: vRedeem, token: vToken, progress: vProgress, lookup: vLookup, subscription: vSub, half: vHalf, '2fa': v2fa }[r])();
@@ -504,207 +576,332 @@
         if (b) go({ 1: 'redeem', 2: 'token', 3: 'progress', 4: 'lookup' }[b.dataset.step]);
       });
 
-      const heading = (eyebrow, title, sub, right) => `<div class="ph"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>${right || ''}</div>`;
-
-      // Step 1: 验证兑换码 + NodeClub 同款金属凭证卡
-      function vRedeem() {
-        const unused = SUITE.loadDB().cdks.filter((c) => c.status === 'unused');
-        const tail = (S.code.replace(/[^A-Za-z0-9]/g, '').slice(-4) || '0000').toUpperCase().padStart(4, '0');
-        view.innerHTML = `<section>
-          <div class="hero">
-            <div>
-              <div class="eyebrow">OFFICIAL SUBSCRIPTION UPGRADE</div>
-              <h1>先核验兑换凭证，<br>再一键连接你的目标账号。</h1>
-              <p>系统先只读识别兑换码对应的官方订阅套餐，再引导你一键打开官方页面复制临时凭证完成自动开通，开通后自动关闭续费。</p>
-            </div>
-            <div class="voucher-pass">
-              <div class="vp-top"><span>ATELIER · VOUCHER PASS</span><span class="vp-chip"></span></div>
-              <div>
-                <div class="vp-title" id="vpPlan">${esc(S.preview && S.preview.ok ? S.preview.plan_label : '等待输入兑换凭证')}</div>
-                <div class="vp-sub" id="vpCode">SERIAL ·••• ${esc(tail)}</div>
-              </div>
-              <div class="vp-foot"><span>⚡ AUTO-FULFILL</span><span>AUTO-RENEW OFF</span></div>
-            </div>
-          </div>
-
-          <div class="redeem-grid">
-            <div>
-              <label class="flabel" for="code">兑换码（CDK）</label>
-              <div class="uline">
-                <input id="code" type="${S.masked ? 'password' : 'text'}" autocomplete="off" spellcheck="false" placeholder="粘贴从发卡商城获取的兑换码" value="${esc(S.code)}">
-                <button class="eye" id="eye" type="button">${I(S.masked ? 'eyeOff' : 'eye', 17)}</button>
-              </div>
-              <div class="demo-chips">
-                <span>点击填入演示卡密：</span>
-                ${unused.slice(0, 4).map((c) => `<button type="button" class="dchip" data-fill-cdk="${esc(c.code)}">${esc(c.code)} (${c.plan.includes('claude') ? 'Claude' : c.plan.includes('grok') ? 'Grok' : c.plan.includes('half') ? '半价Plus' : '通用Plus'})</button>`).join('')}
-              </div>
-              <div class="plan-row">
-                <div class="plan-reveal" id="planBox"><span>升级套餐</span><strong>输入兑换码后会自动识别升级套餐</strong></div>
-                <button id="next" class="primary" disabled>继续，获取凭证 ${I('arrow', 17)}</button>
-              </div>
-              <div id="rMsg"></div>
-              <div class="safe">${I('shield', 15)} 无需提供账号密码 · 登录凭证仅用于当次开通</div>
-            </div>
-            <div class="side-note"><ul>
-              <li>Plus 半价兑换码仅适用于有官方半价资格的账号，买前或兑前可在上方「Plus 半价资格」免费检测。</li>
-              <li>下一步页面自带<strong>一键跳转官方 Token 获取页按钮</strong>（Claude / Grok 自带 4 步图文教程），无需手动拼网址。</li>
-              <li>明确未成功扣款的订单，兑换码 100% 自动恢复为未兑换状态。</li>
-            </ul></div>
-          </div>
-
-          <section class="faq">
-            <div><div class="eyebrow">FAQ & GUIDE</div><h2 style="margin:4px 0 8px">常见说明</h2><p style="font-size:0.84rem;color:var(--ink-muted)">兑换前可快速浏览，了解凭证获取与退码保护机制。</p></div>
-            <div>
-              <details><summary>需要我的账号密码吗？</summary><p>不需要。点击下一步的「打开 Token 页面」按钮后全选复制临时会话内容即可，系统不接触你的密码。</p></details>
-              <details><summary>Plus 半价兑换码没有资格会吞码吗？</summary><p>绝不会。提交前系统会无损预检半价资格，没有资格的账号会直接拦截提示，兑换码完好无损。</p></details>
-              <details><summary>Claude / Grok 怎么获取登录凭证？</summary><p>输入 Claude 或 Grok 兑换码点继续后，页面会展示 4 步浏览器 F12 一步一图教程与官网直达按钮。</p></details>
-            </div>
-          </section>
-        </section>`;
-
-        const input = $('#code'), next = $('#next');
-        const show = () => {
-          const p = S.preview, box = $('#planBox');
-          box.className = 'plan-reveal' + (p ? (p.ok ? ' ready' : ' bad') : '');
-          box.innerHTML = `<span>升级套餐</span><strong>${esc(p ? (p.ok ? p.plan_label : '兑换码不可用') : '输入兑换码后会自动识别升级套餐')}</strong>${p && p.ok ? '<small class="ok-tip">✓ 兑换码核验有效</small>' : ''}`;
-          $('#vpPlan').textContent = p && p.ok ? p.plan_label : '等待输入兑换凭证';
-          $('#vpCode').textContent = 'SERIAL ·••• ' + (S.code.replace(/[^A-Za-z0-9]/g, '').slice(-4) || '0000').toUpperCase().padStart(4, '0');
-          $('#rMsg').innerHTML = p && !p.ok ? msg('err', p.message)
-            : p && p.product === 'claude' ? msg('warn', '下一步包含 Claude 电脑浏览器 4 步图文获取教程与官网直达按钮。')
-            : p && p.product === 'grok' ? msg('warn', '下一步包含 Grok 电脑浏览器 4 步图文获取教程与官网直达按钮。') : '';
-          next.disabled = !(p && p.ok);
-        };
-        const check = async () => {
-          S.code = input.value.trim(); S.preview = null; show();
-          if (S.code.length < 6) return;
-          S.preview = await mockApi('/redeem/preview', { redeem_code: S.code });
-          show();
-        };
-        let t;
-        input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 220); });
-        view.querySelectorAll('[data-fill-cdk]').forEach((b) => (b.onclick = () => { input.value = b.dataset.fillCdk; check(); }));
-        $('#eye').onclick = () => { S.masked = !S.masked; input.type = S.masked ? 'password' : 'text'; $('#eye').innerHTML = I(S.masked ? 'eyeOff' : 'eye', 17); };
-        next.onclick = () => go('token');
-        if (S.code && !S.preview) check(); else show();
-      }
-
-      // 不同产品登录凭证跳转链接与一步一图引导（100% 完整保留原版体验！）
-      const CRED = {
-        gpt: { name: 'ChatGPT', what: 'Token', url: TOKEN_URL, open: '打开 Token 页面', placeholder: '请将 Token 粘贴到这里（点击右上角「打开 Token 页面」全选复制全部内容）' },
-        claude: { name: 'Claude', what: 'sessionKey', url: 'https://claude.ai', open: '打开 claude.ai', placeholder: '粘贴 sessionKey 的值，形如 sk-ant-sid01-……' },
-        grok: { name: 'Grok', what: 'sso', url: 'https://grok.com', open: '打开 grok.com', placeholder: '粘贴 sso 的值，形如 eyJ……' }
-      };
-
-      const claudeRules = () => `<div class="rules">
-        <div class="rules-head">${I('alert', 18)}<b>Claude 充值须知</b><span>下单前请务必阅读</span></div>
-        <div class="rule"><span class="rule-no">1</span><div><b>必须先完成 KYC 再充值</b><p>请确认这个 Claude 账号已经通过身份验证，再提交充值。</p></div></div>
-        <div class="rule"><span class="rule-no">2</span><div><b>只质保订阅开通，不保封号</b><p>封号由 Anthropic 风控决定，与本站充值无关，请确认后再提交。</p></div></div>
+      const claudeRules = (withAck) => `<div class="rules-box">
+        <div class="rules-head">${I('alert', 17)}<strong>Claude 充值须知（提交前必读）</strong></div>
+        <div class="rule-row"><span class="rule-no">1</span><div><strong>必须先完成 KYC 再充值：</strong>请确认该 Claude 账号已通过身份验证，未完成验证的账号可能无法开通。</div></div>
+        <div class="rule-row"><span class="rule-no">2</span><div><strong>只质保订阅开通，不保封号：</strong>封号由 Anthropic 官方风控决定，与本站充值无关，封号后不退不换。</div></div>
+        ${withAck ? '<label class="rule-ack"><input type="checkbox" id="ack"> 我已确认账号完成 KYC，并清楚封号与本站充值无关</label>' : ''}
       </div>`;
 
-      function cookieGuide(product) {
-        const host = product === 'claude' ? 'claude.ai' : 'grok.com';
-        const cookie = product === 'claude' ? 'sessionKey' : 'sso';
-        const prefix = product === 'claude' ? 'sk-ant-' : 'eyJ';
-        return `<section class="guide-hero" id="guide">
-          <div class="guide-top">
-            <span class="badge-new">${I('sparkles', 14)} 新手一步一图教程</span>
-            <h2 style="margin:10px 0 4px">跟着 4 步获取 ${CRED[product].name} 登录凭证</h2>
-            <p style="font-size:0.85rem;color:var(--ink-secondary);margin:0">使用电脑 Chrome / Edge 浏览器操作，点击第 1 步按钮可直接跳转官网。</p>
+      // ==================== Step 1: 验证兑换码（全新分栏工作台 UI + 完整 7 条 FAQ） ====================
+      function vRedeem() {
+        const db = SUITE.loadDB();
+        const unused = db.cdks.filter((c) => c.status === 'unused');
+        const tail = (S.code.replace(/[^A-Za-z0-9]/g, '').slice(-4) || '----').toUpperCase();
+        view.innerHTML = `
+          <div class="wb-split-main">
+            <section class="wb-card">
+              <div class="wb-head">
+                <div>
+                  <div class="wb-eyebrow">STEP 01 · VERIFY ENTITLEMENT CODE</div>
+                  <h1>核验兑换码，自动匹配开通方案</h1>
+                  <p>输入从发卡商城或客服获取的兑换码（CDK），系统将只读识别对应产品与套餐，再引导连接账号。</p>
+                </div>
+                <span class="wb-step-badge">01 / 04</span>
+              </div>
+
+              <label class="flabel" for="code">兑换码（CDK 凭证）</label>
+              <div class="cdk-box">
+                <input id="code" type="${S.masked ? 'password' : 'text'}" autocomplete="off" spellcheck="false" placeholder="粘贴兑换码，例如 NC-PHP50-xxxx..." value="${esc(S.code)}" />
+                <button class="eye-btn" id="eye" type="button" title="显示或隐藏兑换码">${I(S.masked ? 'eyeOff' : 'eye', 17)}</button>
+              </div>
+
+              <div class="demo-bar">
+                <span>一键填入测试卡密：</span>
+                ${unused.slice(0, 5).map((c) => {
+                  const tag = c.plan.includes('claude') ? 'Claude教程' : c.plan.includes('grok') ? 'Grok教程' : c.plan.includes('gemini') ? 'Gemini认证' : c.plan.includes('half') ? 'Plus半价' : 'Plus标准';
+                  return `<button type="button" class="dchip" data-fill-cdk="${esc(c.code)}">${tag}</button>`;
+                }).join('')}
+              </div>
+
+              <div class="plan-banner" id="planBox">
+                <div>
+                  <small id="planTypeLbl">升级套餐</small>
+                  <strong id="planNameLbl">输入兑换码后将自动识别对应套餐</strong>
+                </div>
+                <button id="nextBtn" class="btn-pri" type="button" disabled>继续，验证账号 ${I('arrow', 16)}</button>
+              </div>
+
+              <div id="rMsg"></div>
+            </section>
+
+            <aside class="receipt-panel">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <span class="wb-eyebrow" style="margin:0;">LIVE PASS PREVIEW</span>
+                  <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">CDK ·••• <b id="passTail">${esc(tail)}</b></span>
+                </div>
+                <div class="receipt-strip">
+                  <div style="font-size:12px;color:var(--ink-muted);">当前识别权益</div>
+                  <div style="font-size:16px;font-weight:800;margin-top:3px;color:var(--ink-primary);" id="passTitle">待输入兑换码</div>
+                  <div class="receipt-kv">
+                    <div><span>密码接触</span><strong style="color:var(--primary);">零密码（临时会话直充）</strong></div>
+                    <div><span>自动续费处理</span><strong>开通后自动关闭续费</strong></div>
+                    <div><span>扣款失败保护</span><strong>100% 自动退回原兑换码</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">兑换前必看提示</div>
+                <ul class="safeguard-list">
+                  <li><i>1</i><span>Plus 半价兑换码仅适用于有官方半价资格的账号，可先点顶部「Plus 半价资格」免费无损检测。</span></li>
+                  <li><i>2</i><span>下一步自带<strong>「↗ 打开 Token 页面」一键跳转按钮</strong>，Claude / Grok 自带 4 步 F12 一步一图教程。</span></li>
+                  <li><i>3</i><span>遇到网络超时不确定状态时，请先在「查询兑换码」核实原订单，切勿重复购买。</span></li>
+                </ul>
+              </div>
+            </aside>
           </div>
-          <ol class="gsteps">
-            <li class="gstep"><div class="gnum">1</div><h3>打开 ${host} 并登录</h3><p>点下方按钮直达官网，登录要升级的目标账号。</p><button class="primary sm" type="button" data-open="https://${host}" style="margin-top:auto">${I('external', 14)} 打开 ${host}</button></li>
-            <li class="gstep"><div class="gnum">2</div><h3>按键盘 F12</h3><p>打开右侧或底部的「开发者工具」（Mac 按 ⌥+⌘+I）。</p><div class="gtip">笔记本若按 F12 没反应，请按 Fn + F12</div></li>
-            <li class="gstep"><div class="gnum">3</div><h3>点 Application → Cookies</h3><p>顶部选 Application（应用），左侧展开 Cookies 点 <b>https://${host}</b>。</p></li>
-            <li class="gstep"><div class="gnum">4</div><h3>复制 ${cookie} 的值</h3><p>找到 <b>${cookie}</b>，双击右侧 Value 全选复制（以 <b>${prefix}</b> 开头）。</p></li>
+
+          <section class="faq-section">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+              <h2 style="margin:0;font-size:16px;font-weight:800;">常见说明（FAQ）</h2>
+              <span style="font-size:12.5px;color:var(--ink-muted);">兑换前先看这里，遇到状态不确定时优先查询原订单</span>
+            </div>
+            <div class="faq-grid">
+              <details class="faq-item"><summary>需要我的账号密码吗？</summary><p>不需要。系统只使用你在当前账号 Token 页面复制的临时内容（或 SheerID 认证链接）完成本次操作，全程不接触账号密码。</p></details>
+              <details class="faq-item"><summary>多久能看到处理结果？</summary><p>提交后页面会实时自动轮询原订单状态，通常 30～90 秒完成；也可随时使用兑换码在顶部「查询兑换码」回查进度。</p></details>
+              <details class="faq-item"><summary>失败了怎么办？会吞兑换码吗？</summary><p>绝不吞码。明确未完成扣款或认证未通过时，兑换码会自动恢复为「未兑换」状态，更换有效凭证或链接即可重新提交。</p></details>
+              <details class="faq-item"><summary>Plus 半价兑换码怎么用？</summary><p>半价码仅适用于有官方首月 50% 活动资格的账号。提交前可在「Plus 半价资格」页检测；无资格账号会在扣款前被拦截，不会扣码。</p></details>
+              <details class="faq-item"><summary>Claude / Grok 怎么获取登录凭证？</summary><p>输入 Claude 或 Grok 兑换码进入下一步后，页面自带一步一图的电脑浏览器 F12 开发者工具教程，按图示复制 sessionKey 或 sso 即可。</p></details>
+              <details class="faq-item"><summary>Claude 账号被封了怎么办？</summary><p>Claude 只质保订阅开通成功，不保后续账号封禁。封号由 Anthropic 风控决定，与充值通道无关，充值前请确认账号已完成 KYC。</p></details>
+              <details class="faq-item" style="grid-column: 1 / -1;"><summary>Token 应该怎么安全保管？</summary><p>临时会话 Token 只应在本人设备上获取粘贴，切勿转发他人。升级完成后系统会自动销毁原始密文；若怀疑泄露可在官网设置退出所有设备。</p></details>
+            </div>
+          </section>`;
+
+        const input = $('#code'), nextBtn = $('#nextBtn');
+        const paint = () => {
+          const p = S.preview;
+          const isGem = p && p.product === 'gemini';
+          const box = $('#planBox');
+          box.className = 'plan-banner' + (p ? (p.ok ? ' ready' : ' bad') : '');
+          $('#planTypeLbl').textContent = isGem ? '认证项目' : '升级套餐';
+          $('#planNameLbl').textContent = p ? (p.ok ? `✓ ${p.plan_label}` : '✕ 兑换码不可用') : '输入兑换码后将自动识别对应套餐';
+          $('#passTitle').textContent = p && p.ok ? p.plan_label : '待输入兑换码';
+          $('#passTail').textContent = (S.code.replace(/[^A-Za-z0-9]/g, '').slice(-4) || '----').toUpperCase();
+          nextBtn.innerHTML = `${isGem ? '继续，粘贴认证链接' : '继续，验证账号'} ${I('arrow', 16)}`;
+          nextBtn.disabled = !(p && p.ok) || !!(SUITE.loadDB().maintenance || {}).enabled;
+
+          $('#rMsg').innerHTML = p && !p.ok ? msg('err', p.message)
+            : p && p.product === 'claude' ? `<div style="margin-top:14px;">${claudeRules(false)}</div>` + msg('warn', '下一步需使用电脑 Chrome/Edge 浏览器按 4 步图示获取 sessionKey。')
+            : p && p.product === 'grok' ? msg('warn', '下一步需使用电脑 Chrome/Edge 浏览器按 4 步图示获取 sso 凭证。')
+            : isGem ? msg('info', '下一步只需粘贴 SheerID 学生认证链接（services.sheerid.com 开头），无需提供 Google 密码。')
+            : '';
+        };
+
+        const check = async () => {
+          S.code = input.value.trim();
+          S.preview = null;
+          paint();
+          if (S.code.length < 6) return;
+          S.preview = await mockApi('/redeem/preview', { redeem_code: S.code });
+          paint();
+        };
+
+        let t;
+        input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 200); });
+        view.querySelectorAll('[data-fill-cdk]').forEach((b) => (b.onclick = () => { input.value = b.dataset.fillCdk; check(); }));
+        $('#eye').onclick = () => { S.masked = !S.masked; input.type = S.masked ? 'password' : 'text'; $('#eye').innerHTML = I(S.masked ? 'eyeOff' : 'eye', 17); };
+        nextBtn.onclick = () => go('token');
+        if (S.code && !S.preview) check(); else paint();
+      }
+
+      // ==================== Step 2: 获取并验证 Token / F12 Cookie 图解 / SheerID 图解 ====================
+      const CRED = {
+        gpt: { name: 'ChatGPT', what: 'Token', url: TOKEN_URL, open: '打开 Token 页面', placeholder: '请将 Token 粘贴到这里（chatgpt.com/api/auth/session 页面的全部 JSON 内容）' },
+        claude: { name: 'Claude', what: 'sessionKey', url: 'https://claude.ai', open: '打开 claude.ai', placeholder: '粘贴 sessionKey 的值，形如 sk-ant-sid01-……' },
+        grok: { name: 'Grok', what: 'sso', url: 'https://grok.com', open: '打开 grok.com', placeholder: '粘贴 sso 的值，形如 eyJ……（也可粘贴含 sso= 的整段 Cookie）' },
+        gemini: { name: 'Gemini', what: '认证链接', url: GEMINI_STU_URL, open: '打开学生优惠页', placeholder: '粘贴完整认证链接：https://services.sheerid.com/verify/xxxxxxxx/?verificationId=xxxxxxxx' }
+      };
+
+      function cookieGuide(product) {
+        const isC = product === 'claude';
+        const host = isC ? 'claude.ai' : 'grok.com';
+        const ck = isC ? 'sessionKey' : 'sso';
+        const pfx = isC ? 'sk-ant-' : 'eyJ';
+        const sample = isC ? 'sk-ant-sid01-Xb3k…' : 'eyJhbGciOiJIUzI1…';
+        return `<section class="guide-wrap" id="guide">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span class="wb-eyebrow">STEP-BY-STEP VISUAL TUTORIAL</span>
+              <h2 style="margin:2px 0 0;font-size:17px;font-weight:800;">跟着 4 步拿到 ${CRED[product].name} 登录凭证（电脑 Chrome / Edge 约 2 分钟）</h2>
+            </div>
+            <button class="btn-pri sm" type="button" data-open="https://${host}">${I('external', 14)} 1. 打开 ${host}</button>
+          </div>
+          <ol class="gsteps-grid">
+            <li class="gstep-card">
+              <h3><i>1</i>登录 ${host}</h3>
+              <p>点右上角按钮打开官网，登录<strong>要开通会员的目标账号</strong>。</p>
+              <div class="ill">
+                <div class="ib-bar"><i></i><i></i><i></i><span>🔒 ${host}</span></div>
+                <div class="ib-body"><span style="color:var(--ink-muted);font-weight:500;">账号主页</span><span>已登录 ✓</span></div>
+              </div>
+            </li>
+            <li class="gstep-card">
+              <h3><i>2</i>按键盘 F12</h3>
+              <p>在页面上按 <b>F12</b> 弹出「开发者工具」面板。</p>
+              <div class="ill" style="display:grid;gap:5px;text-align:center;">
+                <div><span class="kbd" style="font-size:13px;padding:3px 10px;">F12</span></div>
+                <div style="color:var(--ink-muted);font-size:10px;">Win备选: <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">I</span><br>Mac: <span class="kbd">⌥</span>+<span class="kbd">⌘</span>+<span class="kbd">I</span></div>
+              </div>
+            </li>
+            <li class="gstep-card">
+              <h3><i>3</i>点 Application → Cookies</h3>
+              <p>点顶栏 <b>Application（应用）</b>，左侧展开 <b>Cookies</b> 点网址。</p>
+              <div class="ill">
+                <div class="dt-tabs"><span>Elements</span><span>Console</span><span class="hl">Application</span><span>»</span></div>
+                <div class="dt-tree"><span>▾ Cookies</span><span class="hl">https://${host}</span></div>
+              </div>
+            </li>
+            <li class="gstep-card">
+              <h3><i>4</i>双击复制 ${ck}</h3>
+              <p>找到 <b>${ck}</b>（以 <b>${pfx}</b> 开头），双击右侧 Value 全选复制。</p>
+              <div class="ill">
+                <div class="tb-row" style="font-weight:700;border-top:0;"><span>Name</span><span>Value</span></div>
+                <div class="tb-row hl"><span>${ck}</span><span>${sample}</span></div>
+                <div class="tb-row"><span>cf_clearance</span><span>q8Zp…</span></div>
+              </div>
+            </li>
           </ol>
-          <div class="guide-done">${I('check', 16)} 复制好后粘贴到下方输入框，系统会自动校验有效性</div>
         </section>`;
       }
 
       function tokenSteps() {
         return `<ol class="steps-list">
-          <li><span>01</span><div><strong>在浏览器登录你的 ChatGPT 账号</strong><p>先确保当前浏览器已登录你要升级的目标账号（<a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;font-weight:600">点此打开 chatgpt.com ↗</a>）。</p></div></li>
-          <li><span>02</span><div><strong>点击右侧「打开 Token 页面」直接跳转</strong><p>点击右侧按钮会在新标签页直接打开官方 Session 页面；也可复制下方网址：</p>
-            <div class="code-link"><code>${TOKEN_URL}</code><button class="icon-btn" type="button" data-copy="${TOKEN_URL}" title="复制地址">${I('copy', 15)}</button></div></div></li>
-          <li><span>03</span><div><strong>全选复制并粘贴到右侧输入框</strong><p>在打开的页面按 <b>Ctrl+A</b>（Mac 按 <b>⌘+A</b>）全选、<b>Ctrl+C</b> 复制，回来粘贴即可自动检测。</p></div></li>
-        </ol>
-        <div class="foot-tip">${I('clock', 15)} Token 有效期较短，提示过期时重新点「打开 Token 页面」复制即可。</div>`;
+          <li><span class="step-num-tag">01</span><div><strong>在浏览器登录你的 ChatGPT 账号</strong><p>请使用已经登录目标 ChatGPT 账号的浏览器操作（<a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;text-decoration:underline;">打开 chatgpt.com ↗</a>）。</p></div></li>
+          <li><span class="step-num-tag">02</span><div><strong>打开当前账号的官方 Token 页面</strong><p>点击右侧按钮直接跳转打开；也可以复制下方官方地址：</p>
+            <div class="code-link"><code>${TOKEN_URL}</code><button class="btn-sec" style="height:28px;padding:0 9px;font-size:11.5px;" type="button" data-copy="${TOKEN_URL}">${I('copy', 13)} 复制</button></div></div></li>
+          <li><span class="step-num-tag">03</span><div><strong>全选复制并粘贴到右侧框</strong><p>在打开的页面按 <b>Ctrl+A</b>（Mac 按 <b>⌘+A</b>）全选、<b>Ctrl+C</b> 复制，回到右侧输入框粘贴即可自动校验。</p></div></li>
+        </ol>`;
       }
 
-      function bindTokenHelpers(scope) {
+      function geminiSteps() {
+        return `<ol class="steps-list">
+          <li><span class="step-num-tag">01</span><div><strong>打开 Google Gemini 学生优惠活动页</strong><p>登录你自己的 Google 账号（需使用美区等支持节点），点击页面上的 <b>Verify eligibility</b>：</p>
+            <div class="code-link"><code>${GEMINI_STU_URL}</code><button class="btn-sec" style="height:28px;padding:0 9px;font-size:11.5px;" type="button" data-copy="${GEMINI_STU_URL}">${I('copy', 13)} 复制</button></div></div></li>
+          <li><span class="step-num-tag">02</span><div><strong>复制跳转后的 SheerID 完整网址（勿手动点提交！）</strong><p>跳到学生信息填表页后，直接复制浏览器地址栏整条链接：</p>
+            <div class="ill-sheerid">
+              <div class="sh-bar"><span class="sh-url">🔒 https://<b>services.sheerid.com/verify/…</b>/?verificationId=…</span><span class="sh-tag">复制整条</span></div>
+              <div class="sh-body"><span style="color:var(--ink-muted);font-weight:500;">SheerID 初始填表页</span><span>⚠️ 切勿在网页手动点提交</span></div>
+            </div></div></li>
+          <li><span class="step-num-tag">03</span><div><strong>粘贴到右侧开始自动过审</strong><p>若链接贴错或认证未通过，<strong>兑换码会自动退回恢复可用</strong>，换新链接即可重提。</p></div></li>
+        </ol>`;
+      }
+
+      function bindHelpers(scope) {
         scope.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = async () => {
           const u = b.dataset.copy || TOKEN_URL;
           try { await navigator.clipboard.writeText(u); } catch {}
-          toast('已复制页面地址：' + u);
+          toast('已复制地址：' + u);
         }));
         scope.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => {
-          const rawUrl = b.dataset.open || TOKEN_URL;
-          window.open(rawUrl, '_blank', 'noopener,noreferrer');
-          toast('已在新标签页打开，全选复制内容后回来粘贴即可');
+          const u = b.dataset.open || TOKEN_URL;
+          window.open(u, '_blank', 'noopener,noreferrer');
+          toast('已在新窗口打开页面，请复制内容后回来粘贴');
         }));
       }
 
-      // Step 2: 准备并验证凭证
       function vToken() {
         const product = S.preview.product || 'gpt';
+        const isGem = product === 'gemini';
+        const twoCol = product === 'gpt' || isGem;
         const cred = CRED[product] || CRED.gpt;
         const isHalf = /^plus_half/.test(S.preview.plan);
-        view.innerHTML = `<section>
-          ${heading('Step 2 / 4', product === 'gpt' ? '获取并验证 ChatGPT Token' : `获取 ${cred.name} 登录凭证`, `当前已绑定方案：${S.preview.plan_label}`, '<div class="big-no">02</div>')}
-          ${product === 'claude' ? claudeRules() : ''}
-          ${product === 'gpt' ? '' : cookieGuide(product)}
-          <div class="${product === 'gpt' ? 'two-col' : 'paste-wrap'}">
-            ${product === 'gpt' ? `<div>${tokenSteps()}</div>` : ''}
-            <div>
-              <div class="paste-head">
-                <div><b>粘贴 ${cred.what}</b><p>${product === 'gpt' ? '点右侧按钮直接跳转打开 Token 页面，全选复制后粘贴到下方：' : `粘贴刚才复制的 ${cred.what} 内容：`}</p></div>
-                <button class="primary sm" type="button" data-open="${cred.url}">${I('external', 15)} ${cred.open}</button>
+
+        view.innerHTML = `
+          ${product === 'claude' ? claudeRules(false) : ''}
+          ${twoCol ? '' : cookieGuide(product)}
+          <div class="${twoCol ? 'wb-two-col' : ''}">
+            ${twoCol ? `<section class="wb-card">
+              <div class="wb-head">
+                <div>
+                  <div class="wb-eyebrow">STEP 02 · OPERATION GUIDE</div>
+                  <h1>${isGem ? '3 步拿到 SheerID 认证链接' : '3 步拿到账号临时 Token'}</h1>
+                  <p>已锁定方案：<strong>${esc(S.preview.plan_label)}</strong></p>
+                </div>
               </div>
+              ${isGem ? geminiSteps() : tokenSteps()}
+            </section>` : ''}
+
+            <section class="wb-card">
+              <div class="wb-head">
+                <div>
+                  <div class="wb-eyebrow">PASTE & PRE-FLIGHT CHECK</div>
+                  <h1>粘贴 ${esc(cred.what)}</h1>
+                  <p>${product === 'gpt' ? '点击右侧按钮直接跳转打开 Token 页面，全选复制后粘贴到下方：' : isGem ? '粘贴浏览器地址栏中 services.sheerid.com 开头的完整链接：' : `按上方 4 步图示复制 ${cred.what} 粘贴到下方：`}</p>
+                </div>
+                <button class="btn-pri sm" type="button" data-open="${esc(cred.url)}">${I('external', 14)} ${esc(cred.open)}</button>
+              </div>
+
               <textarea id="tok" class="paste" spellcheck="false" placeholder="${esc(cred.placeholder)}">${esc(S.token)}</textarea>
-              <div class="demo-chips">
-                <span>演示快速填入：</span>
-                <button type="button" class="dchip" id="fillOkTok">填入有效账号凭证 (含半价资格)</button>
-                ${isHalf ? '<button type="button" class="dchip" id="fillNoHalfTok">填入无半价资格账号 (测试拦截保护)</button>' : ''}
+
+              <div class="demo-bar">
+                <span>演示一键填入：</span>
+                ${isGem
+                  ? `<button type="button" class="dchip" id="fillOkTok">填入有效 SheerID 链接</button>`
+                  : `<button type="button" class="dchip" id="fillOkTok">填入有效凭证 (含半价资格)</button>${isHalf ? `<button type="button" class="dchip" id="fillNoHalfTok">填入无半价资格账号 (测试拦截)</button>` : ''}`
+                }
               </div>
-              <p class="paste-note">${cred.what} 仅用于当次升级，完成后系统立即销毁原始密文。</p>
-              ${isHalf ? msg('warn', '当前为 Plus 半价专用码，系统将在扣费前自动无损检查半价资格，不符资格不会扣码。') : ''}
-              ${product === 'claude' ? '<label class="rule-ack"><input type="checkbox" id="ack"> 我已确认账号完成 KYC，并知悉封号与充值无关</label>' : ''}
-              <div class="detect" id="detect"><div><b>账号状态检测</b><span>粘贴 ${cred.what} 后自动检测有效性与当前订阅状态</span></div><button class="link-btn" id="recheck" type="button">${I('refresh', 15)} 重新检查</button></div>
+
+              ${isHalf ? msg('warn', '当前为 Plus 半价兑换码：系统将自动预检官方半价资格，不具备资格会直接拦下，绝不扣码。') : ''}
+              ${product === 'claude' ? '<label class="rule-ack"><input type="checkbox" id="ack"> 我已确认账号完成 KYC，并清楚 Claude 只质保订阅开通、封号与本站无关</label>' : ''}
+              <label class="rule-ack" id="forceRow" hidden><input type="checkbox" id="force"> 该账号当前已有在期订阅，我确认仍要继续执行本次充值</label>
+
+              <div class="detect-bar" id="detect">
+                <div><b>${isGem ? '链接格式检测' : '账号状态预检'}</b><span>粘贴后自动核验凭证有效性与当前订阅状态</span></div>
+                <button class="btn-sec" style="height:30px;padding:0 10px;font-size:12px;" id="recheckBtn" type="button">${I('refresh', 13)} 检查</button>
+              </div>
               <div id="tMsg"></div>
-              <div class="act-row">
-                <button class="ghost-btn" id="back" type="button">${I('back', 15)} 返回上一步</button>
-                <button class="ghost-btn" id="clear" type="button">${I('trash', 15)} 清空</button>
-                <button class="primary sm" id="start" type="button" disabled>${I('sparkles', 15)} 开始全自动升级</button>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap;">
+                <div style="display:flex;gap:8px;">
+                  <button class="btn-sec" id="backBtn" type="button">${I('back', 14)} 返回上一步</button>
+                  <button class="btn-sec" id="clearBtn" type="button">${I('trash', 14)} 清空</button>
+                </div>
+                <button class="btn-pri" id="startBtn" type="button" disabled>${I('sparkles', 15)} ${isGem ? '开始自动认证' : '开始自动升级'}</button>
               </div>
-            </div>
-          </div>
-        </section>`;
-        bindTokenHelpers(view);
-        const tok = $('#tok'), start = $('#start'), det = $('#detect'), ack = $('#ack');
-        const setDet = (cls, title, text) => { det.className = 'detect ' + cls; det.querySelector('b').textContent = title; det.querySelector('span').textContent = text; };
-        const refreshBtn = () => { start.disabled = !S.check || S.check.half_ineligible || (ack && !ack.checked); };
-        if (ack) ack.onchange = refreshBtn;
+            </section>
+          </div>`;
+
+        bindHelpers(view);
+        const tok = $('#tok'), startBtn = $('#startBtn'), det = $('#detect'), ack = $('#ack'), force = $('#force');
+        const setDet = (cls, title, text) => { det.className = 'detect-bar ' + cls; det.querySelector('b').textContent = title; det.querySelector('span').textContent = text; };
+        const refresh = () => {
+          startBtn.disabled = !S.check || S.check.half_ineligible || (S.check.already_subscribed && !force.checked) || (ack && !ack.checked);
+        };
+        if (ack) ack.onchange = refresh;
+        if (force) force.onchange = refresh;
 
         const check = async () => {
-          S.token = tok.value.trim(); S.check = null; refreshBtn();
-          if (!S.token) return setDet('', '账号状态检测', `粘贴 ${cred.what} 后自动检测有效性与当前订阅状态`);
-          setDet('', '正在检测…', '正在核验登录会话与套餐资格');
+          S.token = tok.value.trim(); S.check = null; $('#forceRow').hidden = true; refresh();
+          if (!S.token) return setDet('', isGem ? '链接格式检测' : '账号状态预检', '粘贴后自动核验凭证有效性与当前订阅状态');
+          setDet('', '正在检测…', '正在核验目标会话与套餐资格');
           try {
             const c = await mockApi('/recharge/token-check', { chatgpt_token: S.token, redeem_code: S.code });
             S.check = c;
-            if (c.half_ineligible) setDet('bad', '拦截保护：没有半价资格', c.warning);
-            else setDet('ok', '账号状态正常 · 可以升级', `已识别 ${c.email}，当前方案：${c.plan_label}`);
-          } catch (e) { setDet('bad', '凭证检查未通过', e.message); }
-          refreshBtn();
+            if (c.half_ineligible) setDet('bad', '拦截保护：该账号无半价资格', c.warning);
+            else if (c.already_subscribed) { $('#forceRow').hidden = false; setDet('warn', '账号已有在期订阅', `已识别 ${c.email}（${c.plan_label}），如需继续请勾选确认框`); }
+            else setDet('ok', isGem ? '认证链接校验通过' : '账号状态正常 · 可以升级', `已识别 ${c.email} · ${c.plan_label}`);
+          } catch (e) { setDet('bad', '预检未通过', e.message); }
+          refresh();
         };
-        let t; tok.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 260); });
-        $('#fillOkTok').onclick = () => { tok.value = '{"user":{"email":"atelier.member@gmail.com","promo_ph_50_eligible":true},"accessToken":"eyJhbGciOiJSUzI1NiJ9.valid"}'; check(); };
-        if ($('#fillNoHalfTok')) $('#fillNoHalfTok').onclick = () => { tok.value = '{"user":{"email":"old.user@gmail.com"},"accessToken":"no_half_demo_token"}'; check(); };
-        $('#recheck').onclick = check;
-        $('#back').onclick = () => go('redeem');
-        $('#clear').onclick = () => { tok.value = ''; check(); };
-        start.onclick = async () => {
-          start.disabled = true; start.textContent = '正在提交…';
+
+        let t;
+        tok.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 240); });
+        $('#fillOkTok').onclick = () => {
+          tok.value = isGem
+            ? 'https://services.sheerid.com/verify/67b81920e12f/?verificationId=6749a8f1902c4b'
+            : product === 'claude' ? 'sk-ant-sid01-DemoValidSessionKey992817263544'
+            : product === 'grok' ? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.DemoGrokSsoToken'
+            : '{"user":{"email":"buyer.demo@gmail.com","promo_ph_50_eligible":true},"accessToken":"eyJhbGciOiJSUzI1NiJ9.valid"}';
+          check();
+        };
+        if ($('#fillNoHalfTok')) $('#fillNoHalfTok').onclick = () => { tok.value = '{"user":{"email":"old.account@gmail.com"},"accessToken":"no_half_token"}'; check(); };
+        $('#recheckBtn').onclick = check;
+        $('#backBtn').onclick = () => go('redeem');
+        $('#clearBtn').onclick = () => { tok.value = ''; check(); };
+        startBtn.onclick = async () => {
+          startBtn.disabled = true; startBtn.textContent = '正在提交任务…';
           const r = await mockApi('/recharge/submit', { redeem_code: S.code, chatgpt_token: S.token });
           S.job = r; S.token = ''; S.check = null; S.preview = null; S.code = '';
           go('progress');
@@ -712,128 +909,198 @@
         if (S.token) check();
       }
 
-      // Step 3: 升级实时进度球
+      // ==================== Step 3: 实时处理进度 + 取消排队 + 领取入口 ====================
       function vProgress() {
-        view.innerHTML = `<section>
-          ${heading('Step 3 / 4', '正在全自动处理升级', '页面会自动轮询实时状态，刷新或关闭不会重复扣款', '<div class="big-no">03</div>')}
-          <div class="two-col">
-            <div>
-              <div class="orb"><svg viewBox="0 0 120 120"><circle class="orb-track" cx="60" cy="60" r="52"/><circle class="orb-bar" id="orbBar" cx="60" cy="60" r="52" pathLength="100"/></svg><div class="orb-in"><span id="orbIc">${I('send', 24)}</span><b id="orbPct">0%</b></div></div>
-              <p class="flow-now" id="flowNow">正在连接升级通道…</p>
-              <ol class="flow-steps" id="flowSteps"></ol>
-            </div>
-            <div>
-              <div class="detail-card"><h3 style="margin:0 0 12px">订单详情</h3><dl class="kvl" id="kv"></dl>
-                <p style="font-size:0.8rem;color:var(--ink-muted);margin-top:14px" id="pNote">开通完成后会自动为您关闭下期自动续费。</p>
-                <div class="act-row" style="justify-content:flex-start"><button class="primary sm" id="again" type="button" hidden>${I('refresh', 15)} 继续兑换下一张卡密</button></div>
+        const isGem = S.job && S.job.product === 'gemini';
+        view.innerHTML = `
+          <div class="wb-two-col">
+            <section class="wb-card" style="text-align:center;">
+              <div class="wb-eyebrow">STEP 03 · REALTIME FULFILLMENT</div>
+              <h2 style="margin:4px 0 16px;font-size:20px;font-weight:800;" id="pTitle">${isGem ? '正在自动提交学生认证' : '正在全自动处理订阅升级'}</h2>
+              <div class="orb">
+                <svg viewBox="0 0 120 120"><circle class="orb-track" cx="60" cy="60" r="52"/><circle class="orb-bar" id="orbBar" cx="60" cy="60" r="52" pathLength="100"/></svg>
+                <div class="orb-in"><span id="orbIc">${I('send', 22)}</span><b id="orbPct">0%</b></div>
               </div>
-            </div>
-          </div>
-        </section>`;
-        const STEPS_UP = [
-          ['send', '已提交', '订单已受理并锁定幂等键'],
-          ['user', '核验会话', '账号与地区报价确认通过'],
-          ['lock', '安全直充', '直充卡台已完成官方账单支付'],
-          ['sparkles', '开通并关续费', '会员已生效，自动续费已关闭']
-        ];
+              <div style="font-size:14px;font-weight:700;color:var(--primary);" id="flowNow">正在连接直充队列…</div>
+              <ol class="flow-steps" id="flowSteps" style="text-align:left;"></ol>
+            </section>
+
+            <section class="wb-card">
+              <div class="wb-head">
+                <div><div class="wb-eyebrow">ORDER SUMMARY</div><h1 style="font-size:19px;">${isGem ? '认证任务详情' : '升级订单详情'}</h1></div>
+              </div>
+              <dl class="kvl" id="kv"></dl>
+              <div id="claimBox" hidden style="margin-top:14px;padding:14px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--primary);"></div>
+              <p style="font-size:12.5px;color:var(--ink-muted);margin:14px 0;" id="pNote">关闭或刷新页面不会中断后台处理，也不会重复扣款。</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-sec" id="cancelJobBtn" type="button" hidden>${I('x', 14)} 取消排队（退回兑换码）</button>
+                <button class="btn-pri sm" id="againBtn" type="button" hidden>${I('refresh', 14)} 继续使用其他兑换码</button>
+              </div>
+            </section>
+          </div>`;
+
+        const STEPS_LIST = isGem
+          ? [['send', '已提交', '任务已受理进入队列'], ['search', '检查链接', 'SheerID 链接状态正常'], ['sparkles', '提交资料', '已自动提交学生核验资料'], ['clock', '官方审核', 'SheerID 官方审核已通过'], ['check', '认证完成', '可返回 Google 页面领取优惠']]
+          : [['send', '已提交', '锁定兑换码幂等键'], ['user', '验证账号', '目标账号与资格核验通过'], ['lock', '安全支付', '直充卡台已完成官方账单结算'], ['sparkles', '开通会员', '会员权益已生效并关闭自动续费'], ['check', '升级完成', '临时凭证密文已彻底清理']];
+
         const tick = async () => {
           const j = await mockApi('/recharge/jobs/' + encodeURIComponent(S.job.job_id));
-          const end = j.status === 'succeeded';
-          const phase = end ? 4 : Math.min(3, j.phase || 1);
-          const pct = end ? 100 : phase * 25;
+          const end = j.status === 'succeeded', fail = j.status === 'failed';
+          const phase = end ? 5 : Math.min(4, j.phase || 1);
+          const pct = end ? 100 : fail ? 0 : phase * 22;
           $('#orbBar').style.strokeDashoffset = String(100 - pct);
           $('#orbPct').textContent = pct + '%';
-          $('#orbIc').innerHTML = I(end ? 'check' : 'zap', 24);
-          $('#flowNow').textContent = end ? '🎉 升级成功，官方订阅已生效！' : '正在为您执行官方直充开通…';
-          $('#flowSteps').innerHTML = STEPS_UP.map(([ic, t, sub], i) => `<li class="${i < phase ? 'done' : ''}"><span class="fs-dot">${I(i < phase ? 'check' : ic, 14)}</span><div><b>${t}</b><small>${i < phase ? sub : '等待中'}</small></div></li>`).join('');
-          $('#kv').innerHTML = `<div><dt>当前状态</dt><dd>${esc(STATUS[j.status] || j.status)}</dd></div><div><dt>升级套餐</dt><dd>${esc(j.plan_label)}</dd></div><div><dt>目标账号</dt><dd class="mono">${esc(j.account)}</dd></div><div><dt>订单编号</dt><dd class="mono">${esc(j.job_id)}</dd></div>`;
-          if (end) { clearInterval(S.timer); $('#again').hidden = false; }
+          $('#orbIc').innerHTML = I(end ? 'check' : fail ? 'x' : 'zap', 22);
+          $('#pTitle').textContent = end ? (isGem ? '学生认证已通过' : '订阅升级成功') : fail ? '已取消排队，兑换码已退回' : $('#pTitle').textContent;
+          $('#flowNow').textContent = end ? (isGem ? '🎉 SheerID 验证通过！' : '🎉 官方订阅已开通生效！') : fail ? '兑换码已恢复为未兑换状态' : '正在安全执行中…';
+          $('#flowSteps').innerHTML = STEPS_LIST.map(([ic, t, sub], i) => `<li class="${i < phase ? 'done' : ''}"><span class="fs-dot">${I(i < phase ? 'check' : ic, 13)}</span><div><b>${t}</b><small>${i < phase ? sub : '等待中'}</small></div></li>`).join('');
+          $('#kv').innerHTML = `
+            <div><dt>当前状态</dt><dd style="color:var(--primary);">${esc(STATUS[j.status] || j.status)}</dd></div>
+            <div><dt>${isGem ? '认证项目' : '升级套餐'}</dt><dd>${esc(j.plan_label)}</dd></div>
+            <div><dt>${isGem ? '认证标识' : '目标账号'}</dt><dd class="mono">${esc(j.account || '-')}</dd></div>
+            <div><dt>任务单号</dt><dd class="mono">${esc(j.job_id || j.id)}</dd></div>`;
+
+          $('#cancelJobBtn').hidden = !(j.status === 'running');
+          if (end && j.redirect_url) {
+            const cb = $('#claimBox');
+            cb.hidden = false;
+            cb.innerHTML = `<div style="font-weight:800;font-size:13.5px;color:var(--primary);margin-bottom:6px;">✨ 已生成 Google 学生优惠领取入口</div>
+              <a class="btn-pri sm" href="${esc(j.redirect_url)}" target="_blank" rel="noopener noreferrer">${I('external', 14)} 前往领取优惠</a>`;
+          }
+          if (end || fail) { clearInterval(S.timer); $('#againBtn').hidden = false; $('#cancelJobBtn').hidden = true; }
         };
-        $('#again').onclick = () => { S.job = null; go('redeem'); };
-        tick(); S.timer = setInterval(tick, 900);
+
+        $('#cancelJobBtn').onclick = async () => {
+          await mockApi('/recharge/jobs/cancel', { job_id: S.job.job_id });
+          toast('已取消排队，原兑换码已自动退回可用状态！');
+          tick();
+        };
+        $('#againBtn').onclick = () => { S.job = null; go('redeem'); };
+        tick(); S.timer = setInterval(tick, 950);
       }
 
-      // Step 4: 批量查码
+      // ==================== Step 4: 批量查码 + 单条升级进度回查 ====================
       function vLookup() {
         const sample = SUITE.loadDB().cdks.map((c) => c.code).join('\n');
-        view.innerHTML = `<section>
-          ${heading('Step 4 / 4', '批量兑换码查询', '每行输入一个兑换码，支持查看可用状态与关联订单进度')}
-          <div class="lookup-grid">
-            <div>
-              <label class="flabel" for="codes">兑换码列表</label>
-              <textarea id="codes" class="paste" style="min-height:220px">${esc(sample)}</textarea>
-              <div class="act-row" style="justify-content:space-between"><button class="ghost-btn" type="button" id="backUp">${I('back', 15)} 返回兑换</button><button class="primary sm" id="q" type="button">${I('search', 15)} 查询状态</button></div>
+        view.innerHTML = `
+          <div class="wb-two-col">
+            <section class="wb-card">
+              <div class="wb-head">
+                <div><div class="wb-eyebrow">BATCH CDK LOOKUP</div><h1 style="font-size:20px;">批量兑换码状态查询</h1><p>每行输入一个兑换码（最多 100 条），实时核查可用状态与绑定账号</p></div>
+              </div>
+              <textarea id="codesInp" class="paste" style="min-height:210px;">${esc(sample)}</textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="lineCnt">已输入 ${sample.split('\n').length} 条</span>
+                <button class="btn-pri sm" id="batchBtn" type="button">${I('search', 14)} 查询全部状态</button>
+              </div>
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;">
+                <input id="singleInp" class="cdk-box" style="flex:1;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--border-default);background:var(--bg-subtle);color:var(--ink-primary);font:13px 'JetBrains Mono',monospace;" value="CDK-PLUS-1094-M2X8" placeholder="输入单条已兑卡密回查升级进度" />
+                <button class="btn-sec" id="singleJobBtn" type="button">查单条进度 →</button>
+              </div>
+              <div id="lErr"></div>
+            </section>
+
+            <section class="wb-card">
+              <div class="wb-head"><div><div class="wb-eyebrow">QUERY RESULTS</div><h1 style="font-size:20px;" id="resHead">查询结果</h1></div></div>
+              <div id="resBody"><p style="color:var(--ink-muted);font-size:13.5px;">点击左侧「查询全部状态」显示统计与逐条明细</p></div>
+            </section>
+          </div>`;
+
+        const getLines = () => $('#codesInp').value.split(/\n/).map((x) => x.trim()).filter(Boolean);
+        $('#codesInp').oninput = () => { $('#lineCnt').textContent = `已输入 ${getLines().length} 条`; };
+        $('#batchBtn').onclick = async () => {
+          const r = await mockApi('/redeem/batch-lookup', { redeem_codes: getLines() });
+          const cnt = (fn) => r.items.filter(fn).length;
+          $('#resHead').textContent = `共查出 ${r.count} 条记录`;
+          $('#resBody').innerHTML = `
+            <div class="res-sum">
+              <div><b>${r.count}</b><span>查询总数</span></div>
+              <div><b style="color:#10b981;">${cnt((x) => x.status === 'unused')}</b><span>未兑可用</span></div>
+              <div><b style="color:var(--primary);">${cnt((x) => x.status === 'redeemed')}</b><span>已兑完成</span></div>
+              <div><b style="color:#ef4444;">${cnt((x) => !['unused', 'redeemed'].includes(x.status))}</b><span>停用/无效</span></div>
             </div>
-            <div>
-              <b>查询结果</b>
-              <div id="res"><p style="color:var(--ink-muted);font-size:0.86rem;margin-top:14px">点击左侧「查询状态」查看结果</p></div>
-            </div>
-          </div>
-        </section>`;
-        $('#backUp').onclick = () => go('redeem');
-        $('#q').onclick = async () => {
-          const list = $('#codes').value.split(/\n/).map((s) => s.trim()).filter(Boolean);
-          const r = await mockApi('/redeem/batch-lookup', { redeem_codes: list });
-          const n = (f) => r.items.filter(f).length;
-          $('#res').innerHTML = `<div class="res-sum"><div><b>${r.count}</b><span>总数</span></div><div><b>${n((x) => x.status === 'unused')}</b><span>可用</span></div><div><b>${n((x) => x.status === 'redeemed')}</b><span>已用</span></div><div><b>${n((x) => !['unused', 'redeemed'].includes(x.status))}</b><span>无效</span></div></div>` +
-            r.items.map((x) => `<div class="res-item"><code class="mono">${esc(x.redeem_code)}</code><span>${esc(x.plan_label)}</span><b>${esc(STATUS[x.status] || x.status)}</b></div>`).join('');
+            <div>${r.items.map((x) => `<div class="res-row"><code class="mono" style="font-weight:700;">${esc(x.redeem_code)}</code><span style="color:var(--ink-secondary);">${esc(x.plan_label)}</span><strong style="color:${x.status === 'unused' ? '#10b981' : x.status === 'redeemed' ? 'var(--primary)' : '#ef4444'};">${esc(STATUS[x.status] || x.status)}</strong></div>`).join('')}</div>`;
         };
+        $('#singleJobBtn').onclick = async () => {
+          try {
+            const j = await mockApi('/redeem/job-lookup', { redeem_code: $('#singleInp').value });
+            S.job = j; go('progress');
+          } catch (e) { $('#lErr').innerHTML = msg('err', e.message); }
+        };
+        $('#batchBtn').click();
       }
 
-      // 订阅查询 & Plus 半价资格（均完整保留右上角「↗ 打开 Token 页面」跳转按钮！）
-      function queryPage({ eyebrow, title, sub, btn, onQuery }) {
-        view.innerHTML = `<section>
-          ${heading(eyebrow, title, sub)}
-          <div class="center-card">
-            <div class="paste-head">
-              <div><label class="flabel" for="qtok" style="margin:0">ChatGPT Token</label><p>先登录目标账号，点右侧按钮一键打开官方 Token 页面全选复制：</p></div>
-              <button class="primary sm" type="button" data-open="${TOKEN_URL}">${I('external', 15)} 打开 Token 页面</button>
+      // ==================== 订阅查询 & Plus 半价资格（均带「↗ 打开 Token 页面」一键跳转） ====================
+      function queryPage({ eyebrow, title, sub, btn, demoButtons, onQuery }) {
+        view.innerHTML = `
+          <section class="wb-card" style="max-width:780px;margin:0 auto;">
+            <div class="wb-head">
+              <div><div class="wb-eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>
+              <button class="btn-pri sm" type="button" data-open="${TOKEN_URL}">${I('external', 14)} 打开 Token 页面</button>
             </div>
-            <textarea id="qtok" class="paste" placeholder="粘贴 chatgpt.com/api/auth/session 页面的全部 JSON 内容">{"user":{"email":"demo.user@gmail.com","promo_ph_50_eligible":true},"accessToken":"demo"}</textarea>
-            <div class="act-row">
-              <button class="ghost-btn" type="button" id="backUp">${I('back', 15)} 返回卡密兑换</button>
-              <button class="primary sm" type="button" id="qBtn">${I('search', 15)} ${btn}</button>
+            <textarea id="qtok" class="paste" placeholder="点击右上角「打开 Token 页面」全选复制全部内容粘贴到这里">{"user":{"email":"demo.user@gmail.com","promo_ph_50_eligible":true},"accessToken":"demo_session_token"}</textarea>
+            <div class="demo-bar">${demoButtons || ''}</div>
+            <p style="font-size:12px;color:var(--ink-muted);margin:10px 0 0;">只读查询：不创建订单、不扣除任何兑换码，查询完毕即刻释放不留存。</p>
+            <div style="display:flex;justify-content:space-between;margin-top:16px;">
+              <button class="btn-sec" type="button" id="backUpBtn">${I('back', 14)} 返回卡密兑换</button>
+              <button class="btn-pri sm" type="button" id="runQBtn">${I('search', 14)} ${esc(btn)}</button>
             </div>
-          </div>
-          <div id="qRes"></div>
-        </section>`;
-        bindTokenHelpers(view);
-        $('#backUp').onclick = () => go('redeem');
-        $('#qBtn').onclick = async () => { $('#qRes').innerHTML = await onQuery($('#qtok').value); };
+            <div id="qRes"></div>
+          </section>`;
+        bindHelpers(view);
+        $('#backUpBtn').onclick = () => go('redeem');
+        $('#runQBtn').onclick = async () => { $('#qRes').innerHTML = await onQuery($('#qtok').value); };
+        view.querySelectorAll('[data-qfill]').forEach((b) => (b.onclick = () => { $('#qtok').value = b.dataset.qfill; $('#runQBtn').click(); }));
       }
 
       function vSub() {
         queryPage({
-          eyebrow: 'Account Status', title: '订阅状态查询', sub: '只读查询账号当前套餐档位，不创建订单、不扣费。', btn: '立即查询订阅',
+          eyebrow: 'READ-ONLY SUBSCRIPTION CHECK', title: 'ChatGPT 订阅状态查询', sub: '使用当前账号临时 Token 查询套餐档位与会话有效期。', btn: '立即查询订阅',
           onQuery: async (t) => {
             const c = await mockApi('/recharge/token-check', { chatgpt_token: t });
-            return `<div class="result-card"><div class="verdict"><span class="status-mark ok">${I('check', 20)}</span><div><b>已识别账号：${esc(c.email)}</b><div style="font-size:0.84rem;color:var(--ink-secondary)">当前套餐：${esc(c.plan_label)}</div></div></div></div>`;
+            return `<div class="msg ok" style="margin-top:18px;display:block;">
+              <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">✓ 已识别账号：${esc(c.email)}</div>
+              <div style="font-size:13px;">当前套餐：<strong>${esc(c.plan_label)}</strong> · 会话状态：有效</div>
+            </div>`;
           }
         });
       }
 
       function vHalf() {
         queryPage({
-          eyebrow: 'Plus Half Price', title: 'Plus 官方半价资格检测', sub: '只读检测目标账号是否命中官方首月 50% 半价活动，不扣费、不建单。', btn: '检测半价资格',
+          eyebrow: 'PLUS 50% PROMO CHECK', title: 'Plus 官方半价资格检测', sub: '买半价码或兑换前可先粘贴 Token 检测是否命中官方首月 50% 优惠活动。', btn: '检测半价资格',
+          demoButtons: `<span>切换测试样本：</span><button type="button" class="dchip" data-qfill='{"user":{"email":"eligible@gmail.com"}}'>有半价资格样本</button><button type="button" class="dchip" data-qfill='no_half_sample'>无半价资格样本</button>`,
           onQuery: async (t) => {
             const r = await mockApi('/promo/half-price', { chatgpt_token: t });
-            return `<div class="result-card"><div class="verdict"><span class="status-mark ${r.eligible ? 'ok' : 'bad'}">${I(r.eligible ? 'check' : 'x', 20)}</span><div><b>${r.eligible ? '具备官方 Plus 半价资格' : '当前账号无半价资格'}</b><div style="font-size:0.84rem;color:var(--ink-secondary)">${esc(r.message)}</div></div></div></div>`;
+            return `<div class="msg ${r.eligible ? 'ok' : 'err'}" style="margin-top:18px;display:block;">
+              <div style="font-weight:800;font-size:15px;">${r.eligible ? '✓ 账号具备官方 Plus 半价资格！' : '✕ 当前账号没有半价资格'}</div>
+              ${r.eligible ? `<div class="mono" style="font-size:20px;font-weight:800;margin:6px 0;">${r.amount.toFixed(2)} ${r.currency} <s style="font-size:13px;opacity:0.65;">原价 ${r.list_amount.toFixed(2)} ${r.currency}</s> (-${r.discount_percent}%)</div>` : ''}
+              <div style="font-size:13px;margin-top:4px;">${esc(r.message)}</div>
+              ${r.eligible ? `<button class="btn-pri sm" style="margin-top:10px;" type="button" onclick="location.hash='#upgrade'">去使用半价兑换码 →</button>` : ''}
+            </div>`;
           }
         });
       }
 
-      // 2FA 本地动态码（原版 WebCrypto RFC 6238 算法）
+      // ==================== 2FA 本地动态验证码（支持 otpauth:// 与 邮箱----密码----密钥 自动提取） ====================
       const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-      function parseB32(raw) {
+      function parseSecret(raw) {
         let s = String(raw || '').trim();
-        if (s.includes('----')) { const p = s.split('----').map((x) => x.trim()).filter(Boolean); if (p.length >= 3) s = p[p.length - 1]; }
+        if (!s) return { empty: true };
+        if (/^otpauth:\/\//i.test(s)) {
+          try { s = new URL(s).searchParams.get('secret') || ''; } catch {}
+        } else if (s.includes('----')) {
+          const parts = s.split('----').map((x) => x.trim()).filter(Boolean);
+          if (parts.length >= 3) s = parts[parts.length - 1];
+        }
         const clean = s.replace(/[\s-=]+/g, '').toUpperCase();
-        if (clean.length < 16 || !/^[A-Z2-7]+$/.test(clean)) return null;
+        if (/^\d{6}$/.test(clean)) return { err: '你粘贴的是 6 位临时数字验证码，请粘贴绑定身份验证器时的 32 位字母数字密钥。' };
+        if (clean.length < 16 || !/^[A-Z2-7]+$/.test(clean)) return { err: '密钥格式有误（标准 Base32 密钥仅含字母 A-Z 与数字 2-7，通常 16～32 位）。' };
         const out = []; let bits = 0, count = 0;
         for (let i = 0; i < clean.length; i++) { bits = (bits << 5) | B32.indexOf(clean[i]); count += 5; if (count >= 8) { count -= 8; out.push((bits >>> count) & 0xff); } }
-        return new Uint8Array(out);
+        return { clean, bytes: new Uint8Array(out) };
       }
-      async function totp6(bytes) {
+      async function calcTotp(bytes) {
         const c = Math.floor(Date.now() / 1000 / 30);
         const buf = new Uint8Array(8); buf[4] = (c >>> 24) & 0xff; buf[5] = (c >>> 16) & 0xff; buf[6] = (c >>> 8) & 0xff; buf[7] = c & 0xff;
         const k = await crypto.subtle.importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
@@ -841,38 +1108,61 @@
         const o = m[m.length - 1] & 0x0f;
         return String((((m[o] & 0x7f) << 24) | (m[o + 1] << 16) | (m[o + 2] << 8) | m[o + 3]) % 1000000).padStart(6, '0');
       }
+
       function v2fa() {
-        view.innerHTML = `<section>
-          ${heading('Two-Factor Auth', '2FA 验证码生成', '纯浏览器 WebCrypto 本地计算 6 位动态码，支持直接粘贴 32 位密钥或「邮箱----密码----密钥」自动提取。')}
-          <div class="center-card">
-            <label class="flabel" for="totpSec">2FA 密钥（Base32）</label>
-            <input id="totpSec" class="totp-input" value="JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP" />
+        view.innerHTML = `
+          <section class="wb-card" style="max-width:760px;margin:0 auto;">
+            <div class="wb-head">
+              <div><div class="wb-eyebrow">LOCAL WEBCRYPTO TOTP</div><h1>2FA 两步验证码生成</h1><p>支持直接粘贴 32 位密钥（含空格也可）或 <code>邮箱----密码----密钥</code> 整行自动提取，全程浏览器本地计算零上传。</p></div>
+            </div>
+            <label class="flabel" for="totpInp">2FA 密钥（Base32）</label>
+            <input id="totpInp" class="totp-input" value="demo.account@gmail.com----Pass1234----JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP" />
+            <div id="totpErr"></div>
             <div class="totp-stage" id="totpStage">
-              <div class="totp-main">
-                <div><span style="font-size:0.8rem;color:var(--ink-muted)">当前 6 位动态码（点击可复制）</span><div class="totp-digits" id="totpCode">--- ---</div></div>
-                <div><span style="font-size:0.82rem;color:var(--ink-secondary);margin-right:10px">剩余 <b id="totpLeft">30</b>s</span><button class="primary sm" id="totpCopy" type="button">${I('copy', 14)} 复制</button></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <span style="font-size:12px;color:var(--ink-muted);">当前 6 位动态验证码（点击数字可直接复制）</span>
+                  <div class="totp-digits" id="totpDigits">--- ---</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="mono" style="font-size:13px;color:var(--ink-secondary);">剩余 <b id="totpRem">30</b> 秒</span>
+                  <button class="btn-pri sm" id="copyTotpBtn" type="button">${I('copy', 14)} 复制验证码</button>
+                </div>
               </div>
               <div class="totp-bar"><i id="totpBar"></i></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--ink-secondary);flex-wrap:wrap;gap:8px;">
+                <span id="totpHint"></span>
+                <button class="btn-sec" style="height:28px;padding:0 10px;font-size:11.5px;" id="copyCleanBtn" type="button">复制整理后纯密钥</button>
+              </div>
             </div>
-          </div>
-        </section>`;
-        let curCode = '';
+          </section>`;
+
+        let curCode = '', curClean = '';
         const tick = async () => {
-          const bytes = parseB32($('#totpSec').value);
-          if (!bytes) { $('#totpCode').textContent = '密钥格式有误'; return; }
+          const el = $('#totpInp'); if (!el) return;
+          const p = parseSecret(el.value);
+          if (p.empty || p.err) {
+            $('#totpStage').hidden = true;
+            $('#totpErr').innerHTML = p.err ? msg('err', p.err) : '';
+            return;
+          }
+          $('#totpErr').innerHTML = '';
+          $('#totpStage').hidden = false;
+          curClean = p.clean;
           const rem = 30 - (Math.floor(Date.now() / 1000) % 30);
-          $('#totpLeft').textContent = rem;
+          $('#totpRem').textContent = rem;
           $('#totpBar').style.width = ((rem / 30) * 100).toFixed(1) + '%';
-          curCode = await totp6(bytes);
-          $('#totpCode').textContent = curCode.slice(0, 3) + ' ' + curCode.slice(3);
+          $('#totpHint').textContent = rem <= 5 ? '⏳ 即将刷新下一轮验证码，建议等几秒复制新码' : `✓ 已自动提取 ${p.clean.length} 位纯密钥，可直接填入验证框`;
+          curCode = await calcTotp(p.bytes);
+          $('#totpDigits').textContent = curCode.slice(0, 3) + ' ' + curCode.slice(3);
         };
-        $('#totpSec').oninput = tick;
-        $('#totpCopy').onclick = () => { navigator.clipboard?.writeText(curCode); toast('已复制验证码：' + curCode); };
-        $('#totpCode').onclick = $('#totpCopy').onclick;
+        $('#totpInp').oninput = tick;
+        $('#copyTotpBtn').onclick = $('#totpDigits').onclick = () => { navigator.clipboard?.writeText(curCode); toast('已复制 6 位验证码：' + curCode); };
+        $('#copyCleanBtn').onclick = () => { navigator.clipboard?.writeText(curClean); toast('已复制无空格纯密钥：' + curClean); };
         tick(); S.timer = setInterval(tick, 500);
       }
 
-      // 接收从卡网商城一键带过来的兑换码
+      // 接收从卡网商城带过来的兑换码
       window.addEventListener('message', (e) => {
         if (e.data && e.data.type === 'PREFILL_CDK' && e.data.code) {
           S.code = e.data.code;
@@ -882,13 +1172,14 @@
       });
 
       window.__onSuiteSync = (db) => {
-        $('#wmName').textContent = db.redeemName || '自助充值工坊';
-        $('#siteName2').textContent = db.redeemName || '自助充值工坊';
+        const nm = db.redeemName || '自助充值工坊';
+        $('#wmName').textContent = nm;
+        $('#siteName2').textContent = nm;
         paintThemeBtn();
+        render();
       };
       window.__onSuiteSync(SUITE.loadDB());
       window.addEventListener('hashchange', render);
-      render();
     })();
   </script>
 </body>
