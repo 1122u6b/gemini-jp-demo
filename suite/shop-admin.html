@@ -192,13 +192,82 @@
       }
 
       function payments(pane) {
-        pane.innerHTML = `<div class="card"><h2>商城收款通道配置（内置第三方易支付防伪造加固）</h2>
-          <p class="small muted">支持官方支付宝当面付、微信 Native、EPUSDT 及易支付。装机时已自动锁定私有回调路由，杜绝假回调白嫖卡密。</p>
-          <div class="tablewrap mt"><table><thead><tr><th>通道名称</th><th>交互模式</th><th>防伪造安全策略</th><th>状态</th><th>操作</th></tr></thead><tbody>
-            <tr><td><b>支付宝当面付 / 易支付 QR</b></td><td>本页二维码 (QR)</td><td><span class="tag ok">隐藏 notify_url 与签名参数</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('支持在网页直接填入商户ID与32位高熵密钥')">配置密钥</button></td></tr>
-            <tr><td><b>微信 Native 扫码</b></td><td>本页二维码 (QR)</td><td><span class="tag ok">RSA / 私有随机回调路径</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('支持配置微信商户证书或聚合网关')">配置密钥</button></td></tr>
-            <tr><td><b>USDT-TRC20 / BSC</b></td><td>链上金额匹配</td><td><span class="tag ok">区块确认自动回调</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('填写收款钱包地址即可启用')">配置钱包</button></td></tr>
-          </tbody></table></div></div>`;
+        const db = SUITE.loadDB();
+        const cbPath = db.payCallbackPath || '/api/pay-cb-9f3k8x2m/notify';
+        const allowIps = (db.epayAllowIps || ['203.0.113.58', '203.0.113.59']).join(' ');
+        pane.innerHTML = `
+          <div class="card">
+            <div class="row between">
+              <h2>商城收款通道配置（Dujiao-Next &ge; v1.5.4 · 四重防伪造锁死）</h2>
+              <span class="tag ok">免 CDN 直连 · TCP 物理源 IP 不可伪造</span>
+            </div>
+            <p class="small muted">支持官方支付宝当面付、微信 Native、USDT 链上监听及第三方易支付。强制采用服务端本页取码（QR），浏览器前端零暴露 <code>notify_url</code> 与签名参数。</p>
+            <div class="tablewrap mt"><table><thead><tr><th>通道名称</th><th>交互模式</th><th>防伪造安全策略</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td><b>支付宝当面付 / 易支付 QR</b></td><td>服务端拉码 (QR)</td><td><span class="tag ok">隐藏 notify_url + 严格核验实付金额</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('密钥采用只写掩码保护（尾号 ****91c2），支持 v2 RSA 非对称验签或 32 位高熵密钥')">密钥已掩码</button></td></tr>
+              <tr><td><b>微信 Native 扫码</b></td><td>服务端拉码 (QR)</td><td><span class="tag ok">RSA 平台证书验签 + 幂等防重入锁</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('微信商户 APIv3 证书已加密存储（权限 0600）')">密钥已掩码</button></td></tr>
+              <tr><td><b>USDT-TRC20 / BSC</b></td><td>链上精准小数匹配</td><td><span class="tag ok">区块确认达标后入账 + 防假充值合约</span></td><td><span class="tag ok">已启用</span></td><td><button class="btn sec sm" onclick="alert('仅收款公钥地址驻留内存，零私钥风险')">查看地址</button></td></tr>
+            </tbody></table></div>
+          </div>
+
+          <div class="card">
+            <div class="row between">
+              <h2>防假支付回调白嫖卡密 · 私有路径轮换 + 网关物理源 IP 白名单</h2>
+              <button class="btn sm" id="testFakePayBtn">🛡️ 模拟黑客伪造支付成功回调</button>
+            </div>
+            <p class="small muted">因为服务器<b>不套 CDN 直连公网</b>，Caddy 拿到的 TCP 连接源 IP 100% 真实、无法通过伪造请求头绕过。非支付网关服务器发来的回调在 Web 层直接 <code>403</code> 丢弃：</p>
+            <div class="form mt">
+              <div style="grid-column:span 2">
+                <label>当前私有支付回调路由（原默认 /api/v1/payments/callback 已永久返回 404）</label>
+                <input id="cbPathInp" type="text" class="mono" value="${esc(cbPath)}" readonly>
+              </div>
+              <div>
+                <label>快速轮换路由</label>
+                <button class="btn sec" type="button" id="rotCbBtn" style="width:100%">🔀 一键随机轮换回调路径</button>
+              </div>
+            </div>
+            <div class="form mt">
+              <div>
+                <label>易支付网关域名</label>
+                <input id="epayHostInp" type="text" class="mono" value="${esc(db.epayHost || 'pay.gateway-node.com')}">
+              </div>
+              <div style="grid-column:span 2">
+                <label>允许回调的网关出口公网 IP（空格分隔，直连 TCP remote_ip 物理校验）</label>
+                <input id="epayIpsInp" type="text" class="mono" value="${esc(allowIps)}">
+              </div>
+              <div>
+                <button class="btn" type="button" id="resolveEpayBtn" style="width:100%">解析并写入 Caddy 规则</button>
+              </div>
+            </div>
+            <pre class="mono small mt" style="margin-top:14px;padding:13px 16px;border-radius:12px;background:#131B17;color:#D8F3E5;overflow-x:auto;"># 自动生成的 Caddy 免 CDN 直连回调防火墙规则
+@forbid_fake_pay {
+    path ${esc(cbPath)}*
+    not remote_ip ${esc(allowIps)} 127.0.0.1
+}
+respond @forbid_fake_pay 403</pre>
+            <div id="fakePayResult" class="mono small mt" hidden style="padding:12px 15px;border-radius:12px;background:var(--ok-soft);color:var(--ok);"></div>
+          </div>`;
+
+        $('#rotCbBtn').onclick = () => {
+          const rand = Array.from({ length: 10 }, () => '23456789abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random() * 31)]).join('');
+          const nextPath = `/api/pay-cb-${rand}/notify`;
+          SUITE.saveDB({ payCallbackPath: nextPath });
+          toast('✅ 已生成新私有回调路径，旧路径立即作废返回 404！');
+          payments(pane);
+        };
+        $('#resolveEpayBtn').onclick = () => {
+          const host = $('#epayHostInp').value.trim() || 'pay.gateway-node.com';
+          const ips = $('#epayIpsInp').value.trim().split(/\s+/).filter(Boolean);
+          SUITE.saveDB({ epayHost: host, epayAllowIps: ips.length ? ips : ['203.0.113.58'] });
+          toast('✅ 已解析网关出口 IP 并热重载 Caddy 物理源 IP 白名单！');
+          payments(pane);
+        };
+        $('#testFakePayBtn').onclick = () => {
+          const box = $('#fakePayResult');
+          box.hidden = false;
+          box.innerHTML = `✓ [拦截实测] 黑客从 185.220.101.42 POST 伪造 trade_status=TRADE_SUCCESS&money=0.01：<br>` +
+            `  ├─ 扫默认路径 /api/v1/payments/callback ──▶ 404 Not Found<br>` +
+            `  └─ 撞私有路径 ${esc(cbPath)} ──▶ Caddy 校验 TCP remote_ip 不在 [${esc(allowIps)}] 白名单，直接 403 拦截（0 卡密泄露）`;
+        };
       }
 
       function content(pane) {
@@ -212,17 +281,55 @@
 
       function security(pane) {
         const db = SUITE.loadDB();
-        pane.innerHTML = `<div class="card"><h2>商城基础设置与防恶意锁库存保护</h2>
-          <div class="form">
-            <div><label>商城前台品牌名称</label><input id="djNameInp" type="text" value="${esc(db.shopName)}"></div>
-            <div><label>私有支付回调路由（防伪造）</label><input type="text" class="mono" value="/api/v1/pay-cb-9f3k8x2m" readonly></div>
-            <div><button class="btn" id="saveDjSet">保存设置</button></div>
+        pane.innerHTML = `
+          <div class="card">
+            <div class="row between">
+              <h2>防恶意拍单锁死库存 · 三重保险（与商城前台 05 结算页实时联动）</h2>
+              <button class="btn sec sm" onclick="SUITE.jumpTo('shop')">去商城前台体验下单验证码 ↗</button>
+            </div>
+            <div class="form mt">
+              <div><label>商城前台品牌名称</label><input id="djNameInp" type="text" value="${esc(db.shopName)}"></div>
+              <div>
+                <label>单 IP 允许同时未支付订单上限</label>
+                <select id="maxUnpaidSel">
+                  ${[1, 2, 3, 5].map((n) => `<option value="${n}" ${(db.maxUnpaidPerIp || 2) === n ? 'selected' : ''}>最多 ${n} 单未付款（超出禁拍）</option>`).join('')}
+                </select>
+              </div>
+              <div><label>超时自动释放库存</label><input type="text" value="15 分钟未支付自动关单回滚库存" readonly></div>
+              <div><button class="btn" id="saveDjSet">保存防刷策略</button></div>
+            </div>
+            <div class="mt small" style="display:grid;gap:10px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+                <input type="checkbox" id="chkCaptcha" ${db.guestCaptcha !== false ? 'checked' : ''} style="width:auto;">
+                <span><b>强制开启游客下单 & 登录图形验证码（SVG Captcha）</b> —— 关闭后前台可免验证码下单，建议始终开启防脚本锁死库存</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+                <input type="checkbox" id="chkAdmin2fa" ${db.shopAdmin2fa !== false ? 'checked' : ''} style="width:auto;">
+                <span><b>卡网后台管理员登录强制 TOTP 动态口令（Google / Microsoft Authenticator 2FA）</b> —— 即使密码泄露黑客也进不了后台</span>
+              </label>
+            </div>
           </div>
-          <div class="mt small">
-            <p>✓ <b>游客下单图形验证码（guest_create_order: true）</b>：已强制开启，防止黑客用脚本批量拍单不付款锁死卡密仓库库存。</p>
-            <p>✓ <b>全站配色联动</b>：当前与充值站共享「${esc((SUITE.PALETTES[db.palette] || SUITE.PALETTES.emerald).name)}」主题。</p>
-          </div></div>`;
-        $('#saveDjSet').onclick = () => { SUITE.saveDB({ shopName: $('#djNameInp').value.trim() }); toast('商城名称已同步至卡网前台 13 个页面！'); };
+
+          <div class="card">
+            <h2>免 CDN 直连公网 · 本机防扫防爆破状态核查</h2>
+            <div class="tablewrap mt"><table><thead><tr><th>防护项</th><th>当前运行状态</th><th>防御效果说明</th></tr></thead><tbody>
+              <tr><td><b>Caddy 严格 SNI 域名护盾</b></td><td><span class="tag ok">${db.sniShield !== false ? '已启用 (TLS Abort)' : '未启用'}</span></td><td>黑客/FOFA 直接扫 <code>https://服务器IP</code> 立即中断握手，不暴露任何域名证书</td></tr>
+              <tr><td><b>隐藏管理后台入口</b></td><td><span class="tag ok mono">${esc(db.shopAdminPath)}</span></td><td>常规扫描器扫 <code>/admin</code>、<code>/login</code>、<code>/.env</code> 全部返回 <code>404</code> + Fail2Ban 拉黑</td></tr>
+              <tr><td><b>单机合装内网回路供货</b></td><td><span class="tag ok">${db.localLoopbackUpstream !== false ? '127.0.0.1 闭环' : '公网白名单'}</span></td><td>卡网通过本机 <code>127.0.0.1:3000</code> 调充值站取码，延迟 &lt;1ms 且外网物理不可触达</td></tr>
+              <tr><td><b>底库零驻留架构</b></td><td><span class="tag ok">实时现开采购</span></td><td>卡网数据库不存上游 API 密钥与虚拟卡资产，极端情况被拖库也无核心资产损失</td></tr>
+            </tbody></table></div>
+          </div>`;
+
+        $('#saveDjSet').onclick = () => {
+          SUITE.saveDB({
+            shopName: $('#djNameInp').value.trim() || 'D&J Studio',
+            maxUnpaidPerIp: Number($('#maxUnpaidSel').value) || 2,
+            guestCaptcha: $('#chkCaptcha').checked,
+            shopAdmin2fa: $('#chkAdmin2fa').checked
+          });
+          toast('✅ 商城名称、图形验证码与单 IP 限拍策略已实时同步至商城前台！');
+          security(pane);
+        };
       }
 
       const TABS = { dash, products, upstream, orders, payments, content, security };
@@ -231,9 +338,9 @@
         products: ['商品管理与零售定价', '基于充值站自动推过来的供货成本价，自由设置商城零售价与多规格'],
         upstream: ['上游对接 · 商品映射', '连接配套自助充值站，一键导入/同步现开直充商品与加密仓卡密'],
         orders: ['商城订单与发卡记录', '查看买家付款流水与充值站自动回调签发的 CDK 凭证'],
-        payments: ['支付渠道配置', '配置支付宝/微信/USDT/第三方易支付（默认开启防伪造二维码模式）'],
+        payments: ['支付渠道 (四重防伪造)', '服务端拉码隐藏回调地址 + 随机私有回调路径 + 直连网关 TCP 源 IP 物理白名单'],
         content: ['专栏文章与系统公告', '管理卡网前台展示的新手图文指南与置顶公告'],
-        security: ['商城设置与防刷保护', '修改卡网店名、核查私有回调路由与防锁库存图形验证码']
+        security: ['商城设置与防刷保护', '防拍单锁库存三保险、后台 TOTP 2FA、免 CDN 严格 SNI 防扫核查']
       };
       let cur = 'dash';
       function show(t) {

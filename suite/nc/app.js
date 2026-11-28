@@ -41,8 +41,45 @@
     aboutTab: "brand",
     authMode: "login",
     meTab: "orders",
-    resellerTab: "overview"
+    resellerTab: "overview",
+    captchaCode: "8K4M",
+    captchaInput: "8K4M"
   };
+
+  function refreshCaptcha(prefill = false) {
+    const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let c = "";
+    for (let i = 0; i < 4; i++) c += chars[Math.floor(Math.random() * chars.length)];
+    state.captchaCode = c;
+    state.captchaInput = prefill ? c : "";
+  }
+
+  function isCaptchaOn() {
+    return !(window.SUITE && window.SUITE.loadDB().guestCaptcha === false);
+  }
+
+  function renderCaptchaWidget(label) {
+    if (!isCaptchaOn()) return "";
+    const c = state.captchaCode;
+    return `
+      <div style="padding:12px 14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:0.76rem;">
+          <span style="font-weight:700;color:var(--ink-secondary);">🛡️ ${label}</span>
+          <button type="button" style="color:var(--accent);font-weight:700;" data-fill-captcha="1">一键填入演示码</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 106px;gap:8px;align-items:center;">
+          <input id="nc-captcha-inp" class="input-field mono" style="height:40px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;" placeholder="输入右侧4位码" value="${state.captchaInput}" />
+          <button type="button" data-refresh-captcha="1" title="点击刷新图形验证码" style="height:40px;border-radius:9px;border:1px solid var(--border-default);background:var(--bg-surface);overflow:hidden;display:block;">
+            <svg viewBox="0 0 106 40" width="106" height="40">
+              <path d="M6,30 Q36,8 65,28 T100,14" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity="0.35"/>
+              <path d="M8,12 Q48,34 96,18" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.35"/>
+              <text x="53" y="26" text-anchor="middle" font-family="monospace" font-size="18" font-weight="800" letter-spacing="5" fill="var(--ink-primary)">${c}</text>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }
 
   const SCREEN_TITLES = {
     "home": "D&J Studio — 数字权益与 AI 订阅自动交付平台",
@@ -1026,14 +1063,19 @@
               <div style="display:flex;justify-content:space-between;"><span style="color:var(--ink-muted)">优惠券抵扣</span><span class="mono" style="color:var(--accent)">−¥${formatPrice(totals.discount)}</span></div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 20px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 14px;">
               <span style="font-weight:700;">实付金额</span>
               <span class="mono" style="font-size:1.55rem;font-weight:800;color:var(--accent);">¥${formatPrice(totals.total)}</span>
             </div>
 
+            ${renderCaptchaWidget("防恶意拍单锁死库存验证")}
+
             <button type="button" class="btn btn-primary btn-lg" style="width:100%;" id="submit-order-btn">
               提交订单并拉起收银台 →
             </button>
+            <div style="font-size:0.72rem;color:var(--ink-muted);margin-top:8px;text-align:center;">
+              单 IP 未支付锁单上限 ${(window.SUITE && window.SUITE.loadDB().maxUnpaidPerIp) || 2} 笔 · 15 分钟未付自动释放库存
+            </div>
           </div>
         </div>
       </div>
@@ -1093,8 +1135,11 @@
 
               <div>
                 <div style="font-size:0.82rem;color:var(--ink-muted)">应付实收金额</div>
-                <div class="mono" style="font-size:2.1rem;font-weight:800;color:var(--ink-primary);margin:4px 0 14px;">
+                <div class="mono" style="font-size:2.1rem;font-weight:800;color:var(--ink-primary);margin:4px 0 10px;">
                   ¥${formatPrice(totals.total || 140)} <span style="font-size:0.86rem;font-weight:600;color:var(--ink-muted)">CNY</span>
+                </div>
+                <div style="padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:0.78rem;font-weight:600;margin-bottom:14px;">
+                  🛡️ 本页原生 QR 安全模式：已隐藏私有回调地址与签名，并锁定网关服务器出口 IP 白名单
                 </div>
                 <p style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:20px;line-height:1.6;">
                   请使用支付宝 / 对应钱包扫描左侧二维码。支付回调确认后页面将<strong>自动跳转至拟物齿孔发卡票据</strong>，无需手动刷新。
@@ -1453,6 +1498,7 @@
                   </div>
                 </div>
               ` : ""}
+              ${renderCaptchaWidget("防撞库安全图形验证")}
               <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;">
                 ${state.authMode === "login" ? "进入会员个人中心 →" : state.authMode === "register" ? "创建 D&J 通行证 →" : "发送密码重置邮件 →"}
               </button>
@@ -2090,7 +2136,28 @@
       }
       return;
     }
+    if (e.target.closest("[data-refresh-captcha]")) {
+      refreshCaptcha(false);
+      renderStage();
+      return;
+    }
+    if (e.target.closest("[data-fill-captcha]")) {
+      state.captchaInput = state.captchaCode;
+      renderStage();
+      return;
+    }
     if (e.target.closest("#submit-order-btn")) {
+      if (isCaptchaOn()) {
+        const capEl = document.getElementById("nc-captcha-inp");
+        const val = (capEl ? capEl.value : state.captchaInput).trim().toUpperCase();
+        if (val !== state.captchaCode) {
+          toast("🛡️ 安全拦截：图形验证码不正确，已阻止创建未付锁单！");
+          refreshCaptcha(false);
+          renderStage();
+          return;
+        }
+        refreshCaptcha(true);
+      }
       navigate("payment", { resetPay: true });
       return;
     }
@@ -2230,6 +2297,9 @@
         inp.setSelectionRange(inp.value.length, inp.value.length);
       }
     }
+    if (e.target.id === "nc-captcha-inp") {
+      state.captchaInput = e.target.value;
+    }
     if (e.target.id === "cmd-search-input") {
       renderCmdResults(e.target.value);
     }
@@ -2245,10 +2315,23 @@
   document.addEventListener("submit", e => {
     if (e.target.id === "demo-auth-form") {
       e.preventDefault();
-      toast("演示登录成功：欢迎回到 D&J Studio 会员中心");
+      if (isCaptchaOn()) {
+        const capEl = document.getElementById("nc-captcha-inp");
+        const val = (capEl ? capEl.value : state.captchaInput).trim().toUpperCase();
+        if (val !== state.captchaCode) {
+          toast("🛡️ 防撞库拦截：请输入正确的 4 位图形验证码！");
+          refreshCaptcha(false);
+          renderStage();
+          return;
+        }
+        refreshCaptcha(true);
+      }
+      toast("演示登录成功：已通过防撞库校验，欢迎进入会员中心");
       navigate("me");
     }
   });
+
+  window.ncRenderStage = renderStage;
 
   document.addEventListener("keydown", e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

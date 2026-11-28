@@ -204,6 +204,7 @@
       document.getElementById('ncFootMark').textContent = mark;
       document.getElementById('ncFootBrand').textContent = name;
       document.getElementById('ncFootCopy').textContent = `© 2026 ${name} (${db.shopDomain}) · 独角数卡 (Dujiao-Next) 前端高定商城`;
+      if (typeof window.ncRenderStage === 'function') window.ncRenderStage();
     };
     document.addEventListener('DOMContentLoaded', () => window.__onSuiteSync(SUITE.loadDB()));
   </script>
