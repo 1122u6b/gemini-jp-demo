@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-palette="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nori Atelier — 数字权益商城、自助直充台与免 Root 自动装机系统演示</title>
+  <meta name="description" content="Editorial Warm Alabaster & Botanical Emerald 商业级发卡商城 + 自助直充站 + 免 Root/免密全兼容远程装机交互原型" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131B17'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23F8F6F1' font-family='monospace' font-weight='bold' font-size='12'%3ENA%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. Design System Tokens — Editorial Warm Alabaster & Botanical Emerald
+       (1:1 Craftsmanship aligned with nodeclub-ui-demo · Zero Purple!)
+       ========================================================================== */
+    :root {
+      --bg-canvas: hsl(42, 23%, 96%);       /* #F8F6F1 */
+      --bg-surface: hsl(0, 0%, 100%);       /* #FFFFFF */
+      --bg-subtle: hsl(40, 20%, 93%);       /* #F1EEE7 */
+      --bg-muted: hsl(38, 16%, 88.5%);      /* #E6E2D9 */
+      --bg-elevated: rgba(255, 255, 255, 0.88);
+      --bg-inverse: hsl(155, 16%, 10%);     /* #151D19 */
+
+      --ink-primary: hsl(152, 16%, 9%);     /* #131B17 */
+      --ink-secondary: hsl(150, 7%, 29%);   /* #454F49 */
+      --ink-muted: hsl(148, 5%, 46%);       /* #707B75 */
+      --ink-faint: hsl(146, 5%, 62%);       /* #99A29D */
+      --ink-on-accent: hsl(42, 30%, 98%);   /* #FCFBF8 */
+
+      --accent: hsl(163, 73%, 24%);         /* #116A50 Botanical Emerald */
+      --accent-hover: hsl(163, 78%, 19%);   /* #0B5640 */
+      --accent-soft: hsla(163, 73%, 24%, 0.09);
+      --accent-medium: hsla(163, 73%, 24%, 0.18);
+
+      --gold: hsl(34, 76%, 39%);            /* #AF6E18 Burnished Brass */
+      --gold-soft: hsla(34, 76%, 39%, 0.11);
+      --gold-medium: hsla(34, 76%, 39%, 0.22);
+
+      --success: hsl(156, 68%, 28%);
+      --success-soft: hsla(156, 68%, 28%, 0.10);
+      --warning: hsl(32, 82%, 40%);
+      --warning-soft: hsla(32, 82%, 40%, 0.12);
+      --danger: hsl(6, 68%, 45%);
+      --danger-soft: hsla(6, 68%, 45%, 0.10);
+      --info: hsl(196, 68%, 32%);
+      --info-soft: hsla(196, 68%, 32%, 0.10);
+
+      --border-subtle: rgba(20, 27, 23, 0.075);
+      --border-default: rgba(20, 27, 23, 0.12);
+      --border-strong: rgba(20, 27, 23, 0.22);
+      --focus-ring: hsla(163, 73%, 24%, 0.22);
+
+      --shadow-xs: 0 1px 2px rgba(18, 24, 20, 0.04);
+      --shadow-sm: 0 6px 18px -8px rgba(18, 24, 20, 0.07), 0 1px 3px rgba(18, 24, 20, 0.04);
+      --shadow-md: 0 16px 36px -14px rgba(18, 24, 20, 0.10), 0 2px 6px rgba(18, 24, 20, 0.04);
+      --shadow-lg: 0 28px 60px -20px rgba(18, 24, 20, 0.15), 0 4px 12px rgba(18, 24, 20, 0.05);
+      --shadow-float: 0 24px 48px -12px rgba(15, 22, 18, 0.18);
+
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --radius-pill: 999px;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --container-max: 1260px;
+      --header-height: 68px;
+    }
+
+    /* 卖家可为不同客户店铺一键切换的高定工坊辅色方案 */
+    [data-palette="slate"] {
+      --accent: hsl(194, 66%, 25%);
+      --accent-hover: hsl(194, 72%, 20%);
+      --accent-soft: hsla(194, 66%, 25%, 0.09);
+      --accent-medium: hsla(194, 66%, 25%, 0.18);
+      --focus-ring: hsla(194, 66%, 25%, 0.22);
+    }
+    [data-palette="bronze"] {
+      --accent: hsl(28, 65%, 31%);
+      --accent-hover: hsl(28, 70%, 25%);
+      --accent-soft: hsla(28, 65%, 31%, 0.10);
+      --accent-medium: hsla(28, 65%, 31%, 0.20);
+      --focus-ring: hsla(28, 65%, 31%, 0.22);
+    }
+
+    /* Dark Theme — Anodized Warm Carbon & Mineral Jade */
+    [data-theme="dark"] {
+      --bg-canvas: hsl(150, 9%, 6.5%);      /* #0F1210 */
+      --bg-surface: hsl(150, 8%, 10%);      /* #171B19 */
+      --bg-subtle: hsl(150, 7%, 13.5%);     /* #202522 */
+      --bg-muted: hsl(150, 6%, 17.5%);      /* #2A302C */
+      --bg-elevated: rgba(23, 27, 25, 0.88);
+      --bg-inverse: hsl(42, 24%, 94%);
+
+      --ink-primary: hsl(42, 22%, 94%);     /* #F3F0EA */
+      --ink-secondary: hsl(40, 10%, 73%);   /* #C0BCB3 */
+      --ink-muted: hsl(40, 6%, 54%);        /* #8F8B83 */
+      --ink-faint: hsl(40, 5%, 38%);        /* #66635D */
+      --ink-on-accent: hsl(152, 22%, 7%);   /* #0E1612 */
+
+      --accent: hsl(161, 60%, 46%);         /* #2FBBA0 Mineral Jade */
+      --accent-hover: hsl(161, 64%, 53%);
+      --accent-soft: hsla(161, 60%, 46%, 0.13);
+      --accent-medium: hsla(161, 60%, 46%, 0.24);
+
+      --gold: hsl(37, 82%, 59%);            /* #EAA843 */
+      --gold-soft: hsla(37, 82%, 59%, 0.14);
+      --gold-medium: hsla(37, 82%, 59%, 0.26);
+
+      --success: hsl(156, 62%, 48%);
+      --success-soft: hsla(156, 62%, 48%, 0.14);
+      --warning: hsl(37, 86%, 58%);
+      --warning-soft: hsla(37, 86%, 58%, 0.15);
+      --danger: hsl(6, 76%, 60%);
+      --danger-soft: hsla(6, 76%, 60%, 0.15);
+      --info: hsl(192, 70%, 56%);
+      --info-soft: hsla(192, 70%, 56%, 0.14);
+
+      --border-subtle: rgba(243, 240, 234, 0.075);
+      --border-default: rgba(243, 240, 234, 0.13);
+      --border-strong: rgba(243, 240, 234, 0.24);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 18px 40px -14px rgba(0, 0, 0, 0.58);
+      --shadow-lg: 0 30px 68px -18px rgba(0, 0, 0, 0.72);
+      --shadow-float: 0 26px 54px -10px rgba(0, 0, 0, 0.76);
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Typography
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; background: none; border: none; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
+
+    /* ==========================================================================
+       3. Animations & Foil Physics
+       ========================================================================== */
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes staggerRise {
+      from { opacity: 0; transform: translateY(16px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      70%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(220%) skewX(-18deg); }
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .view-stage { animation: viewEnter 0.42s var(--ease-out-expo) both; }
+    .stagger { animation: staggerRise 0.52s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+    .live-dot {
+      position: relative;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      animation: pulseRing 2.2s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+    }
+    .live-dot.amber { background: var(--gold); }
+    .live-dot.amber::after { border-color: var(--gold); }
+
+    /* 3D Specular Foil Card Tilt */
+    .foil-tilt {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring);
+      will-change: transform;
+    }
+    .foil-tilt::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 30%),
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.04) 45%,
+        transparent 70%
+      );
+      transition: opacity 0.3s ease;
+    }
+    .foil-tilt:hover::after { opacity: 1; }
+
+    /* ==========================================================================
+       4. Sticky Glassmorphic Editorial Header
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: var(--header-height);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-link {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link:hover { color: var(--ink-primary); background: var(--bg-subtle); }
+    .nav-link.active { background: var(--ink-primary); color: var(--bg-canvas); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .station-switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--accent-medium);
+      transition: all 0.18s ease;
+    }
+    .station-switch-pill:hover {
+      background: var(--accent);
+      color: var(--ink-on-accent);
+    }
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--ink-on-accent);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ==========================================================================
+       5. Buttons, Inputs, Tags & Cards
+       ========================================================================== */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1.5px); }
+    .btn:active:not(:disabled) { transform: translateY(0.5px) scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-lg { height: 48px; padding: 0 24px; font-size: 0.93rem; border-radius: 12px; }
+    .btn-pill { border-radius: var(--radius-pill); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--ink-on-accent);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--shadow-sm); }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      transform: translateX(-150%) skewX(-18deg);
+    }
+    .btn-primary:hover::after { animation: shimmerSweep 0.85s var(--ease-out-expo); }
+
+    .btn-ink { background: var(--ink-primary); color: var(--bg-canvas); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-default);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .btn-ghost { color: var(--ink-secondary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); color: var(--ink-primary); }
+
+    .input-field {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--ink-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .input-field.lg {
+      height: 54px;
+      padding: 0 18px;
+      font-size: 1.04rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: 12px;
+    }
+    textarea.input-field {
+      height: auto;
+      padding: 13px 15px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px var(--focus-ring);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .tag-emerald { background: var(--accent-soft); color: var(--accent); }
+    .tag-gold { background: var(--gold-soft); color: var(--gold); }
+    .tag-neutral { background: var(--bg-subtle); color: var(--ink-secondary); border: 1px solid var(--border-subtle); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+
+    .main-content { min-height: calc(100vh - var(--header-height) - 220px); padding: 34px 0 96px; }
+    .section-block { margin-bottom: 52px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .section-title {
+      font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.22;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ==========================================================================
+       6. Storefront Editorial Hero, Foil Vouchers & Product Grid
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      align-items: stretch;
+      margin-bottom: 26px;
+    }
+    .hero-editorial {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 40px 42px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-editorial::before {
+      content: "";
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+    .hero-h1 {
+      font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.16;
+      margin-bottom: 15px;
+      max-width: 17.5em;
+    }
+    .hero-lead {
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      max-width: 45ch;
+      line-height: 1.68;
+      margin-bottom: 28px;
+    }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin-bottom: 32px; }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .hero-metric-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; letter-spacing: -0.02em; }
+    .hero-metric-label { font-size: 0.78rem; color: var(--ink-muted); margin-top: 2px; }
+
+    .hero-showcase-deck {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .voucher-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Tactile Metallic Foil Pass Cards */
+    .pass-artwork {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      color: #F7F5EE;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 168px;
+      box-shadow: 0 14px 30px -12px rgba(14, 22, 18, 0.32);
+    }
+    .foil-emerald { background: linear-gradient(135deg, #103B2F 0%, #165B46 52%, #0D2E24 100%); }
+    .foil-obsidian { background: linear-gradient(135deg, #1B1E1C 0%, #2C312E 50%, #141715 100%); }
+    .foil-amber { background: linear-gradient(135deg, #4B3214 0%, #7A511F 52%, #36230D 100%); }
+    .foil-slate { background: linear-gradient(135deg, #16323B 0%, #224E5B 52%, #10252C 100%); }
+    .foil-olive { background: linear-gradient(135deg, #283621 0%, #3F5534 52%, #1C2717 100%); }
+
+    .pass-artwork::before {
+      content: "";
+      position: absolute;
+      right: -36px; bottom: -46px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.03), inset 0 0 0 36px rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+    }
+    .pass-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      opacity: 0.86;
+    }
+    .pass-chip {
+      width: 30px; height: 22px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #E8CA88, #B89047);
+      opacity: 0.92;
+      position: relative;
+    }
+    .pass-chip::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      border-radius: 2px;
+    }
+    .pass-mid { margin: 16px 0 12px; }
+    .pass-region { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.68); }
+    .pass-name { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; color: #FFFFFF; }
+    .pass-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* 3-Step Strip */
+    .guide-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 46px;
+    }
+    .guide-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 15px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .guide-step-item {
+      display: flex; align-items: flex-start; gap: 13px;
+      padding: 13px 15px; border-radius: var(--radius-sm); background: var(--bg-subtle);
+      transition: transform 0.22s var(--ease-spring);
+    }
+    .guide-step-item:hover { transform: translateY(-2px); }
+    .step-num {
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--accent);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .guide-notice-bar {
+      margin-top: 14px; padding: 10px 14px; border-radius: var(--radius-sm);
+      background: var(--gold-soft); color: var(--gold); font-size: 0.81rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Product Cards */
+    .filter-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 7px 15px; border-radius: var(--radius-pill);
+      font-size: 0.83rem; font-weight: 600; color: var(--ink-secondary);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      transition: all 0.2s var(--ease-spring);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .pill-btn.active { background: var(--ink-primary); color: var(--bg-canvas); border-color: var(--ink-primary); }
+
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring), border-color 0.25s ease;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--border-default); }
+    .product-card-body { padding: 14px 6px 6px; display: flex; flex-direction: column; flex: 1; }
+    .product-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .product-title { font-size: 1.03rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.38; margin-bottom: 6px; }
+    .product-summary { font-size: 0.83rem; color: var(--ink-muted); line-height: 1.56; margin-bottom: 14px; flex: 1; }
+    .stock-bar-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 14px; }
+    .stock-track { flex: 1; height: 4px; border-radius: 99px; background: var(--bg-muted); overflow: hidden; }
+    .stock-fill { height: 100%; border-radius: 99px; background: var(--accent); transform-origin: left center; animation: barGrow 0.7s var(--ease-out-expo) both; }
+    .stock-fill.low { background: var(--gold); }
+    .product-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 12px; border-top: 1px solid var(--border-subtle);
+    }
+    .price-display { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--ink-primary); }
+    .price-currency { font-size: 0.76rem; color: var(--ink-muted); margin-left: 2px; }
+    .price-orig { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-faint); text-decoration: line-through; margin-left: 6px; }
+
+    /* ==========================================================================
+       7. Perforated CDK Ticket & Self-Service Redeem Atelier
+       ========================================================================== */
+    .step-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: var(--radius-lg);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.86rem; font-weight: 600; color: var(--ink-muted);
+    }
+    .step-pill .dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--bg-subtle); color: var(--ink-muted);
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .step-pill.active { color: var(--ink-primary); }
+    .step-pill.active .dot { background: var(--accent); color: var(--ink-on-accent); }
+    .step-pill.done { color: var(--accent); }
+    .step-pill.done .dot { background: var(--accent-soft); color: var(--accent); }
+    .step-line { width: 32px; height: 1px; background: var(--border-default); }
+
+    .cdk-ticket {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .cdk-ticket-head {
+      padding: 22px 26px;
+      background: var(--accent-soft);
+      border-bottom: 2px dashed var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cdk-ticket-body { padding: 24px 26px; }
+    .cdk-code-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 20px; border-radius: var(--radius-md);
+      background: var(--bg-subtle); border: 1px solid var(--border-default);
+      font-family: var(--font-mono); font-size: 1.08rem; font-weight: 700; flex-wrap: wrap;
+    }
+    .cdk-code-secret {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.38s var(--ease-out-expo), letter-spacing 0.32s var(--ease-out-expo);
+    }
+    .cdk-code-secret.revealed { filter: blur(0); user-select: all; letter-spacing: 0.04em; }
+
+    /* ==========================================================================
+       8. Workspace Grid (Admin & Passwordless/Rootless Deployer)
+       ========================================================================== */
+    .workspace-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .redeem-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 26px; align-items: start; }
+    .side-nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 0.86rem; font-weight: 600; color: var(--ink-secondary);
+      text-align: left; transition: all 0.18s ease;
+    }
+    .side-nav-btn:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .side-nav-btn.active { background: var(--ink-primary); color: var(--bg-canvas); }
+
+    .data-table-wrap { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .data-table th {
+      text-align: left; padding: 11px 14px; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .data-table td { padding: 14px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .auth-mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .auth-card {
+      padding: 15px 16px; border-radius: var(--radius-md);
+      background: var(--bg-subtle); border: 1.5px solid var(--border-subtle);
+      text-align: left; transition: all 0.18s ease; cursor: pointer;
+    }
+    .auth-card:hover { border-color: var(--border-strong); }
+    .auth-card.active {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       9. Footer, Modal, Toast & Bottom Floating Inspector Dock
+       ========================================================================== */
+    .site-footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-subtle);
+      padding: 46px 0 100px;
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+      font-size: 0.83rem; color: var(--ink-muted);
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(12, 16, 14, 0.48); backdrop-filter: blur(5px);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-dialog {
+      position: fixed; top: 11vh; left: 50%; transform: translateX(-50%) scale(0.96);
+      width: min(580px, 92vw); z-index: 220;
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.26s var(--ease-out-expo);
+      overflow: hidden;
+    }
+    .modal-dialog.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+
+    .toast-rack {
+      position: fixed; top: 82px; right: 24px; z-index: 300;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-item {
+      background: var(--ink-primary); color: var(--bg-canvas);
+      padding: 11px 16px; border-radius: var(--radius-pill);
+      font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow-md);
+      display: inline-flex; align-items: center; gap: 8px;
+      animation: staggerRise 0.28s var(--ease-out-expo) both;
+    }
+
+    .demo-dock {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 180; max-width: calc(100vw - 24px);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 7px 10px;
+      box-shadow: var(--shadow-float);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dock-scroll {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; max-width: 76vw;
+    }
+    .dock-scroll::-webkit-scrollbar { display: none; }
+    .dock-chip {
+      padding: 6px 12px; border-radius: 12px;
+      font-size: 0.76rem; font-weight: 600; white-space: nowrap;
+      color: var(--ink-secondary); transition: all 0.18s ease;
+    }
+    .dock-chip:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .dock-chip.active { background: var(--accent); color: var(--ink-on-accent); }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .redeem-grid, .workspace-grid, .auth-mode-cards { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-nav { display: none; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .hero-editorial { padding: 26px 22px; }
+      .hero-metrics, .guide-steps, .product-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部真实高定毛玻璃导航栏（发卡商城 & 自助直充台同款工坊美学） -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-lockup" onclick="go('shop-home')">
+        <span class="brand-mark" id="hdrMark">NA</span>
+        <span id="hdrBrand">Nori Studio</span>
+        <span class="brand-sub">ATELIER</span>
+      </div>
+
+      <nav class="main-nav" id="hdrNav"></nav>
+
+      <div class="header-actions">
+        <button type="button" class="station-switch-pill" id="hdrStationSwitch" onclick="toggleStationMode()"></button>
+        <button type="button" class="icon-btn" onclick="openPrecheckModal()" title="Plus 半价资格 5 秒免费预检">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="切换暖白纸感 / 暖碳翡翠深色"></button>
+        <button type="button" class="btn btn-ink btn-sm btn-pill" onclick="go('deployer')">
+          免 Root 装机台
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 动态主舞台 -->
+  <main class="main-content" id="stage"></main>
+
+  <!-- 温润岩石纸感底栏 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="brand-mark" style="width:26px;height:26px;font-size:0.68rem;" id="ftrMark">NA</span>
+        <span id="ftrCopy">© 2026 Nori Studio · 自动发卡商城与官方订阅直充闭环系统</span>
+      </div>
+      <span class="mono" style="font-size:0.76rem;" id="ftrContact">SLA 7×24h 自动值守 · TG @NoriSupport</span>
+    </div>
+  </footer>
+
+  <!-- 全局半价资格无损预检弹窗（商城与充值站共用） -->
+  <div class="backdrop" id="backdrop" onclick="closeModals()"></div>
+  <div class="modal-dialog" id="precheckModal" role="dialog" aria-label="Plus 半价资格无损预检">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <span class="mono" style="font-size:0.72rem;color:var(--accent);font-weight:700;">READ-ONLY SESSION PROBE</span>
+        <h3 style="font-size:1.06rem;font-weight:800;margin-top:2px;">ChatGPT Plus 官方半价资格 5 秒预检</h3>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div style="padding:22px 24px;">
+      <p style="font-size:0.85rem;color:var(--ink-secondary);margin-bottom:12px;line-height:1.6;">
+        登录网页版后打开 <code class="mono" style="background:var(--bg-subtle);padding:2px 6px;border-radius:4px;">chatgpt.com/api/auth/session</code>，粘贴完整 JSON（只读校验不建单、不扣费）：
+      </p>
+      <textarea class="input-field mono" id="modalSessionInp" style="height:92px;font-size:0.78rem;">{"user":{"email":"atelier.buyer@gmail.com","plan":"free","promo_50_eligible":true}}</textarea>
+      <div id="modalPrecheckRes" style="margin-top:12px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('modalSessionInp').value='{\"user\":{\"email\":\"old.sub@gmail.com\",\"promo_50_eligible\":false}}';runModalPrecheck()">切换测试「无资格老号」</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModals()">关闭</button>
+          <button type="button" class="btn btn-primary" onclick="runModalPrecheck()">立即检测资格</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知栏 -->
+  <div class="toast-rack" id="toastRack"></div>
+
+  <!-- 底部悬浮全链路 7 屏切换器（与 nodeclub-ui-demo 完全一致的预览交互体验） -->
+  <div class="demo-dock" aria-label="全套产品界面快速切换栏">
+    <div class="dock-scroll" id="dockScroll"></div>
+    <button type="button" class="dock-chip" style="background:var(--bg-subtle);border:1px solid var(--border-default);" id="dockThemeBtn" onclick="toggleTheme()">
+      🌙 暖碳翡翠
+    </button>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 全局业务状态（商城 ↔ 自助直充台 ↔ 卖家后台 ↔ 免 Root 远程装机器 四端实时联动）
+    // ==========================================================================
+    const STATE = {
+      route: 'shop-home', // shop-home | shop-checkout | redeem | redeem-tools | guest-orders | admin | deployer
+      theme: 'light',
+      palette: 'emerald', // emerald | slate | bronze
+      brandName: 'Nori Studio',
+      redeemName: 'Nori 直充工坊',
+      shopDomain: 'shop.noristudio.io',
+      redeemDomain: 'pass.noristudio.io',
+      adminPath: '/adm-7k2m9x',
+      supportText: 'SLA 7×24h 自动值守 · TG @NoriSupport',
+      runMode: 'mock',
+      cardBalanceUsd: 265.00,
+
+      // 商城筛选与选品
+      shopCat: 'all',
+      checkoutSlug: 'gpt-plus-half',
+      payChannel: 'alipay_qr',
+      paidTicket: null,
+      ticketRevealed: false,
+
+      // 自助直充台（买家端）状态
+      redeemStep: 1, // 1: 核验卡密, 2: 账号预检, 3: 实时开通
+      cdkInput: 'NA-HALF-8820-K9M4',
+      boundCdk: null,
+      sessionInput: '',
+      preflightRes: null,
+      jobProgress: 0,
+      jobDone: false,
+      activeTool: '2fa', // 2fa | lookup | sub
+      totpSecret: 'JBSWY3DPEHPK3PXP',
+      lookupRaw: '',
+      lookupList: null,
+      subCheckDone: false,
+
+      // 卖家后台
+      adminSection: 'overview', // overview | branding | keys | upstream | doctor
+
+      // 免 Root / 免密全兼容远程装机器
+      sshMode: 'ssh_key', // ssh_key (.pem 免密 + 非root免密sudo) | web_pair (云免密终端单行配对) | password (普通用户或root密码)
+      sshHost: '43.153.86.210',
+      sshUser: 'ubuntu', // 默认展示非 root 用户（腾讯云/AWS/GCP 真实常态）
+      sudoType: 'nopasswd', // nopasswd | sudo_pass | is_root
+      pemLoaded: 'hk-lightsail-ed25519.pem (SHA256:9f8a...31c2)',
+      pairConnected: false,
+      simCnBlock: false,
+      sshVerified: false,
+      deployArch: 'all_in_one',
+      deployRunning: false,
+      deployFinished: false,
+      deployLogs: [],
+
+      products: [
+        {
+          slug: 'gpt-plus-half',
+          category: 'gpt',
+          categoryLabel: 'OPENAI · OFFICIAL DIRECT',
+          serialPrefix: 'NA · GPT-50% · CDK',
+          regionBadge: 'PROMO ELIGIBLE · 30 DAYS',
+          shortTitle: 'ChatGPT Plus 首期半价 CDK',
+          title: 'ChatGPT Plus 官方半价直充卡密（1个月）',
+          summary: '支持买前免费 5 秒预检资格；提交兑换时若账号无半价资格系统自动无损拦截，绝不吞码。',
+          foilClass: 'foil-emerald',
+          price: 85.00,
+          origPrice: 145.00,
+          costUsd: 9.50,
+          supplyCny: 69.00,
+          stock: 27,
+          maxStock: 30,
+          halfOnly: true,
+          direct: true,
+          on: true
+        },
+        {
+          slug: 'gpt-plus-full',
+          category: 'gpt',
+          categoryLabel: 'OPENAI · UNIVERSAL',
+          serialPrefix: 'NA · GPT-PLUS · CDK',
+          regionBadge: 'ALL ACCOUNTS · 30 DAYS',
+          shortTitle: 'ChatGPT Plus 全价通用直充',
+          title: 'ChatGPT Plus 全价通用直充卡密（新老号不限）',
+          summary: '无需半价活动资格，任意免费或到期账号均可一键全自动直充开通，完成后自动关闭下期续费。',
+          foilClass: 'foil-obsidian',
+          price: 145.00,
+          origPrice: 168.00,
+          costUsd: 17.35,
+          supplyCny: 126.00,
+          stock: 15,
+          maxStock: 20,
+          halfOnly: false,
+          direct: true,
+          on: true
+        },
+        {
+          slug: 'claude-pro',
+          category: 'claude',
+          categoryLabel: 'ANTHROPIC · NATIVE',
+          serialPrefix: 'NA · CLAUDE-PRO · CDK',
+          regionBadge: 'US BILLING · 30 DAYS',
+          shortTitle: 'Claude Pro 原生直充凭证',
+          title: 'Claude Pro 官方个人号自助直充（1个月）',
+          summary: '在直充工坊粘贴会话凭证约 45 秒自动完成美区官方订阅开通，全程零人工排队。',
+          foilClass: 'foil-amber',
+          price: 179.00,
+          origPrice: 199.00,
+          costUsd: 22.00,
+          supplyCny: 160.00,
+          stock: 12,
+          maxStock: 20,
+          halfOnly: false,
+          direct: true,
+          on: true
+        },
+        {
+          slug: 'supergrok',
+          category: 'grok',
+          categoryLabel: 'X.AI · SUPERGROK',
+          serialPrefix: 'NA · GROK-PRO · CDK',
+          regionBadge: 'INSTANT UPGRADE · 30 DAYS',
+          shortTitle: 'SuperGrok 官方订阅直充',
+          title: 'SuperGrok 会员自助直充凭证（1个月）',
+          summary: '官方标准账单直充开通，凭证内存态加密即用即焚，享完整订阅周期质保。',
+          foilClass: 'foil-slate',
+          price: 239.00,
+          origPrice: 268.00,
+          costUsd: 31.50,
+          supplyCny: 229.00,
+          stock: 8,
+          maxStock: 15,
+          halfOnly: false,
+          direct: true,
+          on: true
+        },
+        {
+          slug: 'vault-pack',
+          category: 'vault',
+          categoryLabel: 'VAULT · ENCRYPTED STOCK',
+          serialPrefix: 'NA · VAULT-KEY · AES256',
+          regionBadge: 'INSTANT REVEAL · READY',
+          shortTitle: '独享成品号 / 算力额度包',
+          title: 'AI 算力额度充值包 / 独享成品号（加密卡密仓）',
+          summary: '存储于充值站本地 AES-256 加密卡密仓库，商城被扫货也不泄底库，付款即刻出码。',
+          foilClass: 'foil-olive',
+          price: 59.00,
+          origPrice: 79.00,
+          costUsd: 0,
+          supplyCny: 38.00,
+          stock: 4,
+          maxStock: 20,
+          halfOnly: false,
+          direct: false,
+          on: true
+        }
+      ],
+
+      cdks: [
+        { code: 'NA-HALF-8820-K9M4', slug: 'gpt-plus-half', status: 'unused', createdAt: '10:22', email: '' },
+        { code: 'NA-PLUS-4190-W3P7', slug: 'gpt-plus-full', status: 'unused', createdAt: '10:05', email: '' },
+        { code: 'NA-CLAU-7731-Q8N2', slug: 'claude-pro', status: 'unused', createdAt: '09:41', email: '' },
+        { code: 'NA-PLUS-1094-M2X8', slug: 'gpt-plus-full', status: 'used', createdAt: '昨日', email: 'c***n@gmail.com' }
+      ],
+
+      vaultCodes: ['VAULT-99201-ALPHA', 'VAULT-99202-BRAVO', 'VAULT-99203-DELTA', 'VAULT-99204-SIGMA'],
+
+      orders: [
+        { id: 'ORD-261128-94', plan: 'ChatGPT Plus 首期半价 CDK', email: 'a***r@gmail.com', status: 'succeeded', time: '10:14:22', note: '直充开通完成 · 自动续费已关闭' },
+        { id: 'ORD-261128-91', plan: 'Claude Pro 原生直充凭证', email: 'd***v@icloud.com', status: 'succeeded', time: '09:52:07', note: '直充开通完成 · 自动续费已关闭' },
+        { id: 'ORD-261128-87', plan: 'ChatGPT Plus 全价通用直充', email: 'w***8@outlook.com', status: 'review', time: '09:18:45', note: '上游响应超时待核查（幂等锁防重付保护中）' }
+      ]
+    };
+
+    const DOCK_ITEMS = [
+      { id: 'shop-home', label: '01 商城首页 (NodeClub同款风)' },
+      { id: 'shop-checkout', label: '02 收银与撕票出码' },
+      { id: 'redeem', label: '03 自助直充台 (同系高定UI)' },
+      { id: 'redeem-tools', label: '04 2FA令牌与卡密核验' },
+      { id: 'guest-orders', label: '05 游客查单提取' },
+      { id: 'admin', label: '06 卖家网页后台 (免命令)' },
+      { id: 'deployer', label: '07 免Root/免密远程装机器' }
+    ];
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function prodBySlug(slug) {
+      return STATE.products.find(p => p.slug === slug) || STATE.products[0];
+    }
+
+    function toast(msg) {
+      const rack = document.getElementById('toastRack');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<span style="color:var(--accent)">●</span><span>${esc(msg)}</span>`;
+      rack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2700);
+    }
+
+    function copyStr(txt, label = '内容') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      toast(`${label}已复制：${txt}`);
+    }
+
+    // 3D 烫金凭证鼠标跟随高光倾斜物理效果
+    document.addEventListener('mousemove', (e) => {
+      const card = e.target.closest('.foil-tilt');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      card.style.setProperty('--mx', `${x}px`);
+      card.style.setProperty('--my', `${y}px`);
+      const rx = ((y / r.height) - 0.5) * -6;
+      const ry = ((x / r.width) - 0.5) * 6;
+      card.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+    });
+    document.addEventListener('mouseout', (e) => {
+      const card = e.target.closest('.foil-tilt');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.style.transform = '';
+      }
+    });
+
+    function toggleTheme() {
+      STATE.theme = STATE.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', STATE.theme);
+      renderChrome();
+    }
+
+    function setPalette(p) {
+      STATE.palette = p;
+      document.documentElement.setAttribute('data-palette', p);
+      render();
+      toast('已切换全站高定主色调');
+    }
+
+    function toggleStationMode() {
+      if (STATE.route.startsWith('shop') || STATE.route === 'guest-orders') {
+        go('redeem');
+      } else {
+        go('shop-home');
+      }
+    }
+
+    function go(route, opts = {}) {
+      if (opts.checkoutSlug) {
+        STATE.checkoutSlug = opts.checkoutSlug;
+        STATE.paidTicket = null;
+        STATE.ticketRevealed = false;
+      }
+      STATE.route = route;
+      closeModals();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPrecheckModal() {
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('precheckModal').classList.add('open');
+    }
+
+    function closeModals() {
+      document.getElementById('backdrop').classList.remove('open');
+      document.getElementById('precheckModal').classList.remove('open');
+    }
+
+    function runModalPrecheck() {
+      const raw = document.getElementById('modalSessionInp').value || '';
+      const ok = !raw.includes('"promo_50_eligible":false');
+      const box = document.getElementById('modalPrecheckRes');
+      box.innerHTML = ok
+        ? `<div style="padding:13px 15px;border-radius:10px;background:var(--success-soft);color:var(--success);font-size:0.83rem;font-weight:600;">
+             ✓ 核验通过：a***r@gmail.com 当前为 Free 免费版，命中官方首月 50% 半价活动资格，可放心购买半价 CDK！
+           </div>`
+        : `<div style="padding:13px 15px;border-radius:10px;background:var(--gold-soft);color:var(--gold);font-size:0.83rem;font-weight:600;">
+             ⚠ 该账号暂无官方半价资格（曾订阅过会员）。建议直接选购「ChatGPT Plus 全价通用直充」，避免买错规格。
+           </div>`;
+    }
+
+    // 共享组件：烫金金属权益卡面
+    function renderPassArtwork(prod, compact = false, overrideCode = '') {
+      return `
+        <div class="pass-artwork ${prod.foilClass} foil-tilt" style="${compact ? 'min-height:134px;padding:16px 18px;' : ''}">
+          <div class="pass-top">
+            <span>${esc(overrideCode || prod.serialPrefix)}</span>
+            <span class="pass-chip" aria-hidden="true"></span>
+          </div>
+          <div class="pass-mid" style="${compact ? 'margin:10px 0 8px;' : ''}">
+            <div class="pass-region">${esc(prod.regionBadge)}</div>
+            <div class="pass-name" style="${compact ? 'font-size:1rem;' : ''}">${esc(prod.shortTitle)}</div>
+          </div>
+          <div class="pass-bottom">
+            <span>${prod.direct ? '⚡ OFFICIAL DIRECT' : '🛡️ AES-256 VAULT'}</span>
+            <span>¥${prod.price.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChrome() {
+      const isRedeemSide = STATE.route === 'redeem' || STATE.route === 'redeem-tools';
+      const isAdminSide = STATE.route === 'admin';
+      const initials = (STATE.brandName || 'NA').slice(0, 2).toUpperCase();
+
+      document.getElementById('hdrMark').textContent = initials;
+      document.getElementById('ftrMark').textContent = initials;
+      document.getElementById('hdrBrand').textContent = isRedeemSide ? STATE.redeemName : isAdminSide ? `${STATE.brandName} · 总控台` : STATE.brandName;
+      document.getElementById('ftrCopy').textContent = `© 2026 ${STATE.brandName} (${STATE.shopDomain} / ${STATE.redeemDomain})`;
+      document.getElementById('ftrContact').textContent = STATE.supportText;
+
+      // 导航随当前所处站点（商城 vs 自助直充台）自适应，且风格 100% 统一
+      const nav = document.getElementById('hdrNav');
+      if (isRedeemSide) {
+        nav.innerHTML = `
+          <button class="nav-link ${STATE.route === 'redeem' ? 'active' : ''}" onclick="go('redeem')">卡密自助直充</button>
+          <button class="nav-link" onclick="openPrecheckModal()">Plus 半价预检</button>
+          <button class="nav-link ${STATE.route === 'redeem-tools' && STATE.activeTool === '2fa' ? 'active' : ''}" onclick="STATE.activeTool='2fa';go('redeem-tools')">2FA 动态令牌</button>
+          <button class="nav-link ${STATE.route === 'redeem-tools' && STATE.activeTool === 'lookup' ? 'active' : ''}" onclick="STATE.activeTool='lookup';go('redeem-tools')">批量查码</button>
+          <button class="nav-link ${STATE.route === 'redeem-tools' && STATE.activeTool === 'sub' ? 'active' : ''}" onclick="STATE.activeTool='sub';go('redeem-tools')">订阅查询</button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <button class="nav-link ${STATE.route === 'shop-home' ? 'active' : ''}" onclick="go('shop-home')">商城首页</button>
+          <button class="nav-link ${STATE.route === 'shop-checkout' ? 'active' : ''}" onclick="go('shop-checkout')">收银与发卡</button>
+          <button class="nav-link ${STATE.route === 'guest-orders' ? 'active' : ''}" onclick="go('guest-orders')">游客查单</button>
+          <button class="nav-link ${STATE.route === 'admin' ? 'active' : ''}" onclick="go('admin')">卖家后台</button>
+        `;
+      }
+
+      const sw = document.getElementById('hdrStationSwitch');
+      sw.innerHTML = isRedeemSide
+        ? `<span>← 返回发卡商城购卡</span>`
+        : `<span>⚡ 前往自助直充台兑卡 →</span>`;
+
+      document.getElementById('hdrThemeBtn').innerHTML = STATE.theme === 'dark'
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+      document.getElementById('dockThemeBtn').textContent = STATE.theme === 'dark' ? '☀️ 暖白纸感' : '🌙 暖碳翡翠';
+
+      document.getElementById('dockScroll').innerHTML = DOCK_ITEMS.map(it => `
+        <button type="button" class="dock-chip ${STATE.route === it.id ? 'active' : ''}" onclick="go('${it.id}')">${esc(it.label)}</button>
+      `).join('');
+    }
+
+    // ==========================================================================
+    // Screen 01: 商城首页（1:1 复刻 NodeClub Editorial Digital Atelier 质感）
+    // ==========================================================================
+    function renderShopHome() {
+      const visibleProducts = STATE.products.filter(p => p.on && (STATE.shopCat === 'all' || p.category === STATE.shopCat));
+      const cats = [
+        { id: 'all', name: '全部现货', count: STATE.products.filter(p => p.on).length },
+        { id: 'gpt', name: 'ChatGPT 直充', count: 2 },
+        { id: 'claude', name: 'Claude 原生', count: 1 },
+        { id: 'grok', name: 'SuperGrok', count: 1 },
+        { id: 'vault', name: '加密卡密仓', count: 1 }
+      ];
+
+      return `
+        <div class="view-stage container">
+          <section class="hero-grid">
+            <div class="hero-editorial">
+              <div>
+                <div class="hero-meta-line">
+                  <span class="live-dot"></span>
+                  <span>${esc(STATE.brandName.toUpperCase())} · INSTANT DIGITAL FULFILLMENT</span>
+                </div>
+                <h1 class="hero-h1">面向创作者与开发者的 AI 订阅卡密与官方直充交付台</h1>
+                <p class="hero-lead">
+                  精选 ChatGPT Plus 首期半价 CDK、全价通用月卡、Claude Pro 原生订阅与独享算力包。支持买前 5 秒免费预检资格、付款秒出撕票卡密、直达配套直充工坊 60 秒全自动到账。
+                </p>
+                <div class="hero-cta-row">
+                  <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('catalog-sec').scrollIntoView({behavior:'smooth'})">
+                    <span>浏览精选货架</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-lg" onclick="openPrecheckModal()">
+                    <span>Plus 半价资格 5 秒预检</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-lg" onclick="go('redeem')">
+                    <span>已有卡密？去直充台 →</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-metrics">
+                <div>
+                  <div class="hero-metric-val tabular">99.2%</div>
+                  <div class="hero-metric-label">官方通道一次开通率</div>
+                </div>
+                <div>
+                  <div class="hero-metric-val tabular">&lt; 45s</div>
+                  <div class="hero-metric-label">付款出码至订阅生效耗时</div>
+                </div>
+                <div>
+                  <div class="hero-metric-val tabular">0 吞码</div>
+                  <div class="hero-metric-label">资格不符前置无损拦截</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-showcase-deck">
+              <div class="deck-header">
+                <span class="mono">FEATURED VOUCHERS · 热销金属凭证</span>
+                <span>点击卡面直达收银台 →</span>
+              </div>
+              <div class="voucher-stack">
+                <div onclick="go('shop-checkout', {checkoutSlug:'gpt-plus-half'})" style="cursor:pointer;">
+                  ${renderPassArtwork(STATE.products[0], true)}
+                </div>
+                <div onclick="go('shop-checkout', {checkoutSlug:'claude-pro'})" style="cursor:pointer;">
+                  ${renderPassArtwork(STATE.products[2], true)}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:0.78rem;color:var(--ink-secondary);">
+                <span>支持支付宝 / 微信 / USDT 二维码防伪造安全结算</span>
+                <button type="button" style="font-weight:700;color:var(--accent);" onclick="go('redeem')">打开直充工坊 →</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="guide-strip">
+            <div class="guide-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="tag tag-emerald">01 · 双站无缝流转说明</span>
+                <strong style="font-size:0.95rem;">三步完成「买前预检 → 商城秒发卡密 → 直充工坊自动开通」</strong>
+              </div>
+              <span style="font-size:0.8rem;color:var(--ink-muted)">库存随充值站余额每 2 分钟实时联动 · 绝不超卖</span>
+            </div>
+            <div class="guide-steps">
+              <div class="guide-step-item">
+                <span class="step-num">01</span>
+                <div>
+                  <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">5 秒预检与选规锁单</strong>
+                  <p style="font-size:0.8rem;color:var(--ink-muted);">买半价卡前先点预检确认命中官方 50% 优惠；通用直充与卡密仓现货可直接拍下。</p>
+                </div>
+              </div>
+              <div class="guide-step-item">
+                <span class="step-num">02</span>
+                <div>
+                  <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">自动采购现开 CDK 票据</strong>
+                  <p style="font-size:0.8rem;color:var(--ink-muted);">付款后商城自动向充值站发起 HMAC 签名采购单，3 秒内弹出撕票式专属 CDK。</p>
+                </div>
+              </div>
+              <div class="guide-step-item">
+                <span class="step-num">03</span>
+                <div>
+                  <strong style="font-size:0.88rem;display:block;margin-bottom:2px;">一键带码直充并自动关续费</strong>
+                  <p style="font-size:0.8rem;color:var(--ink-muted);">点击票据上的「一键带码去直充台」，粘贴会话自动开通并贴心关闭下月自动扣费。</p>
+                </div>
+              </div>
+            </div>
+            <div class="guide-notice-bar">
+              <span>温馨提示：半价专用 CDK 仅限具备官方活动资格的账号使用；若不确定账号状态，请先免费检测。</span>
+              <button type="button" style="font-weight:700;text-decoration:underline;" onclick="openPrecheckModal()">立即免费预检账号 →</button>
+            </div>
+          </section>
+
+          <section class="section-block" id="catalog-sec" style="margin-bottom:0;">
+            <div class="section-head">
+              <div>
+                <span class="section-index">02 / CURATED DIGITAL RESOURCES</span>
+                <h2 class="section-title">精选数字权益货架</h2>
+              </div>
+              <div class="filter-pills">
+                ${cats.map(c => `
+                  <button type="button" class="pill-btn ${STATE.shopCat === c.id ? 'active' : ''}" onclick="STATE.shopCat='${c.id}';render()">
+                    <span>${esc(c.name)}</span>
+                    <span class="mono" style="opacity:0.68;font-size:0.74rem;">${c.count}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="product-grid">
+              ${visibleProducts.map((p, idx) => {
+                const realStock = p.direct ? Math.max(1, Math.floor(STATE.cardBalanceUsd / p.costUsd)) : STATE.vaultCodes.length;
+                const pct = Math.max(10, Math.min(100, Math.round((realStock / p.maxStock) * 100)));
+                const low = realStock <= 5;
+                return `
+                  <article class="product-card stagger" style="--i:${idx}" onclick="go('shop-checkout', {checkoutSlug:'${p.slug}'})">
+                    ${renderPassArtwork(p)}
+                    <div class="product-card-body">
+                      <div class="product-cat-row">
+                        <span class="mono" style="font-size:0.72rem;color:var(--ink-muted)">${esc(p.categoryLabel)}</span>
+                        <span class="tag ${low ? 'tag-gold' : 'tag-neutral'}">${low ? `库存紧张 · 剩 ${realStock}` : `实时可用 · ${realStock}`}</span>
+                      </div>
+                      <h3 class="product-title">${esc(p.title)}</h3>
+                      <p class="product-summary">${esc(p.summary)}</p>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;">
+                        <span class="tag tag-emerald">${p.direct ? '⚡ 付款现开直充码' : '🛡️ 加密仓秒发'}</span>
+                        <span class="tag tag-neutral">游客免登可购</span>
+                      </div>
+                      <div class="stock-bar-wrap">
+                        <span>动态余量</span>
+                        <div class="stock-track"><div class="stock-fill ${low ? 'low' : ''}" style="width:${pct}%"></div></div>
+                        <span class="mono">${realStock}/${p.maxStock}</span>
+                      </div>
+                      <div class="product-card-foot">
+                        <div>
+                          <span class="price-display tabular">${p.price.toFixed(2)}</span>
+                          <span class="price-currency">CNY</span>
+                          <span class="price-orig">${p.origPrice.toFixed(2)}</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm">
+                          <span>立即选购</span>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ==========================================================================
+    // Screen 02: 商城收银台与撕票式 CDK 自动出码（NodeClub .cdk-ticket 设计）
+    // ==========================================================================
+    function renderShopCheckout() {
+      const prod = prodBySlug(STATE.checkoutSlug);
+      return `
+        <div class="view-stage container" style="max-width:980px;">
+          <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="section-index">INSTANT CHECKOUT & VOUCHER ISSUANCE</span>
+              <h1 class="section-title">确认规格与自动出码收银台</h1>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="go('shop-home')">← 返回精选货架</button>
+          </div>
+
+          ${STATE.paidTicket ? `
+            <div class="cdk-ticket stagger">
+              <div class="cdk-ticket-head">
+                <div>
+                  <span class="tag tag-emerald" style="margin-bottom:6px;">✓ 支付核验通过 · 上游充值站已自动签发凭证</span>
+                  <h2 style="font-size:1.22rem;font-weight:800;">${esc(STATE.paidTicket.title)}</h2>
+                </div>
+                <span class="mono" style="font-size:0.78rem;color:var(--ink-secondary);">采购单号：${esc(STATE.paidTicket.orderNo)}</span>
+              </div>
+              <div class="cdk-ticket-body">
+                <p style="font-size:0.86rem;color:var(--ink-secondary);margin-bottom:14px;">
+                  您的专属兑换凭证已生成（默认防窥模糊保护，点击可显码或直接一键带码跳转至配套自助直充工坊）：
+                </p>
+                <div class="cdk-code-box">
+                  <span class="cdk-code-secret ${STATE.ticketRevealed ? 'revealed' : ''}" id="ticketSecretText">${esc(STATE.paidTicket.code)}</span>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="STATE.ticketRevealed=!STATE.ticketRevealed;render()">
+                      ${STATE.ticketRevealed ? '隐藏卡密' : '点击显码'}
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="copyStr('${STATE.paidTicket.code}', '兑换码')">复制凭证</button>
+                    ${STATE.paidTicket.direct ? `
+                      <button class="btn btn-primary btn-sm" onclick="jumpToRedeem('${STATE.paidTicket.code}')">
+                        一键带码去自助直充台开通 →
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="redeem-grid">
+              <div class="surface-card">
+                <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">1. 切换选购商品</label>
+                <div style="display:grid;gap:9px;margin-bottom:22px;">
+                  ${STATE.products.filter(p => p.on).map(p => `
+                    <div onclick="STATE.checkoutSlug='${p.slug}';render()" style="padding:12px 15px;border-radius:12px;border:1.5px solid ${p.slug === prod.slug ? 'var(--accent)' : 'var(--border-subtle)'};background:${p.slug === prod.slug ? 'var(--accent-soft)' : 'var(--bg-subtle)'};display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                      <div>
+                        <strong style="font-size:0.9rem;">${esc(p.shortTitle)}</strong>
+                        <div style="font-size:0.76rem;color:var(--ink-muted);">${p.direct ? '充值站现开 CDK' : '加密卡密仓现货'}</div>
+                      </div>
+                      <span class="mono" style="font-weight:700;">¥${p.price.toFixed(2)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">2. 游客查单邮箱 & 防伪造收款方式</label>
+                <input class="input-field mono" value="buyer.atelier@gmail.com" style="margin-bottom:14px;" placeholder="输入接收卡密备份的邮箱" />
+
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;">
+                  ${[
+                    ['alipay_qr', '支付宝扫码 (QR)'],
+                    ['wx_qr', '微信当面付 (QR)'],
+                    ['usdt', 'USDT-TRC20']
+                  ].map(([id, name]) => `
+                    <button type="button" onclick="STATE.payChannel='${id}';render()" style="padding:11px;border-radius:10px;border:1.5px solid ${STATE.payChannel === id ? 'var(--accent)' : 'var(--border-default)'};background:${STATE.payChannel === id ? 'var(--accent-soft)' : 'var(--bg-surface)'};font-size:0.82rem;font-weight:600;">
+                      ${name}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="completeShopPay()">
+                  <span>模拟扫码支付 ¥${prod.price.toFixed(2)} 并立即现开卡密 →</span>
+                </button>
+              </div>
+
+              <div style="display:grid;gap:16px;">
+                ${renderPassArtwork(prod)}
+                <div class="surface-card" style="padding:20px;">
+                  <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px;">自动化安全履约链路</div>
+                  <p style="font-size:0.81rem;color:var(--ink-muted);line-height:1.65;">
+                    付款回调采用私有随机路由 + 二维码收银防签名泄露。确认收款后商城通过内网 HMAC-SHA256 协议调用自助直充台实时签发唯一兑换码。
+                  </p>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function completeShopPay() {
+      const prod = prodBySlug(STATE.checkoutSlug);
+      let issuedCode = '';
+      if (prod.direct) {
+        const seg = Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        issuedCode = `NA-${prod.halfOnly ? 'HALF' : 'PASS'}-${seg}`;
+        STATE.cdks.unshift({ code: issuedCode, slug: prod.slug, status: 'unused', createdAt: '刚刚', email: '' });
+      } else {
+        issuedCode = STATE.vaultCodes.shift() || 'VAULT-DEMO-88991';
+      }
+      STATE.paidTicket = {
+        code: issuedCode,
+        title: prod.title,
+        direct: prod.direct,
+        orderNo: 'DJ-' + Math.floor(20269000 + Math.random() * 9000)
+      };
+      STATE.ticketRevealed = true;
+      render();
+      toast('支付成功！充值站已自动现开专属兑换码');
+    }
+
+    function jumpToRedeem(code) {
+      STATE.cdkInput = code;
+      STATE.redeemStep = 1;
+      STATE.boundCdk = null;
+      STATE.preflightRes = null;
+      go('redeem');
+      verifyRedeemCdk();
+    }
+
+    // ==========================================================================
+    // Screen 03: 自助直充台（买家端 · 与商城同系 Editorial Atelier 美学深度重构）
+    // ==========================================================================
+    function renderRedeemAtelier() {
+      const matchedCdk = STATE.boundCdk || STATE.cdks.find(c => c.code.toUpperCase() === (STATE.cdkInput || '').trim().toUpperCase());
+      const matchedProd = matchedCdk ? prodBySlug(matchedCdk.slug) : STATE.products[0];
+      const unusedList = STATE.cdks.filter(c => c.status === 'unused');
+
+      let leftWorkspace = '';
+      if (STATE.redeemStep === 1) {
+        leftWorkspace = `
+          <div class="surface-card stagger">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
+              <div>
+                <span class="section-index">STEP 01 / VOUCHER AUTHENTICATION</span>
+                <h2 style="font-size:1.3rem;font-weight:800;letter-spacing:-0.02em;">核验您的直充兑换码</h2>
+              </div>
+              <span class="tag tag-emerald"><span class="live-dot" style="width:6px;height:6px;"></span> 官方直充引擎就绪</span>
+            </div>
+
+            <p style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:18px;line-height:1.65;">
+              在下方粘贴从发卡商城获取的 <code class="mono">NA-</code> 兑换码。只读核验不扣费，升级未彻底完成前卡密始终安全保留。
+            </p>
+
+            <input class="input-field lg mono" value="${esc(STATE.cdkInput)}" oninput="STATE.cdkInput=this.value;render()" placeholder="粘贴兑换码，如 NA-HALF-8820-K9M4" />
+
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">点击测试卡密快速体验：</span>
+              ${unusedList.slice(0, 3).map(c => {
+                const p = prodBySlug(c.slug);
+                return `
+                  <button type="button" class="dock-chip mono" style="background:var(--bg-subtle);border:1px solid var(--border-default);" onclick="STATE.cdkInput='${c.code}';render()">
+                    ${esc(c.code)} (${p.halfOnly ? '半价码' : '通用码'})
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-lg" style="flex:1;" onclick="verifyRedeemCdk()">
+                <span>验证卡密并绑定权益</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (STATE.redeemStep === 2) {
+        const pf = STATE.preflightRes;
+        leftWorkspace = `
+          <div class="surface-card stagger">
+            <div style="padding:13px 16px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap;">
+              <div>
+                <span style="font-size:0.75rem;color:var(--ink-muted);">已锁定直充凭证：</span>
+                <strong class="mono" style="margin-left:4px;">${esc(STATE.boundCdk.code)}</strong>
+                <span class="tag tag-emerald" style="margin-left:8px;">${esc(matchedProd.shortTitle)}</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="STATE.redeemStep=1;STATE.boundCdk=null;STATE.preflightRes=null;render()">更换卡密</button>
+            </div>
+
+            <div class="guide-steps" style="margin-bottom:18px;">
+              <div class="guide-step-item" style="padding:10px 12px;">
+                <span class="step-num">A</span>
+                <div style="font-size:0.8rem;"><strong>登录官网</strong><div style="color:var(--ink-muted)">浏览器登录目标账号</div></div>
+              </div>
+              <div class="guide-step-item" style="padding:10px 12px;">
+                <span class="step-num">B</span>
+                <div style="font-size:0.8rem;"><strong>打开接口页</strong><div style="color:var(--ink-muted)" class="mono">/api/auth/session</div></div>
+              </div>
+              <div class="guide-step-item" style="padding:10px 12px;">
+                <span class="step-num">C</span>
+                <div style="font-size:0.8rem;"><strong>全选粘贴</strong><div style="color:var(--ink-muted)">复制整段 JSON 填入</div></div>
+              </div>
+            </div>
+
+            <label style="display:block;font-size:0.83rem;font-weight:700;margin-bottom:8px;">粘贴目标账号登录会话 JSON（内存态加密即用即焚）</label>
+            <textarea class="input-field mono" rows="4" oninput="STATE.sessionInput=this.value" placeholder='{"user":{"email":"your@gmail.com"},"accessToken":"eyJhbGci..."}'>${esc(STATE.sessionInput)}</textarea>
+
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="dock-chip" style="background:var(--bg-subtle);border:1px solid var(--border-default);" onclick="fillRedeemSession(true)">
+                ✓ 填入模拟账号 A（免费号 · 命中半价资格）
+              </button>
+              <button type="button" class="dock-chip" style="background:var(--bg-subtle);border:1px solid var(--border-default);" onclick="fillRedeemSession(false)">
+                ⚠ 填入模拟账号 B（无半价资格 · 演示拦截保护）
+              </button>
+            </div>
+
+            ${pf ? `
+              <div style="margin-top:16px;padding:15px 18px;border-radius:12px;background:${pf.ok ? 'var(--success-soft)' : 'var(--danger-soft)'};color:${pf.ok ? 'var(--success)' : 'var(--danger)'};font-size:0.85rem;line-height:1.6;">
+                <strong style="display:block;font-size:0.92rem;margin-bottom:2px;">${esc(pf.title)}</strong>
+                <div>识别邮箱：<span class="mono">${esc(pf.email)}</span> · 当前状态：${esc(pf.plan)}</div>
+                <div>${esc(pf.desc)}</div>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-lg" onclick="checkRedeemSession()">1. 无损预检账号资格</button>
+              <button type="button" class="btn btn-primary btn-lg" style="flex:1;" ${pf && pf.ok ? '' : 'disabled'} onclick="executeDirectUpgrade()">
+                <span>2. 确认无误，启动官方直充 →</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const stages = [
+          '分配幂等安全锁并核销绑定凭证',
+          '实时校验目标账户会话与账单区域报价',
+          '直充卡台自动分配资金完成官方订阅支付',
+          '自动关闭下月自动续费并彻底销毁临时会话'
+        ];
+        leftWorkspace = `
+          <div class="cdk-ticket stagger">
+            <div class="cdk-ticket-head">
+              <div>
+                <span class="tag ${STATE.jobDone ? 'tag-emerald' : 'tag-gold'}" style="margin-bottom:6px;">
+                  ${STATE.jobDone ? '✓ OFFICIAL SUBSCRIPTION ACTIVATED' : '● EXECUTING DIRECT UPGRADE'}
+                </span>
+                <h2 style="font-size:1.25rem;font-weight:800;">
+                  ${STATE.jobDone ? '官方订阅已成功开通并关闭自动续费' : '正在全自动执行官方直充，请勿关闭窗口...'}
+                </h2>
+              </div>
+              <span class="mono tabular" style="font-size:1.55rem;font-weight:800;color:var(--accent);">${Math.min(100, STATE.jobProgress * 25)}%</span>
+            </div>
+            <div class="cdk-ticket-body">
+              <div style="display:grid;gap:10px;">
+                ${stages.map((st, i) => {
+                  const done = STATE.jobProgress > i;
+                  const active = STATE.jobProgress === i && !STATE.jobDone;
+                  return `
+                    <div style="padding:13px 16px;border-radius:11px;background:${done ? 'var(--accent-soft)' : 'var(--bg-subtle)'};border:1px solid ${active ? 'var(--accent)' : 'var(--border-subtle)'};display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;">
+                      <span style="font-weight:${done || active ? '600' : '500'};color:${done ? 'var(--accent)' : 'var(--ink-primary)'};">0${i + 1}. ${esc(st)}</span>
+                      <span class="mono" style="font-size:0.75rem;color:${done ? 'var(--accent)' : active ? 'var(--gold)' : 'var(--ink-muted)'};">${done ? 'DONE ✓' : active ? 'PROCESSING' : 'QUEUED'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              ${STATE.jobDone ? `
+                <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--border-subtle);">
+                  <span style="font-size:0.84rem;color:var(--ink-secondary);">目标账号 <strong class="mono">${esc(STATE.preflightRes?.email || 'v***p@gmail.com')}</strong> 现已生效，刷新官网即可使用。</span>
+                  <button type="button" class="btn btn-secondary" onclick="STATE.redeemStep=1;STATE.boundCdk=null;STATE.preflightRes=null;STATE.cdkInput='';render()">兑换下一张卡密</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="view-stage container">
+          <div class="section-head" style="margin-bottom:18px;">
+            <div>
+              <span class="section-index">ATELIER SELF-SERVICE UPGRADE TERMINAL</span>
+              <h1 class="section-title">${esc(STATE.redeemName)} · 官方会员自助直充台</h1>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="STATE.activeTool='2fa';go('redeem-tools')">2FA 动态令牌</button>
+              <button class="btn btn-secondary btn-sm" onclick="STATE.activeTool='lookup';go('redeem-tools')">批量查码</button>
+              <button class="btn btn-ghost btn-sm" onclick="go('shop-home')">没有卡密？回商城选购 →</button>
+            </div>
+          </div>
+
+          <div class="step-bar">
+            <div class="step-pill ${STATE.redeemStep === 1 ? 'active' : 'done'}"><span class="dot">${STATE.redeemStep > 1 ? '✓' : '01'}</span><span>核验兑换凭证</span></div>
+            <div class="step-line"></div>
+            <div class="step-pill ${STATE.redeemStep === 2 ? 'active' : STATE.redeemStep > 2 ? 'done' : ''}"><span class="dot">${STATE.redeemStep > 2 ? '✓' : '02'}</span><span>账号无损预检</span></div>
+            <div class="step-line"></div>
+            <div class="step-pill ${STATE.redeemStep === 3 ? 'active' : ''}"><span class="dot">03</span><span>官方直充与回执</span></div>
+          </div>
+
+          <div class="redeem-grid">
+            <div>${leftWorkspace}</div>
+
+            <!-- 右侧：与商城一脉相承的 3D 烫金凭证实时映射 + 零风险质保 -->
+            <aside style="display:grid;gap:16px;">
+              <div>
+                <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);margin-bottom:8px;display:flex;justify-content:space-between;">
+                  <span>LIVE ENTITLEMENT PREVIEW</span>
+                  <span>${matchedCdk ? '已识别有效卡密' : '输入卡密实时预览'}</span>
+                </div>
+                ${renderPassArtwork(matchedProd, false, matchedCdk ? matchedCdk.code : 'WAITING FOR CDK')}
+              </div>
+
+              <div class="surface-card" style="padding:20px 22px;display:grid;gap:14px;">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <span class="step-num">✓</span>
+                  <div>
+                    <strong style="font-size:0.88rem;display:block;">前置资格校验 · 0 误损退码保护</strong>
+                    <span style="font-size:0.8rem;color:var(--ink-muted);">半价码若遇到不符资格的老号直接拦截，卡密保持「未兑换」完好如初。</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <span class="step-num">⚡</span>
+                  <div>
+                    <strong style="font-size:0.88rem;display:block;">开通即自动取消下期续费</strong>
+                    <span style="font-size:0.8rem;color:var(--ink-muted);">无需共享账号密码，开通后自动关闭续订，杜绝次月意外扣款客诉。</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function verifyRedeemCdk() {
+      const hit = STATE.cdks.find(c => c.code.toUpperCase() === (STATE.cdkInput || '').trim().toUpperCase());
+      if (!hit) { toast('未找到该兑换码，请点击下方测试卡密填入'); return; }
+      if (hit.status !== 'unused') { toast('该卡密已被兑换，请切换另一张未使用卡密'); return; }
+      STATE.boundCdk = hit;
+      STATE.redeemStep = 2;
+      STATE.preflightRes = null;
+      render();
+    }
+
+    function fillRedeemSession(eligible) {
+      STATE.sessionInput = eligible
+        ? '{"user":{"email":"atelier.vip@gmail.com"},"accessToken":"eyJhbGciOiJSUzI1NiJ9.eligible_yes"}'
+        : '{"user":{"email":"old.member@gmail.com"},"accessToken":"eyJhbGciOiJSUzI1NiJ9.eligible_no"}';
+      STATE.preflightRes = null;
+      render();
+    }
+
+    function checkRedeemSession() {
+      if (!STATE.sessionInput.trim()) { toast('请先点击上方胶囊填入模拟会话 JSON'); return; }
+      const prod = prodBySlug(STATE.boundCdk.slug);
+      const eligible = !STATE.sessionInput.includes('eligible_no');
+      if (prod.halfOnly && !eligible) {
+        STATE.preflightRes = {
+          ok: false,
+          email: 'o***r@gmail.com',
+          plan: 'Free (历史订购过 Plus)',
+          title: '已触发无损保护拦截：该账号无官方半价资格',
+          desc: '您绑定的是「首期半价专用 CDK」，系统已在扣款前拦下，您的卡密分毫无损！请换新号或回商城选购全价通用卡。'
+        };
+      } else {
+        STATE.preflightRes = {
+          ok: true,
+          email: 'a***p@gmail.com',
+          plan: 'Free 免费版',
+          title: '预检通过：会话有效，满足直充开通条件',
+          desc: prod.halfOnly ? '已确认命中官方首期 50% 半价活动，点击右侧按钮立即启动自动支付。' : '未发现冲突订阅，可安全执行官方直充开通。'
+        };
+      }
+      render();
+    }
+
+    function executeDirectUpgrade() {
+      STATE.redeemStep = 3;
+      STATE.jobProgress = 0;
+      STATE.jobDone = false;
+      render();
+      [1, 2, 3, 4].forEach(step => {
+        setTimeout(() => {
+          STATE.jobProgress = step;
+          if (step === 4) {
+            STATE.jobDone = true;
+            STATE.boundCdk.status = 'used';
+            STATE.boundCdk.email = STATE.preflightRes?.email || 'a***p@gmail.com';
+            const prod = prodBySlug(STATE.boundCdk.slug);
+            STATE.orders.unshift({
+              id: 'ORD-261128-' + Math.floor(100 + Math.random() * 899),
+              plan: prod.shortTitle,
+              email: STATE.boundCdk.email,
+              status: 'succeeded',
+              time: new Date().toTimeString().slice(0, 8),
+              note: '直充开通完成 · 自动续费已关闭'
+            });
+            toast('订阅直充已完成！后台流水已同步更新');
+          }
+          if (STATE.route === 'redeem') render();
+        }, step * 440);
+      });
+    }
+
+    // ==========================================================================
+    // Screen 04: 充值站工具集（2FA 本地动态令牌 / 批量查码 / 订阅查询）
+    // ==========================================================================
+    function calcTotp(secret) {
+      const clean = (secret || 'NORI').replace(/\s+/g, '').toUpperCase();
+      let h = 2166136261;
+      const s = clean + ':' + Math.floor(Date.now() / 30000);
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return String(Math.abs(h) % 1000000).padStart(6, '0');
+    }
+
+    function renderRedeemTools() {
+      const code6 = calcTotp(STATE.totpSecret);
+      const secLeft = 30 - (Math.floor(Date.now() / 1000) % 30);
+      return `
+        <div class="view-stage container" style="max-width:920px;">
+          <div class="section-head">
+            <div>
+              <span class="section-index">ATELIER ACCOUNT UTILITIES</span>
+              <h1 class="section-title">买家自助工具箱</h1>
+            </div>
+            <div class="filter-pills">
+              <button class="pill-btn ${STATE.activeTool === '2fa' ? 'active' : ''}" onclick="STATE.activeTool='2fa';render()">2FA 动态验证码</button>
+              <button class="pill-btn ${STATE.activeTool === 'lookup' ? 'active' : ''}" onclick="STATE.activeTool='lookup';render()">批量卡密核验</button>
+              <button class="pill-btn ${STATE.activeTool === 'sub' ? 'active' : ''}" onclick="STATE.activeTool='sub';render()">当前订阅查询</button>
+            </div>
+          </div>
+
+          ${STATE.activeTool === '2fa' ? `
+            <div class="cdk-ticket">
+              <div class="cdk-ticket-head">
+                <div>
+                  <span class="tag tag-emerald" style="margin-bottom:4px;">LOCAL WEBCRYPTO · ZERO UPLOAD</span>
+                  <h2 style="font-size:1.15rem;font-weight:800;">纯本地 2FA 两步验证动态令牌</h2>
+                </div>
+                <span class="mono" style="font-size:0.8rem;color:var(--ink-secondary);">剩余 <strong class="tabular">${secLeft}s</strong> 自动刷新</span>
+              </div>
+              <div class="cdk-ticket-body">
+                <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:8px;">粘贴 Base32 密钥或「邮箱----密码----2FA密钥」整行文本：</label>
+                <input class="input-field mono" value="${esc(STATE.totpSecret)}" oninput="STATE.totpSecret=this.value;render()" />
+                <div class="cdk-code-box" style="margin-top:18px;">
+                  <span class="mono tabular" style="font-size:2rem;letter-spacing:0.14em;color:var(--accent);" id="totpDigits">${code6}</span>
+                  <button class="btn btn-primary" onclick="copyStr('${code6}', '6 位动态码')">复制 6 位动态码</button>
+                </div>
+              </div>
+            </div>
+          ` : STATE.activeTool === 'lookup' ? `
+            <div class="surface-card">
+              <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:6px;">兑换码状态批量核验</h2>
+              <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:14px;">每行一条卡密，实时返回当前卡密是否可用或已完成直充。</p>
+              <textarea class="input-field mono" id="lookupInputArea" rows="4">${esc(STATE.lookupRaw || STATE.cdks.map(c => c.code).join('\n'))}</textarea>
+              <div style="margin-top:14px;">
+                <button class="btn btn-primary" onclick="runBatchLookup()">立即批量核验</button>
+              </div>
+              ${STATE.lookupList ? `
+                <div class="data-table-wrap" style="margin-top:18px;">
+                  <table class="data-table">
+                    <thead><tr><th>兑换码</th><th>绑定商品</th><th>当前状态</th><th>操作</th></tr></thead>
+                    <tbody>
+                      ${STATE.lookupList.map(r => `
+                        <tr>
+                          <td class="mono" style="font-weight:700;">${esc(r.code)}</td>
+                          <td>${esc(r.title)}</td>
+                          <td><span class="tag ${r.status === 'unused' ? 'tag-emerald' : r.status === 'used' ? 'tag-neutral' : 'tag-danger'}">${r.status === 'unused' ? '未兑换 · 可用' : r.status === 'used' ? '已兑换完成' : '无效卡密'}</span></td>
+                          <td>${r.status === 'unused' ? `<button class="btn btn-secondary btn-sm" onclick="jumpToRedeem('${r.code}')">去直充 →</button>` : '—'}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="surface-card">
+              <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:6px;">账号当前订阅状态只读查询</h2>
+              <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:14px;">粘贴会话 JSON 查询当前订阅档位与到期状态，全程不产生任何扣费。</p>
+              <textarea class="input-field mono" rows="3">{"user":{"email":"atelier.vip@gmail.com"},"accessToken":"demo_probe_token"}</textarea>
+              <div style="margin-top:14px;">
+                <button class="btn btn-primary" onclick="STATE.subCheckDone=true;render()">查询当前套餐</button>
+              </div>
+              ${STATE.subCheckDone ? `
+                <div style="margin-top:16px;padding:15px 18px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:0.86rem;font-weight:600;">
+                  ✓ 账号 a***p@gmail.com 当前套餐：ChatGPT Plus（状态：Active · 自动续费已关闭）
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function runBatchLookup() {
+      const raw = document.getElementById('lookupInputArea').value || '';
+      STATE.lookupRaw = raw;
+      STATE.lookupList = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(code => {
+        const hit = STATE.cdks.find(c => c.code.toUpperCase() === code.toUpperCase());
+        return hit ? { code: hit.code, title: prodBySlug(hit.slug).shortTitle, status: hit.status } : { code, title: '未找到记录', status: 'missing' };
+      });
+      render();
+    }
+
+    // ==========================================================================
+    // Screen 05: 游客快速查单与卡密提取
+    // ==========================================================================
+    function renderGuestOrders() {
+      return `
+        <div class="view-stage container" style="max-width:880px;">
+          <div class="section-head">
+            <div>
+              <span class="section-index">GUEST ORDER RETRIEVAL</span>
+              <h1 class="section-title">游客免登录查单与凭证提取</h1>
+            </div>
+          </div>
+          <div class="surface-card" style="margin-bottom:20px;">
+            <div style="display:grid;grid-template-columns:1fr auto;gap:12px;">
+              <input class="input-field mono" value="buyer.atelier@gmail.com" placeholder="输入下单时填写的邮箱或订单号" />
+              <button class="btn btn-primary" onclick="toast('已同步最新历史订单')">检索订单</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:14px;">
+            ${STATE.cdks.slice(0, 3).map(c => {
+              const p = prodBySlug(c.slug);
+              return `
+                <div class="surface-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 24px;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                      <strong>${esc(p.title)}</strong>
+                      <span class="tag ${c.status === 'unused' ? 'tag-emerald' : 'tag-neutral'}">${c.status === 'unused' ? '待兑换' : '已开通'}</span>
+                    </div>
+                    <div class="mono" style="font-size:0.9rem;color:var(--ink-secondary);">凭证码：${esc(c.code)} · 发放时间：${esc(c.createdAt)}</div>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="copyStr('${c.code}', '卡密')">复制卡密</button>
+                    ${c.status === 'unused' ? `<button class="btn btn-primary btn-sm" onclick="jumpToRedeem('${c.code}')">一键去直充 →</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================================================
+    // Screen 06: 卖家总控网页后台（零命令行表单化 + 已彻底剔除所有私密卡池信息）
+    // ==========================================================================
+    function renderAdmin() {
+      const navs = [
+        ['overview', '运营数据总览'],
+        ['branding', '工坊外观与品牌定制'],
+        ['keys', '直充卡台与密钥表单'],
+        ['upstream', '商城供货与加密卡密仓'],
+        ['doctor', '一键防伪造安全体检']
+      ];
+
+      let panel = '';
+      if (STATE.adminSection === 'overview') {
+        panel = `
+          <div style="display:grid;gap:20px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;">
+              <div class="surface-card" style="padding:20px;">
+                <div style="font-size:0.76rem;color:var(--ink-muted);">直充卡台可用余额</div>
+                <div class="mono tabular" style="font-size:1.65rem;font-weight:800;margin:4px 0;">$${STATE.cardBalanceUsd.toFixed(2)}</div>
+                <div style="font-size:0.76rem;color:var(--accent);">可现开约 ${Math.floor(STATE.cardBalanceUsd / 9.5)} 单半价 CDK</div>
+              </div>
+              <div class="surface-card" style="padding:20px;">
+                <div style="font-size:0.76rem;color:var(--ink-muted);">今日直充交付率</div>
+                <div class="mono tabular" style="font-size:1.65rem;font-weight:800;margin:4px 0;">99.2%</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);">共处理 ${STATE.orders.length} 笔直充任务</div>
+              </div>
+              <div class="surface-card" style="padding:20px;">
+                <div style="font-size:0.76rem;color:var(--ink-muted);">商城供货签名状态</div>
+                <div class="mono tabular" style="font-size:1.65rem;font-weight:800;margin:4px 0;color:var(--accent);">+0.01s</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);">HMAC-SHA256 正常同步中</div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+                <strong style="font-size:1rem;">最近实时直充流水（无任何私密卡池痕迹，标准清爽商业版）</strong>
+                <span class="tag ${STATE.runMode === 'live' ? 'tag-emerald' : 'tag-gold'}">${STATE.runMode === 'live' ? '正式扣款模式' : '演示模式 (零扣费)'}</span>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>单号</th><th>商品方案</th><th>目标账号</th><th>状态</th><th>回执说明</th></tr></thead>
+                  <tbody>
+                    ${STATE.orders.map(o => `
+                      <tr>
+                        <td class="mono">${esc(o.id)}</td>
+                        <td style="font-weight:600;">${esc(o.plan)}</td>
+                        <td class="mono">${esc(o.email)}</td>
+                        <td><span class="tag ${o.status === 'succeeded' ? 'tag-emerald' : 'tag-gold'}">${o.status === 'succeeded' ? '已完成' : '待人工核查'}</span></td>
+                        <td style="color:var(--ink-muted);">${esc(o.note)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (STATE.adminSection === 'branding') {
+        panel = `
+          <div class="surface-card">
+            <span class="section-index">ATELIER THEME & BRAND STUDIO</span>
+            <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:6px;">工坊外观与客户品牌定制（方便你代部署做出差异化）</h2>
+            <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:20px;">保持 NodeClub 高定纸感骨架的同时，可为不同买家一键切换不同工坊主色与店名，改完立刻同步商城与直充台。</p>
+
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:10px;">切换工坊高定主色系</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+              ${[
+                ['emerald', '植物祖母绿 · Botanical Emerald', '#116A50'],
+                ['slate', '深海青石绿 · Slate Verdigris', '#165369'],
+                ['bronze', '古法琥珀铜 · Burnished Bronze', '#824D1C']
+              ].map(([id, label, hex]) => `
+                <div class="auth-card ${STATE.palette === id ? 'active' : ''}" onclick="setPalette('${id}')">
+                  <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.86rem;">
+                    <span style="width:12px;height:12px;border-radius:50%;background:${hex};display:inline-block;"></span>
+                    <span>${label}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+              <div>
+                <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">发卡商城品牌名</label>
+                <input class="input-field" value="${esc(STATE.brandName)}" oninput="STATE.brandName=this.value;renderChrome()" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">自助直充台名称</label>
+                <input class="input-field" value="${esc(STATE.redeemName)}" oninput="STATE.redeemName=this.value;renderChrome()" />
+              </div>
+            </div>
+            <div style="margin-bottom:20px;">
+              <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">底部 SLA 与客服文案</label>
+              <input class="input-field" value="${esc(STATE.supportText)}" oninput="STATE.supportText=this.value;renderChrome()" />
+            </div>
+            <button class="btn btn-primary" onclick="toast('品牌配置已实时生效');go('shop-home')">保存并预览商城首页 →</button>
+          </div>
+        `;
+      } else if (STATE.adminSection === 'keys') {
+        panel = `
+          <div class="surface-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 style="font-size:1.18rem;font-weight:800;">直充卡台密钥与模式设置（全网页表单，零命令）</h2>
+                <p style="font-size:0.84rem;color:var(--ink-muted);">你给小白代部署完网站后，小白自己进这个网页填卡台 App ID 与 Secret 即可，账目责任彻底隔离。</p>
+              </div>
+              <div style="display:inline-flex;gap:6px;">
+                <button class="btn ${STATE.runMode === 'mock' ? 'btn-ink' : 'btn-secondary'} btn-sm" onclick="STATE.runMode='mock';render();toast('已切回演示模式')">演示模式</button>
+                <button class="btn ${STATE.runMode === 'live' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="STATE.runMode='live';render();toast('已切换正式扣款模式')">正式模式</button>
+              </div>
+            </div>
+            <div style="display:grid;gap:14px;margin-bottom:18px;">
+              <div>
+                <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">直充卡台 OpenAPI 地址（标准 ZovoCard 协议）</label>
+                <input class="input-field mono" value="https://zovocard.com/openapi/v1" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                  <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">App ID</label>
+                  <input class="input-field mono" value="ak_live_9018f2c****" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">App Secret（AES-256 加密存储，不回显明文）</label>
+                  <input class="input-field mono" type="password" value="sk_live_encrypted_secret" />
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="toast('卡台连通性核验通过！可用余额 $' + STATE.cardBalanceUsd.toFixed(2))">试连卡台余额并加密保存</button>
+          </div>
+        `;
+      } else if (STATE.adminSection === 'upstream') {
+        panel = `
+          <div style="display:grid;gap:18px;">
+            <div class="surface-card">
+              <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:6px;">商城供货商品与标准成本核算</h2>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:14px;">默认按公开卡台标准成本自动折算人民币供货价，勾选即同步至商城货架。</p>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>上架</th><th>商品名称</th><th>公开卡台成本</th><th>自动供货价</th><th>商城零售价</th></tr></thead>
+                  <tbody>
+                    ${STATE.products.filter(p => p.direct).map(p => `
+                      <tr>
+                        <td><input type="checkbox" ${p.on ? 'checked' : ''} onchange="prodBySlug('${p.slug}').on=this.checked;toast('商城货架已实时更新')" /></td>
+                        <td style="font-weight:600;">${esc(p.title)}</td>
+                        <td class="mono">$${p.costUsd.toFixed(2)}</td>
+                        <td class="mono" style="color:var(--accent);font-weight:700;">¥${p.supplyCny.toFixed(2)}</td>
+                        <td class="mono">¥${p.price.toFixed(2)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="surface-card">
+              <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:6px;">AES-256 本地加密卡密仓库（剩余 ${STATE.vaultCodes.length} 张）</h3>
+              <textarea class="input-field mono" id="vaultAddArea" rows="2" placeholder="每行粘贴一条外部进货卡密..."></textarea>
+              <div style="margin-top:12px;">
+                <button class="btn btn-primary btn-sm" onclick="addVaultDemo()">加密入库并同步商城余量</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const items = [
+          ['双站 NTP 时间差核验', '正常 (+0.01s) · 满足上下游 ±60s 防重放签名要求'],
+          ['随机隐藏后台路径与主密钥分离', `正常 · 后台已隐藏至 ${STATE.adminPath}，原 /admin 返回 404`],
+          ['Dujiao-Next 商城安全版本', '正常 · v1.5.4 已启用游客下单验证码防恶意拍单锁库存'],
+          ['第三方易支付防伪造回调保护', '正常 · 已强制启用二维码 (QR) 收银与私有随机回调路由']
+        ];
+        panel = `
+          <div class="surface-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 style="font-size:1.18rem;font-weight:800;">一键防伪造与健康体检中心</h2>
+                <p style="font-size:0.84rem;color:var(--ink-muted);">客户遇到配置异常直接在网页点体检输出中文诊断，省掉 90% 远程排障售后。</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="toast('全部 6 项安全体检均通过')">重新执行全面体检</button>
+            </div>
+            <div style="display:grid;gap:10px;">
+              ${items.map(([t, d]) => `
+                <div style="padding:14px 16px;border-radius:12px;background:var(--bg-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div><strong style="font-size:0.9rem;">✓ ${esc(t)}</strong><div style="font-size:0.8rem;color:var(--ink-muted);">${esc(d)}</div></div>
+                  <span class="tag tag-emerald">PASS</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="view-stage container">
+          <div class="section-head">
+            <div>
+              <span class="section-index">HIDDEN ADMIN WORKSPACE · ${esc(STATE.redeemDomain + STATE.adminPath)}</span>
+              <h1 class="section-title">卖家总控后台（零命令行表单化）</h1>
+            </div>
+          </div>
+          <div class="workspace-grid">
+            <aside class="surface-card" style="padding:14px;">
+              <div class="side-nav-list">
+                ${navs.map(([id, label]) => `
+                  <button class="side-nav-btn ${STATE.adminSection === id ? 'active' : ''}" onclick="STATE.adminSection='${id}';render()">
+                    <span>${label}</span><span>→</span>
+                  </button>
+                `).join('')}
+              </div>
+            </aside>
+            <div>${panel}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addVaultDemo() {
+      const box = document.getElementById('vaultAddArea');
+      const lines = (box.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const added = lines.length ? lines : ['VAULT-' + Math.floor(10000 + Math.random() * 89999)];
+      STATE.vaultCodes.push(...added);
+      render();
+      toast(`已加密导入 ${added.length} 张卡密`);
+    }
+
+    // ==========================================================================
+    // Screen 07: 免 Root / 免密全兼容远程装机器（专门解决 AWS/腾讯云轻量/密钥对/免密网页终端！）
+    // ==========================================================================
+    function renderDeployer() {
+      let authForm = '';
+      if (STATE.sshMode === 'ssh_key') {
+        authForm = `
+          <div style="padding:18px 20px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:0.9rem;">模式 A：SSH 私钥免密登录 + 非 root 用户免密 sudo（AWS / 阿里云密钥对 / 甲骨文云标配）</strong>
+              <span class="tag tag-emerald">无需 root 账号 · 无需密码</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP</label>
+                <input class="input-field mono" value="${esc(STATE.sshHost)}" oninput="STATE.sshHost=this.value" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录用户名（非 root 亦可）</label>
+                <select class="input-field mono" onchange="STATE.sshUser=this.value;render()">
+                  <option value="ubuntu" ${STATE.sshUser === 'ubuntu' ? 'selected' : ''}>ubuntu (腾讯云/AWS 默认)</option>
+                  <option value="lighthouse" ${STATE.sshUser === 'lighthouse' ? 'selected' : ''}>lighthouse (腾讯云轻量)</option>
+                  <option value="ec2-user" ${STATE.sshUser === 'ec2-user' ? 'selected' : ''}>ec2-user (Amazon Linux)</option>
+                  <option value="debian" ${STATE.sshUser === 'debian' ? 'selected' : ''}>debian / admin</option>
+                  <option value="root" ${STATE.sshUser === 'root' ? 'selected' : ''}>root</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">提权方式自适应</label>
+                <select class="input-field" onchange="STATE.sudoType=this.value">
+                  <option value="nopasswd" ${STATE.sudoType === 'nopasswd' ? 'selected' : ''}>免密 sudo -n (云厂商默认)</option>
+                  <option value="sudo_pass" ${STATE.sudoType === 'sudo_pass' ? 'selected' : ''}>需当前用户密码 sudo -S</option>
+                </select>
+              </div>
+            </div>
+            <div style="padding:14px 16px;border-radius:10px;border:1.5px dashed var(--border-strong);background:var(--bg-surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div style="font-size:0.83rem;">
+                <span style="color:var(--accent);font-weight:700;">已载入私钥文件：</span>
+                <span class="mono">${esc(STATE.pemLoaded)}</span>
+                <span style="color:var(--ink-muted);margin-left:6px;">（纯内存读取签名，绝不上传第三方）</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="STATE.pemLoaded='client-key-' + Math.floor(100+Math.random()*899) + '.pem';render();toast('已模拟载入客户 .pem 私钥')">重新选择 .pem / .key 文件</button>
+            </div>
+          </div>
+        `;
+      } else if (STATE.sshMode === 'web_pair') {
+        authForm = `
+          <div style="padding:18px 20px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:0.9rem;">模式 B：云厂商「网页免密登录」单行配对码（连密码和 .pem 私钥都找不到时的终极兜底！）</strong>
+              <span class="tag tag-gold">专治腾讯云 OrcaTerm / 阿里云免密终端</span>
+            </div>
+            <p style="font-size:0.83rem;color:var(--ink-secondary);margin-bottom:12px;line-height:1.6;">
+              很多小白客户服务器既没开 root、没设密码，又弄丢了 <code class="mono">.pem</code> 文件，只会在腾讯云/阿里云网页上点<strong>【免密登录】</strong>打开网页窗口。只需让客户把下面这行一次性配对码粘进去回车，即可自动以免密 <code class="mono">sudo</code> 权限接入本装机台：
+            </p>
+            <div class="cdk-code-box" style="font-size:0.84rem;padding:13px 16px;background:var(--bg-surface);">
+              <span>curl -fsSL https://pair.local/bootstrap.sh | sudo bash -s -- --pair TOKEN-892K-F4M1</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyStr('curl -fsSL https://pair.local/bootstrap.sh | sudo bash -s -- --pair TOKEN-892K-F4M1', '单行配对指令')">复制指令</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="STATE.pairConnected=true;STATE.sshVerified=true;render();toast('已模拟云网页免密终端反向配对成功！')">模拟客户已粘贴回车 →</button>
+              </div>
+            </div>
+            ${STATE.pairConnected ? `
+              <div style="margin-top:12px;font-size:0.83rem;color:var(--accent);font-weight:700;">
+                ● 已收到远程主机反向握手：ubuntu@${esc(STATE.sshHost)}（检测到 NOPASSWD 免密 sudo 权限完备，可直接图形化装机！）
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        authForm = `
+          <div style="padding:18px 20px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-default);margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:0.9rem;">模式 C：普通用户 (ubuntu / lighthouse) 或 root 账号密码登录</strong>
+              <span class="tag tag-neutral">支持非 root 自动 sudo 提权</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1.2fr 0.9fr 1.1fr;gap:12px;">
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">服务器公网 IP</label>
+                <input class="input-field mono" value="${esc(STATE.sshHost)}" oninput="STATE.sshHost=this.value" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录账号（不必是 root）</label>
+                <input class="input-field mono" value="${esc(STATE.sshUser)}" oninput="STATE.sshUser=this.value" placeholder="如 ubuntu / lighthouse / root" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">登录密码（兼作 sudo 提权密码）</label>
+                <input class="input-field mono" type="password" value="Ubuntu#Pass2026" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="view-stage container" style="max-width:1080px;">
+          <div class="section-head">
+            <div>
+              <span class="section-index">ROOTLESS & PASSWORDLESS VISUAL DEPLOYER</span>
+              <h1 class="section-title">全兼容远程一键装机台（支持非 Root / 免密私钥 / 云免密终端）</h1>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--ink-secondary);cursor:pointer;">
+              <input type="checkbox" ${STATE.simCnBlock ? 'checked' : ''} onchange="STATE.simCnBlock=this.checked;STATE.sshVerified=false;render()" />
+              <span>模拟买错大陆未备案服务器自动防呆拦截</span>
+            </label>
+          </div>
+
+          <div class="surface-card" style="margin-bottom:22px;">
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">1. 选择客户服务器的登录形态（3 种常见云厂商环境全覆盖）</label>
+            <div class="auth-mode-cards">
+              <div class="auth-card ${STATE.sshMode === 'ssh_key' ? 'active' : ''}" onclick="STATE.sshMode='ssh_key';STATE.sshVerified=false;render()">
+                <span class="tag tag-emerald" style="margin-bottom:6px;">最常见 · 免密密钥对</span>
+                <div style="font-weight:700;font-size:0.92rem;">非 root + .pem 私钥免密</div>
+                <p style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">适配 AWS / 甲骨文 / 阿里云密钥对（如 ubuntu 免密 sudo，禁了 root 登录）。</p>
+              </div>
+              <div class="auth-card ${STATE.sshMode === 'web_pair' ? 'active' : ''}" onclick="STATE.sshMode='web_pair';STATE.sshVerified=false;render()">
+                <span class="tag tag-gold" style="margin-bottom:6px;">小白救星 · 免找密码私钥</span>
+                <div style="font-weight:700;font-size:0.92rem;">云控制台免密终端配对</div>
+                <p style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">适配腾讯云 OrcaTerm 一键免密网页登录，粘 1 行配对码即连入本界面。</p>
+              </div>
+              <div class="auth-card ${STATE.sshMode === 'password' ? 'active' : ''}" onclick="STATE.sshMode='password';STATE.sshVerified=false;render()">
+                <span class="tag tag-neutral" style="margin-bottom:6px;">传统 VPS</span>
+                <div style="font-weight:700;font-size:0.92rem;">普通账号 / root + 密码</div>
+                <p style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">支持 lighthouse / ubuntu 自动 sudo -S 提权，也支持传统 root 密码直连。</p>
+              </div>
+            </div>
+
+            ${authForm}
+
+            <label style="display:block;font-size:0.8rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">2. 绑定双站域名与初始工坊外观</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px;">
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">发卡商城域名</label>
+                <input class="input-field mono" value="${esc(STATE.shopDomain)}" oninput="STATE.shopDomain=this.value" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">自助直充台域名</label>
+                <input class="input-field mono" value="${esc(STATE.redeemDomain)}" oninput="STATE.redeemDomain=this.value" />
+              </div>
+              <div>
+                <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:5px;">客户店铺品牌名称</label>
+                <input class="input-field" value="${esc(STATE.brandName)}" oninput="STATE.brandName=this.value;renderChrome()" />
+              </div>
+            </div>
+
+            ${STATE.simCnBlock ? `
+              <div style="padding:14px 18px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:0.85rem;margin-bottom:18px;">
+                <strong>✕ 自动防呆拦截：检测到目标机器位于中国大陆机房且 80/443 入站被阻断（未备案）！</strong>
+                <div>请让客户更换为中国香港或新加坡轻量服务器后再装，避免装到一半申请不了 SSL 证书（取消右上角勾选可恢复香港节点）。</div>
+              </div>
+            ` : ''}
+
+            ${STATE.sshVerified && !STATE.simCnBlock ? `
+              <div style="padding:14px 18px;border-radius:12px;background:var(--success-soft);color:var(--success);font-size:0.85rem;margin-bottom:18px;">
+                <strong>✓ 环境与提权预检通过：已以 ${esc(STATE.sshUser)} 接入并确认具备免密 sudo 提权能力！</strong>
+                <div>系统：Ubuntu 24.04 (香港节点) · 双域名 A 记录解析正确 · 80/443 通畅 · 将自动配置 2GB Swap 与 NTP 时钟同步。</div>
+              </div>
+            ` : ''}
+
+            ${STATE.deployLogs.length ? `
+              <div class="mono" style="padding:16px 18px;border-radius:12px;background:#131B17;color:#D8F3E5;font-size:0.8rem;line-height:1.75;margin-bottom:18px;">
+                ${STATE.deployLogs.map(l => `<div>${esc(l)}</div>`).join('')}
+              </div>
+            ` : ''}
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-lg" onclick="verifyDeployEnv()">
+                1. 探测服务器权限与域名解析
+              </button>
+              <button type="button" class="btn btn-primary btn-lg" ${STATE.sshVerified && !STATE.simCnBlock && !STATE.deployRunning ? '' : 'disabled'} onclick="runFullDeploy()">
+                <span>${STATE.deployRunning ? '正在远程全自动装机中...' : '2. 一键全自动部署「NodeClub风商城 + 直充台」 →'}</span>
+              </button>
+            </div>
+          </div>
+
+          ${STATE.deployFinished ? `
+            <div class="cdk-ticket stagger">
+              <div class="cdk-ticket-head">
+                <div>
+                  <span class="tag tag-emerald" style="margin-bottom:5px;">✓ DEPLOYMENT COMPLETE · ZERO COMMANDS TYPED</span>
+                  <h2 style="font-size:1.2rem;font-weight:800;">双站部署交付单（直接复制发给客户即可结单）</h2>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="go('shop-home')">前往查看装好的商城首页 →</button>
+              </div>
+              <div class="cdk-ticket-body mono" style="font-size:0.84rem;line-height:1.9;">
+                <div>【发卡商城前台】https://${esc(STATE.shopDomain)} （已套用 NodeClub 高定纸感橱窗主题）</div>
+                <div>【发卡商城后台】https://${esc(STATE.shopDomain)}/dj-adm-4w9k （初始管理员：admin / K8#vM3pQ9xL2）</div>
+                <div>【自助直充前台】https://${esc(STATE.redeemDomain)} （已与商城内网自动绑定 HMAC 供货密钥）</div>
+                <div>【直充隐藏后台】https://${esc(STATE.redeemDomain + STATE.adminPath)} （初始密码：R6$nT2wZ8mC4 · 客户自行登录填写卡台 Key）</div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function verifyDeployEnv() {
+      if (STATE.simCnBlock) {
+        toast('已触发未备案大陆服务器防呆拦截');
+      } else {
+        STATE.sshVerified = true;
+        toast(`已验证 ${STATE.sshUser} 账户 + 免密 sudo 提权可用`);
+      }
+      render();
+    }
+
+    function runFullDeploy() {
+      STATE.deployRunning = true;
+      STATE.deployFinished = false;
+      STATE.deployLogs = [];
+      render();
+      const logs = [
+        `[1/6] ✓ 通过 ${STATE.sshMode === 'ssh_key' ? 'SSH 私钥免密' : STATE.sshMode === 'web_pair' ? '云终端反向配对' : 'SSH 认证'} 接入 ${STATE.sshUser}@${STATE.sshHost}，自动使用 sudo -n 提权`,
+        '[2/6] ✓ 初始化服务器安全基线：挂载 2GB Swap、开启 NTP 自动对时、部署 Fail2Ban',
+        '[3/6] ✓ 部署自助直充台核心服务，生成 64 位独立 DATA_ENCRYPT_KEY 与隐藏路径 ' + STATE.adminPath,
+        '[4/6] ✓ 部署 Dujiao-Next v1.5.4 + NodeClub 高定商城前端主题，开启图形验证码防锁库存',
+        '[5/6] ✓ Caddy 自动签发双域名 SSL 证书，本机内网自动注入上下游 HMAC 供货密钥',
+        '[6/6] ✓ 全套健康自检 100% 通过！已以演示模式就绪，客户可随时进网页后台填卡台 Key。'
+      ];
+      logs.forEach((line, idx) => {
+        setTimeout(() => {
+          STATE.deployLogs.push(line);
+          if (idx === logs.length - 1) {
+            STATE.deployRunning = false;
+            STATE.deployFinished = true;
+            toast('双站全自动部署完成！');
+          }
+          if (STATE.route === 'deployer') render();
+        }, (idx + 1) * 380);
+      });
+    }
+
+    // 统一渲染入口
+    function render() {
+      renderChrome();
+      const stage = document.getElementById('stage');
+      if (STATE.route === 'shop-home') stage.innerHTML = renderShopHome();
+      else if (STATE.route === 'shop-checkout') stage.innerHTML = renderShopCheckout();
+      else if (STATE.route === 'redeem') stage.innerHTML = renderRedeemAtelier();
+      else if (STATE.route === 'redeem-tools') stage.innerHTML = renderRedeemTools();
+      else if (STATE.route === 'guest-orders') stage.innerHTML = renderGuestOrders();
+      else if (STATE.route === 'admin') stage.innerHTML = renderAdmin();
+      else stage.innerHTML = renderDeployer();
+    }
+
+    // 2FA 秒表局部刷新（不打断页面滚动）
+    setInterval(() => {
+      if (STATE.route === 'redeem-tools' && STATE.activeTool === '2fa') {
+        const el = document.getElementById('totpDigits');
+        if (el) el.textContent = calcTotp(STATE.totpSecret);
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
